@@ -1,0 +1,5 @@
+name: basic-nodejs-server
+channels:
+  - conda-forge
+dependencies:
+  - nodejs=20

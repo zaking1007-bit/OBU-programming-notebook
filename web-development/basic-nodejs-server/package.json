@@ -1,0 +1,11 @@
+{
+  "name": "basic-nodejs-server",
+  "version": "1.0.0",
+  "description": "Simplest possible Node.js HTTP service with a default route and a timezone route",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "NODE_ENV=test node --test"
+  }
+}

@@ -1,0 +1,67 @@
+# basic-fast-api-server
+
+Simplest possible FastAPI service with a default route and a timezone-aware time route.
+
+## Setup
+
+```bash
+conda env create -f environment.yml
+conda activate basic-fast-api-server
+```
+
+## Run
+
+```bash
+uvicorn app.main:app --reload
+```
+
+- `GET /` -> `{"message": "Hello, World!"}`
+- `GET /time/{tz_name}` -> current time in the given IANA timezone, e.g. `/time/America/New_York`
+
+Requests and warnings are logged to stdout via Python's standard `logging` module (level `INFO`).
+
+## Test
+
+```bash
+pytest
+```
+
+## Diagrams
+
+### Component overview
+
+```mermaid
+classDiagram
+    class FastAPIApp {
+        +read_root() dict
+        +get_time(tz_name: str) dict
+    }
+    class ZoneInfo {
+        +ZoneInfo(key: str)
+    }
+    class HTTPException {
+        +status_code: int
+        +detail: str
+    }
+    FastAPIApp ..> ZoneInfo : uses
+    FastAPIApp ..> HTTPException : raises on invalid tz
+```
+
+### Request sequence for `GET /time/{tz_name}`
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant FastAPI as FastAPI App
+    participant ZoneInfo
+
+    Client->>FastAPI: GET /time/{tz_name}
+    FastAPI->>ZoneInfo: ZoneInfo(tz_name)
+    alt valid timezone
+        ZoneInfo-->>FastAPI: tz object
+        FastAPI-->>Client: 200 {timezone, time}
+    else unknown timezone
+        ZoneInfo-->>FastAPI: ZoneInfoNotFoundError
+        FastAPI-->>Client: 404 {detail}
+    end
+```
