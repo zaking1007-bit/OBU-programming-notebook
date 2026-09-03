@@ -18,7 +18,8 @@ uvicorn app.main:app --reload
 - `GET /` -> `{"message": "Hello, World!"}`
 - `GET /time/{tz_name}` -> current time in the given IANA timezone, e.g. `/time/America/New_York`
 
-Requests and warnings are logged to stdout via Python's standard `logging` module (level `INFO`).
+Application logs are written to `app.log` in the project root via Python's standard `logging` module (level `INFO`).
+The file is created when the application is imported or started. Uvicorn's access logs may still appear in the terminal.
 
 ## Test
 
