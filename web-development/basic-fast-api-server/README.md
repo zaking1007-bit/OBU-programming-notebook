@@ -9,6 +9,17 @@ conda env create -f environment.yml
 conda activate basic-fast-api-server
 ```
 
+### Alternative: Python virtual environment
+
+If Conda is unavailable, use Python 3.11 or later's built-in `venv` module:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install fastapi "uvicorn[standard]" pytest httpx
+```
+
 ## Run
 
 ```bash
