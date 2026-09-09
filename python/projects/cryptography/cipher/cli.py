@@ -25,14 +25,34 @@ class CipherCLI:
         self.logger.info("Application startup")
         print("Welcome to the Cipher Learning Tool")
 
+        while self.running:
+            self.show_main_menu()
+
+            choice = input("Choose an Option: ").strip()
+
+            if choice == "1":
+                self.run_operation(constants.ENCRYPT)
+
+            elif choice == "2":
+                self.run_operation(constants.DECRYPT)
+
+            elif choice == "3":
+                self.exit_app()
+
+            else:
+                print("Invalid choice. Please type 1, 2, or 3.")
+
         # Assignment suggestion 1: build the menu loop and reprompt behavior.
         # Steps: print the choices, read input, call the matching action, and keep
         # looping until the exit choice changes self.running.
 
     def show_main_menu(self):
         # Implement the main menu
+        print(" 1. Encrypt ")
+        print(" 2. Decrypt ")
+        print(" 3. Exit ")
         return
-
+        
     def run_operation(self, action):
         # Implement selection of cipher
         self.logger.info("User action", action)
@@ -81,7 +101,26 @@ class CipherCLI:
 
     def get_cipher_choice(self):
         # Implement code to ask the user for the cipher type
-        return 
+        categories = {
+            "1" : "Caesar",
+            "2" : "Substitution",
+            "3" : "Vigenere"
+        }
+
+        print("Choose a Cipher:")
+        print("1. Caesar")
+        print("2. Substitution")
+        print("3. Vigenere")
+        print("4. Exit")
+
+        choice = input("Type 1, 2, 3, or 4: ")
+
+        if choice in categories:
+            return categories[choice]
+            #this references the "categories" from line 92
+        else:
+            print("Invalid Choice. Please Type 1, 2, or 3.")
+        return None
 
     def get_input_text(self):
 
@@ -90,7 +129,7 @@ class CipherCLI:
         # report file errors, and return text plus its source information.
         # For reading from text, just display a message that this is not implemented
 
-        return
+        return None, None, None
 
     def valid_text(self, text):
         # Assignment suggestion 3: write the validation rules and messages.
@@ -109,8 +148,8 @@ class CipherCLI:
         #   it is 26 characters
         #   it is only letters
         # If the cipher is vigenere, it must be letters
-
         # Return the key
+        
         return
 
     def save_result(self, result):
