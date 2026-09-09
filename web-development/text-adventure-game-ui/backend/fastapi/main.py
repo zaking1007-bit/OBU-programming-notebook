@@ -15,8 +15,8 @@ import json
 import os
 
 # Import local modules
-from user_session import get_user_session, start_new_game, user_sessions
-import combat_engine
+# from user_session import get_user_session, start_new_game, user_sessions
+# import combat_engine
 
 # Initialize the FastAPI app
 app = FastAPI(title="OBU Campus Adventure API",
@@ -28,14 +28,33 @@ items_data = {}
 enemies_data = {}
 
 # Load data files
-def load_json_file(filepath):
-    return
+def load_json_file(filename):
+    filepath = os.path.join(os.path.dirname(__file__), filename)
+    with open(filepath, "r") as file:
+        return json.load(file)
 
+# Getting the information for all of the different json Files
 def initialize_data():
+    global landmarks_data, items_data, enemies_data
+    landmarks_data = load_json_file("landmarks.json")
+    items_data = load_json_file("items.json")
+    enemies_data = load_json_file("enemies.json")
     return
 
 # Initialize data on startup
 initialize_data()
+ 
+@app.get("/api/map/landmarks")
+async def get_landmarks():
+    return { "status": 200, "landmarks": landmarks_data }
+
+@app.get("/api/map/items")
+async def get_items():
+    return { "status": 200, "items": items_data }
+
+@app.get("/api/map/enemies")
+async def get_enemies():
+    return {"status": 200, "enemies": enemies_data }
 
 @app.get("/")
 async def root():
