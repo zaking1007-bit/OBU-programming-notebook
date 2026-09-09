@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OBU Campus Odyssey - Product Requirements Document</title>
+  </head>
+  <body>
+    <div style="max-width: 1200px; margin: 0 auto; padding: 32px 20px 80px; box-sizing: border-box;">
+      <header style="background: transparent; border: none; border-radius: 18px; box-shadow: none; padding: 28px 28px 18px;">
+        <h1 style="margin: 0 0 12px; color: #0f172a; font-size: clamp(2rem, 3vw, 3rem); line-height: 1.2;">OBU Campus Odyssey: Road to Graduation</h1>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px 18px; color: #374151; font-size: 0.95rem;">
+          <span><strong style="color: #0f172a;">Title:</strong> OBU Campus Odyssey: Road to Graduation (Text-Adventure Game UI)</span>
+          <span><strong style="color: #0f172a;">Version:</strong> 1.1.0</span>
+          <span><strong style="color: #0f172a;">Author:</strong> Lead Product Manager &amp; Course Coordinator</span>
+          <span><strong style="color: #0f172a;">Status:</strong> Draft</span>
+        </div>
+      </header>
+
+      <main style="margin-top: 28px;">
+        <section style="background: transparent; border: none; border-radius: 18px; box-shadow: none; padding: 28px; margin-bottom: 24px;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">1. Document Control</h2>
+          <ul style="padding-left: 1.5rem;">
+            <li><strong>Title:</strong> OBU Campus Odyssey: Road to Graduation (Text-Adventure Game UI)</li>
+            <li><strong>Version:</strong> 1.1.0</li>
+            <li><strong>Author:</strong> Lead Product Manager &amp; Course Coordinator</li>
+            <li><strong>Status:</strong> Draft</li>
+            <li><strong>Target Audience:</strong> Sophomore Undergraduate Web Development Students</li>
+          </ul>
+        </section>
+
+        <section style="background: transparent; border: none; border-radius: 18px; box-shadow: none; padding: 28px; margin-bottom: 24px;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">2. Product Vision &amp; Executive Summary</h2>
+          <p>
+            The <strong>OBU Campus Odyssey</strong> is an educational, interactive text-adventure game designed as a two-phase project for sophomore web development students. Set on the historic Oklahoma Baptist University (OBU) campus in Shawnee, Oklahoma, the game tasks players with navigating campus landmarks, overcoming student-life challenges (combat), managing resources (inventory), and collecting Chapel Credits to achieve the ultimate goal: <strong>Graduation</strong>.
+          </p>
+          <p>
+            This project provides students with hands-on experience in building a complete web application. The frontend progress is split into two pedagogical milestones:
+          </p>
+          <ol>
+            <li><strong>Phase 1 (Vanilla Frontend):</strong> Building a dynamic, responsive UI using pure semantic HTML, vanilla CSS (Flexbox/Grid), and raw JavaScript (DOM manipulation and the Fetch API).</li>
+            <li><strong>Phase 2 (React Frontend):</strong> Refactoring the interface into a modern Single Page Application (SPA) using React components, state, props, custom hooks, and the Context API.</li>
+          </ol>
+          <p>
+            The frontend is supported by a dual-backend stack running entirely over secure local <strong>HTTPS</strong>:
+          </p>
+          <ul>
+            <li><strong>Node.js (Express):</strong> Handles user registration, authentication (JWT), profiles, and session management using local in-memory JSON files.</li>
+            <li><strong>FastAPI (Python):</strong> Drives the core game engine, loading the graph-based campus map dynamically from a JSON configuration file, and managing active combat states.</li>
+          </ul>
+        </section>
+
+        <section style="background: transparent; border: none; border-radius: 18px; box-shadow: none; padding: 28px; margin-bottom: 24px;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">3. Game Concept &amp; OBU Theme</h2>
+          <p>Students play as an OBU freshman who must navigate the campus to graduate. The world is structured as a node-based graph representing campus locations:</p>
+
+          <h3>Campus Map (Graph Nodes)</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 18px;">
+            <div style="background: rgba(31, 41, 55, 0.04); border: none; border-radius: 12px; padding: 18px;">
+              <p><strong>1. Bison Hill (The Hub):</strong> The central courtyard connecting all parts of campus. Safe zone.</p>
+              <p><strong>2. Raley Chapel:</strong> The primary venue for earning Chapel Credits. Events here trigger the <em>Procrastination Monster</em> or <em>Sermon Note-taking</em> challenges.</p>
+              <p><strong>3. Geiger Center (GC):</strong> The student center. Contains the cafeteria and coffee shop. Players can find "Mug of Coffee" or "GC Burger" here to restore HP.</p>
+            </div>
+            <div style="background: rgba(31, 41, 55, 0.04); border: none; border-radius: 12px; padding: 18px;">
+              <p><strong>4. Mabee Learning Center (Library):</strong> A quiet study zone where players find "Study Guides" and "Research Papers".</p>
+              <p><strong>5. Woodward Hall (Classrooms):</strong> Academic building where players face "Pop Quizzes" (enemies).</p>
+              <p><strong>6. Thurmond Hall (Registrar's Office):</strong> The final destination. Players must present <strong>8 Chapel Credits</strong> and their <strong>Diploma Application</strong> here to graduate and win the game.</p>
+            </div>
+          </div>
+
+          <h3>Items (Inventory)</h3>
+          <ul>
+            <li><strong>Chapel Credit Voucher:</strong> Earned in Raley Chapel. Worth 1 Chapel Credit (8 needed to win).</li>
+            <li><strong>Mug of Coffee:</strong> Consumable item. Restores 20 HP.</li>
+            <li><strong>Study Guide:</strong> Held item. Boosts attack power against Pop Quizzes.</li>
+            <li><strong>Library Card:</strong> Key item required to access deep archives in Mabee Library.</li>
+            <li><strong>Bison Pass:</strong> Defense item. Protects against the Parking Ticket Enforcer.</li>
+            <li><strong>Graduation Gown:</strong> Legendary armor item reducing damage from all campus enemies.</li>
+          </ul>
+
+          <h3>Enemies (Combat)</h3>
+          <ul>
+            <li><strong>Procrastination Monster:</strong> Found near Raley Chapel or GC. Drains HP (motivation).</li>
+            <li><strong>Pop Quiz:</strong> Found in Woodward Hall. Deals psychic damage. Weak against "Study Guide".</li>
+            <li><strong>Parking Ticket Enforcer:</strong> Found in campus parking lots. Drains wallet/HP. Weak against "Bison Pass".</li>
+          </ul>
+        </section>
+
+        <section style="background: transparent; border: none; border-radius: 18px; box-shadow: none; padding: 28px; margin-bottom: 24px;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">4. System Architecture</h2>
+          <p>The application splits concerns across a frontend and two local backend services, with all API traffic secured using Local HTTPS/SSL.</p>
+              <img src="UPLOAD_ARCHITECTURE_DIAGRAM_HERE" alt="Placeholder for architecture diagram upload" style="display: block; width: 100%; max-width: 900px; min-height: 220px; object-fit: contain; background: #f8fafc; border-radius: 12px; padding: 24px; margin: 12px auto 0; color: #374151;" />
+
+          <h3>Backend Components</h3>
+          <ol>
+            <li><strong>Node.js Service (Port 3000):</strong>
+              <ul>
+                <li>Built using Express.js.</li>
+                <li>Served over HTTPS (using local SSL/TLS certificates).</li>
+                <li>Responsible for User Registration (<code>/api/auth/register</code>) and Login (<code>/api/auth/login</code>).</li>
+                <li>Generates and verifies JSON Web Tokens (JWT) for secure authentication.</li>
+                <li>Manages active user sessions, persisting state to an in-memory database that serializes to/from a local <code>users.json</code> file.</li>
+              </ul>
+            </li>
+            <li><strong>FastAPI Service (Port 8000):</strong>
+              <ul>
+                <li>Built using Python and FastAPI.</li>
+                <li>Served over HTTPS (using local SSL/TLS certificates).</li>
+                <li>Exposes REST endpoints for map navigation (<code>/api/map/move</code>), inventory actions (<code>/api/inventory</code>), and combat triggers (<code>/api/combat</code>).</li>
+                <li><strong>Dynamic World Layout:</strong> Loads the graph-based map nodes, adjacencies, item spawns, and enemy data dynamically from a <code>landmarks.json</code> configuration file at startup.</li>
+                <li>Resolves all game logic and validates requests containing a valid JWT signature verified by the Node.js service (via token decryption/shared secret).</li>
+              </ul>
+            </li>
+          </ol>
+        </section>
+
+        <section style="background: #ffffff; border: none; border-radius: 16px; padding: 28px; margin-top: 24px; box-shadow: none;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">5. Functional Requirements</h2>
+
+          <h3>5.1. Authentication &amp; Session Management (Node.js)</h3>
+          <ul>
+            <li><strong>FR-AUTH-01 (Register):</strong> Users must be able to register with a username, password, and email. Data is saved in a local JSON structure.</li>
+            <li><strong>FR-AUTH-02 (Login):</strong> Users must be able to log in and receive a JWT.</li>
+            <li><strong>FR-AUTH-03 (Session Persistence):</strong> The system must allow users to save their current game progress (player HP, current room node, inventory contents, chapel credit count) to the backend. The backend updates the in-memory state and saves to <code>users.json</code>.</li>
+            <li><strong>FR-AUTH-04 (Load Game):</strong> Upon login, the client must be able to fetch the user's latest saved state and resume play.</li>
+          </ul>
+
+          <h3>5.2. World Navigation (FastAPI)</h3>
+          <ul>
+            <li><strong>FR-NAV-01 (Landmarks Loading):</strong> At startup, the FastAPI engine must parse <code>landmarks.json</code> to configure the game map graph dynamically.</li>
+            <li><strong>FR-NAV-02 (Room Fetch):</strong> The client must retrieve details of the current room (title, description, image URL, available adjacent rooms, present items, or active enemies) dynamically loaded from the map definition.</li>
+            <li><strong>FR-NAV-03 (Movement Validation):</strong> The FastAPI engine must validate that a player can only move to adjacent rooms defined in the map graph configuration.</li>
+            <li><strong>FR-NAV-04 (Visual Feedback):</strong> The UI must display the available directions/rooms dynamically.</li>
+          </ul>
+
+          <h3>5.3. Inventory Management (FastAPI)</h3>
+          <ul>
+            <li><strong>FR-INV-01 (Pickup):</strong> Players can pick up items from their current room. The backend must add the item to the player's inventory and remove it from the room state.</li>
+            <li><strong>FR-INV-02 (Use):</strong> Players can use items (e.g., drinking coffee to restore HP). Using items modifies player attributes and removes consumable items from inventory.</li>
+            <li><strong>FR-INV-03 (Drop):</strong> Players can drop items back into the current room.</li>
+          </ul>
+
+          <h3>5.4. Combat System (FastAPI)</h3>
+          <ul>
+            <li><strong>FR-CMB-01 (Encounter Trigger):</strong> Entering certain rooms may trigger a turn-based combat encounter with a specific campus enemy.</li>
+            <li><strong>FR-CMB-02 (Turn-based Actions):</strong> During combat, players can "Study/Attack", "Use Item" (from inventory), or "Flee" (retreat to the previous room, costing 10 HP).</li>
+            <li><strong>FR-CMB-03 (State Locking):</strong> Navigation must be locked while in an active combat encounter until the enemy is defeated or the player flees.</li>
+            <li><strong>FR-CMB-04 (Defeat Condition):</strong> If player HP drops to 0, the game is over. The state resets to Bison Hill, and the inventory is cleared.</li>
+          </ul>
+
+          <h3>5.5. Game Progression &amp; Goal Tracking (FastAPI)</h3>
+          <ul>
+            <li><strong>FR-PROG-01 (Chapel Tracker):</strong> The system must track the player's chapel credit count (0 to 8).</li>
+            <li><strong>FR-PROG-02 (Win Condition):</strong> Graduation is achieved when the player reaches the Registrar's Office with 8 Chapel Credits, and triggers the "Graduate" action.</li>
+          </ul>
+        </section>
+
+        <section style="background: #ffffff; border: none; border-radius: 16px; padding: 28px; margin-top: 24px; box-shadow: none;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">6. Frontend Milestones &amp; Pedagogical Requirements</h2>
+
+          <h3>6.1. Phase 1: Pure HTML, CSS, and Vanilla JavaScript</h3>
+          <ul>
+            <li><strong>UI Architecture:</strong> Single HTML page with structured semantic elements (<code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;footer&gt;</code>).</li>
+            <li><strong>Styling:</strong> Vanilla CSS. Must use <strong>CSS Grid</strong> for the overall layout and <strong>Flexbox</strong> for individual components (e.g., inventory item grids, navigation lists). Use CSS variables for color palettes and a dark-mode theme.</li>
+            <li><strong>DOM Manipulation:</strong> JavaScript must register event listeners to handle user inputs (clicks, keypresses) and update the DOM dynamically without reloading the page.</li>
+            <li><strong>API Communication:</strong> Must use the native browser <code>fetch</code> API with <code>async/await</code> to talk to the backends over secure <strong>HTTPS</strong>.</li>
+            <li><strong>State Management:</strong> Session variables must be kept in memory or stored in <code>localStorage</code>/<code>sessionStorage</code> to persist JWT tokens.</li>
+          </ul>
+
+          <h3>6.2. Phase 2: React Refactoring</h3>
+          <ul>
+            <li><strong>Component Hierarchy:</strong> Refactor the vanilla app into a modular React structure (e.g., <code>&lt;GameDashboard&gt;</code>, <code>&lt;MapPanel&gt;</code>, <code>&lt;InventoryList&gt;</code>, <code>&lt;CombatConsole&gt;</code>, <code>&lt;AuthForm&gt;</code>).</li>
+            <li><strong>State &amp; Hooks:</strong>
+              <ul>
+                <li>Leverage <code>useState</code> for component-level UI state (e.g., toggling inventory panels).</li>
+                <li>Use <code>useEffect</code> for syncing API data (e.g., fetching room details on navigation change).</li>
+                <li>Create a custom hook <code>useGameAction</code> to handle backend requests for movement, item use, and combat.</li>
+              </ul>
+            </li>
+            <li><strong>Global Context:</strong> Utilize the React Context API (<code>GameContext</code>) to distribute the user profile, authentication token, and current game state down the component tree, eliminating "prop drilling".</li>
+            <li><strong>Styling:</strong> Maintain vanilla CSS styling but refactor it into CSS Modules or utility-class patterns to avoid global scope pollution.</li>
+          </ul>
+        </section>
+
+        <section style="background: #ffffff; border: none; border-radius: 16px; padding: 28px; margin-top: 24px; box-shadow: none;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">7. Data Models &amp; API Specifications</h2>
+
+          <h3>7.1. User Session Data (<code>users.json</code>)</h3>
+          <pre>{
+  "userId": "string",
+  "username": "string",
+  "gameState": {
+    "currentRoom": "string",
+    "hp": 100,
+    "chapelCredits": 0,
+    "inventory": [
+      {
+        "itemId": "string",
+        "name": "string",
+        "type": "consumable | gear | quest",
+        "effectValue": 20
+      }
+    ]
+  }
+}</pre>
+
+          <h3>7.2. Campus Landmark Definition (<code>landmarks.json</code>)</h3>
+          <pre>[
+  {
+    "id": "bison_hill",
+    "name": "Bison Hill (The Hub)",
+    "description": "The green center of campus, surrounded by OBU's historic columns.",
+    "adjacentNodes": ["raley_chapel", "geiger_center", "mabee_library"],
+    "spawns": {
+      "items": [],
+      "enemy": null
+    }
+  },
+  {
+    "id": "raley_chapel",
+    "name": "Raley Chapel",
+    "description": "The tall spire of Raley Chapel dominates the skyline. Inside, students assemble.",
+    "adjacentNodes": ["bison_hill"],
+    "spawns": {
+      "items": ["chapel_voucher"],
+      "enemy": {
+        "enemyId": "procrastination_monster",
+        "name": "Procrastination Monster",
+        "hp": 40,
+        "attack": 8
+      }
+    }
+  }
+]</pre>
+
+          <h3>7.3. FastAPI Endpoint: Move Room (<code>POST /api/map/move</code>)</h3>
+          <p><strong>Request:</strong></p>
+          <pre>{
+  "destinationNode": "raley_chapel"
+}</pre>
+
+          <p><strong>Response:</strong></p>
+          <pre>{
+  "roomName": "Raley Chapel",
+  "description": "The tall spire of Raley Chapel dominates the skyline. Inside, students assemble.",
+  "imageUrl": "UPLOAD_IMAGE_FILE_HERE",
+  "adjacentRooms": ["bison_hill"],
+  "items": ["chapel_voucher"],
+  "activeEnemy": {
+    "enemyId": "procrastination_monster",
+    "name": "Procrastination Monster",
+    "hp": 40,
+    "attack": 8
+  }
+}</pre>
+
+          <h3>7.4. FastAPI Endpoint: Combat Turn (<code>POST /api/combat/turn</code>)</h3>
+          <p><strong>Request:</strong></p>
+          <pre>{
+  "action": "attack | use_item | flee",
+  "targetItemId": "string"
+}</pre>
+
+          <p><strong>Response:</strong></p>
+          <pre>{
+  "combatActive": true,
+  "playerDamageDealt": 15,
+  "enemyDamageDealt": 8,
+  "playerHp": 92,
+  "enemyHp": 32,
+  "log": "You studied hard! You dealt 15 damage to Procrastination Monster. The monster distracts you with notifications, dealing 8 motivation damage."
+}</pre>
+        </section>
+
+        <section style="background: #ffffff; border: none; border-radius: 16px; padding: 28px; margin-top: 24px; box-shadow: none;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">8. Non-Functional Requirements</h2>
+          <ul>
+            <li><strong>Local HTTPS/SSL Security:</strong> Both backends (Node.js and FastAPI) must be configured to run over local HTTPS. Students must generate local self-signed SSL certificates (e.g., using <code>openssl</code> or <code>mkcert</code>) and configure their servers to trust them. Frontend calls must trust/bypass or run under identical certificate parameters.</li>
+            <li><strong>In-Memory &amp; JSON Storage:</strong> Instead of SQL engines, the Node.js backend must load <code>users.json</code> into memory on start, commit modifications to memory, and serialize state periodically (or on changes) back to <code>users.json</code>.</li>
+            <li><strong>Performance:</strong> Game state transitions and navigation API response times must be under 150ms to ensure a snappy user experience.</li>
+            <li><strong>Accessibility:</strong> UI elements (buttons, inputs) must be keyboard navigable, support focus rings, and adhere to a minimum WCAG AA color contrast ratio of 4.5:1.</li>
+          </ul>
+        </section>
+
+        <section style="background: #ffffff; border: none; border-radius: 16px; padding: 28px; margin-top: 24px; box-shadow: none;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">9. Grading Rubric (For Instructors)</h2>
+          <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
+            <thead>
+              <tr>
+                <th style="border: none; padding: 10px 12px; text-align: left; vertical-align: top; background: #f8fafc;">Category</th>
+                <th style="border: none; padding: 10px 12px; text-align: left; vertical-align: top; background: #f8fafc;">Phase 1 (Vanilla)</th>
+                <th style="border: none; padding: 10px 12px; text-align: left; vertical-align: top; background: #f8fafc;">Phase 2 (React)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Semantic HTML / Layout</strong></td>
+                <td>20% (Correct tags, Grid/Flexbox)</td>
+                <td>10% (Clean JSX representation)</td>
+              </tr>
+              <tr>
+                <td><strong>State Management &amp; File I/O</strong></td>
+                <td>15% (JS variables, localStorage, <code>users.json</code>)</td>
+                <td>25% (useState, Context API, file I/O security)</td>
+              </tr>
+              <tr>
+                <td><strong>API Integration (HTTPS)</strong></td>
+                <td>25% (fetch, HTTPS calls, SSL certificate config)</td>
+                <td>20% (useEffects, custom fetch hooks, SSL)</td>
+              </tr>
+              <tr>
+                <td><strong>Game Mechanics &amp; Logic</strong></td>
+                <td>20% (JSON-loaded map graph, movement validation, combat)</td>
+                <td>25% (React-driven state updates, modular code)</td>
+              </tr>
+              <tr>
+                <td><strong>Design &amp; Styling (CSS)</strong></td>
+                <td>20% (Variables, responsive design, aesthetics)</td>
+                <td>20% (Component modularity, animations)</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section style="background: #ffffff; border: none; border-radius: 16px; padding: 28px; margin-top: 24px; box-shadow: none;">
+          <h2 style="margin-top: 0; margin-bottom: 18px; color: #0f172a; font-size: clamp(1.4rem, 2vw, 2rem); border-bottom: none; padding-bottom: 8px;">10. Contribution Disclaimer</h2>
+          <p>This PRD was developed collaboratively.</p>
+
+          <p><strong>Professor Darr contributions</strong> (<a href="mailto:timothy.darr@okbu.edu">timothy.darr@okbu.edu</a>):</p>
+          <ul>
+            <li>Defined the product intent and educational audience.</li>
+            <li>Chose core scope decisions.</li>
+          </ul>
+
+          <p><strong>Assistant contributions (Gemini):</strong></p>
+          <ul>
+            <li>Drafted and iteratively edited the PRD content in markdown format.</li>
+            <li>Structured requirements into sections, tables, and traceability artifacts.</li>
+            <li>Proposed and formatted testable acceptance criteria, scoring guidance, and schema/logging detail based on user direction.</li>
+          </ul>
+
+          <p><strong>Note:</strong></p>
+          <ul>
+            <li>Final ownership, approval, and instructional use of this PRD remain with Professor Darr (<a href="mailto:timothy.darr@okbu.edu">timothy.darr@okbu.edu</a>).</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

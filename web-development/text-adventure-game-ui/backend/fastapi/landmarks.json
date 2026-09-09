@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bison_hill",
+    "name": "Bison Hill (The Hub)",
+    "description": "The green center of campus, surrounded by OBU's historic columns. This is your safe zone and starting point.",
+    "imageUrl": "/assets/bison_hill.jpg",
+    "adjacentNodes": ["raley_chapel", "geiger_center", "mabee_library"],
+    "spawns": {
+      "items": [],
+      "enemy": null
+    }
+  },
+  {
+    "id": "raley_chapel",
+    "name": "Raley Chapel",
+    "description": "The tall spire of Raley Chapel dominates the skyline. Inside, students assemble for chapel services.",
+    "imageUrl": "/assets/raley_chapel.jpg",
+    "adjacentNodes": ["bison_hill"],
+    "spawns": {
+      "items": ["chapel_voucher"],
+      "enemy": {
+        "enemyId": "procrastination_monster",
+        "name": "Procrastination Monster",
+        "hp": 40,
+        "attack": 8
+      }
+    }
+  },
+  {
+    "id": "geiger_center",
+    "name": "Geiger Center",
+    "description": "The bustling student center. The cafeteria and coffee shop are here, offering sustenance for tired students.",
+    "imageUrl": "/assets/geiger_center.jpg",
+    "adjacentNodes": ["bison_hill", "woodward_hall"],
+    "spawns": {
+      "items": ["mug_of_coffee", "gc_burger"],
+      "enemy": {
+        "enemyId": "procrastination_monster",
+        "name": "Procrastination Monster",
+        "hp": 35,
+        "attack": 6
+      }
+    }
+  },
+  {
+    "id": "mabee_library",
+    "name": "Mabee Learning Center",
+    "description": "A quiet study zone filled with books and research materials. The deep archives require a Library Card to access.",
+    "imageUrl": "/assets/mabee_library.jpg",
+    "adjacentNodes": ["bison_hill", "thurmond_hall"],
+    "spawns": {
+      "items": ["study_guide", "library_card"],
+      "enemy": null
+    }
+  },
+  {
+    "id": "woodward_hall",
+    "name": "Woodward Hall",
+    "description": "Academic classrooms where lectures and pop quizzes happen. Study hard or suffer the consequences!",
+    "imageUrl": "/assets/woodward_hall.jpg",
+    "adjacentNodes": ["geiger_center", "parking_lot"],
+    "spawns": {
+      "items": [],
+      "enemy": {
+        "enemyId": "pop_quiz",
+        "name": "Pop Quiz",
+        "hp": 30,
+        "attack": 12
+      }
+    }
+  },
+  {
+    "id": "parking_lot",
+    "name": "Campus Parking Lot",
+    "description": "A dangerous expanse of asphalt where the Parking Ticket Enforcer roams. Watch your parking meter!",
+    "imageUrl": "/assets/parking_lot.jpg",
+    "adjacentNodes": ["woodward_hall", "thurmond_hall"],
+    "spawns": {
+      "items": ["bison_pass"],
+      "enemy": {
+        "enemyId": "parking_ticket_enforcer",
+        "name": "Parking Ticket Enforcer",
+        "hp": 45,
+        "attack": 10
+      }
+    }
+  },
+  {
+    "id": "thurmond_hall",
+    "name": "Thurmond Hall (Registrar's Office)",
+    "description": "The final destination. Present 8 Chapel Credits and your Diploma Application here to graduate!",
+    "imageUrl": "/assets/thurmond_hall.jpg",
+    "adjacentNodes": ["mabee_library", "parking_lot"],
+    "spawns": {
+      "items": ["diploma_application"],
+      "enemy": null
+    }
+  }
+]

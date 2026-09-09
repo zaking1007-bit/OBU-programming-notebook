@@ -1,0 +1,29 @@
+[
+  {
+    "enemyId": "procrastination_monster",
+    "name": "Procrastination Monster",
+    "hp": 40,
+    "attack": 8,
+    "description": "A blob of social media notifications and unfinished to-do lists. It drains your motivation.",
+    "weakness": null,
+    "fleeCost": 10
+  },
+  {
+    "enemyId": "pop_quiz",
+    "name": "Pop Quiz",
+    "hp": 30,
+    "attack": 12,
+    "description": "An unannounced exam that deals psychic damage. Weak against Study Guides.",
+    "weakness": "study_guide",
+    "fleeCost": 10
+  },
+  {
+    "enemyId": "parking_ticket_enforcer",
+    "name": "Parking Ticket Enforcer",
+    "hp": 45,
+    "attack": 10,
+    "description": "A stern figure with a clipboard. Drains your wallet and HP. Weak against the Bison Pass.",
+    "weakness": "bison_pass",
+    "fleeCost": 10
+  }
+]

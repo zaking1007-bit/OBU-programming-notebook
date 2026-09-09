@@ -1,0 +1,96 @@
+"""
+Pytest configuration and fixtures for OBU Campus Adventure tests.
+"""
+
+import pytest
+
+# Import the app module directly from the backend directory
+import sys
+import os
+
+# Add parent directory to path for imports
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from fastapi.testclient import TestClient
+from main import app
+
+
+@pytest.fixture(scope="module")
+def test_client():
+    """Create a test client for API testing."""
+    return TestClient(app)
+
+
+@pytest.fixture
+def sample_username():
+    """Generate a sample username for testing."""
+    import uuid
+    return f"testuser_{uuid.uuid4().hex[:8]}"
+
+
+@pytest.fixture
+def start_game_session(test_client, sample_username):
+    """Fixture to start a new game session and return the username."""
+    response = test_client.post(
+        "/api/game/start",
+        json={"username": sample_username}
+    )
+    assert response.status_code == 200
+    return sample_username
+
+
+@pytest.fixture
+def reset_user_sessions():
+    """Fixture to reset user sessions before each test."""
+    from user_session import user_sessions
+    
+    # Clear all user sessions
+    original_sessions = dict(user_sessions)
+    user_sessions.clear()
+    
+    yield
+    
+    # Restore original sessions (optional: for cleanup)
+    user_sessions.clear()
+    user_sessions.update(original_sessions)
+
+
+@pytest.fixture
+def sample_landmark_data():
+    """Sample landmark data for testing."""
+    return {
+        "id": "test_location",
+        "name": "Test Location",
+        "description": "A test location",
+        "imageUrl": "/assets/test.jpg",
+        "adjacentNodes": ["bison_hill"],
+        "spawns": {
+            "items": [],
+            "enemy": None
+        }
+    }
+
+
+@pytest.fixture
+def sample_enemy_data():
+    """Sample enemy data for testing."""
+    return {
+        "enemyId": "test_enemy",
+        "name": "Test Enemy",
+        "hp": 30,
+        "attack": 5,
+        "description": "A test enemy",
+        "weakness": None
+    }
+
+
+@pytest.fixture
+def sample_item_data():
+    """Sample item data for testing."""
+    return {
+        "itemId": "test_item",
+        "name": "Test Item",
+        "type": "consumable",
+        "description": "A test item",
+        "effectValue": 20
+    }

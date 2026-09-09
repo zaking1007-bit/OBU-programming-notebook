@@ -1,0 +1,58 @@
+[
+  {
+    "itemId": "chapel_voucher",
+    "name": "Chapel Credit Voucher",
+    "type": "quest",
+    "description": "Proof of chapel attendance. Collect 8 to graduate.",
+    "effectValue": 1
+  },
+  {
+    "itemId": "mug_of_coffee",
+    "name": "Mug of Coffee",
+    "type": "consumable",
+    "description": "A hot mug of coffee from the Geiger Center. Restores 20 HP.",
+    "effectValue": 20
+  },
+  {
+    "itemId": "gc_burger",
+    "name": "GC Burger",
+    "type": "consumable",
+    "description": "A hearty burger from the Geiger Center cafeteria. Restores 35 HP.",
+    "effectValue": 35
+  },
+  {
+    "itemId": "study_guide",
+    "name": "Study Guide",
+    "type": "gear",
+    "description": "A comprehensive study guide. Boosts attack power against Pop Quizzes by 10.",
+    "effectValue": 10
+  },
+  {
+    "itemId": "library_card",
+    "name": "Library Card",
+    "type": "key",
+    "description": "Required to access the deep archives in Mabee Library.",
+    "effectValue": 0
+  },
+  {
+    "itemId": "bison_pass",
+    "name": "Bison Pass",
+    "type": "gear",
+    "description": "Protects against the Parking Ticket Enforcer. Reduces incoming damage by 5.",
+    "effectValue": 5
+  },
+  {
+    "itemId": "graduation_gown",
+    "name": "Graduation Gown",
+    "type": "gear",
+    "description": "Legendary armor. Reduces damage from all campus enemies by 8.",
+    "effectValue": 8
+  },
+  {
+    "itemId": "diploma_application",
+    "name": "Diploma Application",
+    "type": "quest",
+    "description": "The final form needed to graduate. Present this at Thurmond Hall with 8 Chapel Credits.",
+    "effectValue": 0
+  }
+]
