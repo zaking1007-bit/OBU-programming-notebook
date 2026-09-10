@@ -19,6 +19,24 @@ The backend serves as a critical component of the OBU Campus Adventure game syst
 - pip package manager
 - OpenSSL or mkcert for SSL certificate generation (for HTTPS)
 
+## Setup
+
+```bash
+conda env create -f environment.yml
+conda activate basic-fast-api-server
+```
+
+### Alternative: Python virtual environment
+
+If Conda is unavailable, use Python 3.11 or later's built-in `venv` module:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install fastapi "uvicorn[standard]" pytest httpx
+```
+
 ## Installation
 
 1. Navigate to the backend directory:
@@ -26,12 +44,7 @@ The backend serves as a critical component of the OBU Campus Adventure game syst
 cd backend/fastapi
 ```
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-3. Generate SSL certificates (required for HTTPS):
+2. Generate SSL certificates (required for HTTPS):
 ```bash
 # Generate self-signed certificate using OpenSSL
 openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes
