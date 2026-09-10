@@ -21,45 +21,94 @@ class CipherCLI:
         }
         self.running = True
 
+    # FR-CLI-01 Provide a menu-driven interface that 
+    # repeatedly displays available actions until the user chooses to exit.
     def start(self):
         self.logger.info("Application startup")
         print("Welcome to the Cipher Learning Tool")
 
-        while self.running:
-            self.show_main_menu()
+        self.show_main_menu()
+        user_selection = self.get_menu_selection()
 
-            choice = input("Choose an Option: ").strip()
-
-            if choice == "1":
-                self.run_operation(constants.ENCRYPT)
-
-            elif choice == "2":
-                self.run_operation(constants.DECRYPT)
-
-            elif choice == "3":
-                self.exit_app()
-
+        while user_selection !="3":
+            if user_selection == "1":
+                  self.run_operation(constants.ENCRYPT)
+            elif user_selection =="2":
+                 self.run_operation(constants.DECRYPT)
             else:
-                print("Invalid choice. Please type 1, 2, or 3.")
+                 print("Invalid selection. Please choose 1, 2, or 3: ")
 
-        # Assignment suggestion 1: build the menu loop and reprompt behavior.
-        # Steps: print the choices, read input, call the matching action, and keep
-        # looping until the exit choice changes self.running.
+            self.show_main_menu()
+            user_selection = self.get_menu_selection()
 
+        self.exit_app()
+
+# FR-CLI-02
+    # Allow the user to choose between encrypt, decrypt, and exit, 
+    # and make the current action clear.
     def show_main_menu(self):
-        # Implement the main menu
-        print(" 1. Encrypt ")
-        print(" 2. Decrypt ")
-        print(" 3. Exit ")
+            # Implement the main menu
+            print(" 1. Encrypt ")
+            print(" 2. Decrypt ")
+            print(" 3. Exit ")
+            return
+
+    def get_menu_selection(self):
+            the_selection = input("Enter Selection: ")
+            return the_selection
+
+    def print_cipher_menu(self):
+        print(" 1. Caesar ")
+        print(" 2. Substitution ")
+        print(" 3. Vigenere ")
         return
-        
+
+    def get_vigenere_cipher_key(self):
+            the_key = input("Enter the Vigenere Cipher Keyword:")
+            the_key = the_key.upper()
+            if len(the_key) > 0 and the_key.isalpha():
+                return the_key
+            else: 
+                print("ERROR - Keyword must contain only letters and cannot be empty")
+                return None
+
+
+    def get_substitution_key(self):
+        the_key = input("Enter the Substituion Cipher Key (26 characters with no repeated characters:")
+        the_key = the_key.upper()
+        if len(the_key) == 26 and len(set(the_key)) == 26 and the_key.isalpha():
+            return the_key
+        else:
+            print("ERROR - violation of rules")
+            return None
+
+
+    def get_caesaer_cipher_key(self):
+        try:
+            the_key = int(input("Enter the Caesar Cipher Key (must be a number 0-25): "))
+            return the_key
+        except ValueError:
+            print("Error - Enter a Number")
+            return None
+
     def run_operation(self, action):
         # Implement selection of cipher
         self.logger.info("User action", action)
-        cipher_name = self.get_cipher_choice()
-        if cipher_name is None:
-            return
 
+        self.print_cipher_menu()
+        cipher_selection = self.get_menu_selection()
+
+       
+        if cipher_selection == "1":
+            cipher_name = constants.CAESAR
+        elif cipher_selection == "2":
+            cipher_name = constants.SUBSTITUTION
+        elif cipher_selection == "3":
+            cipher_name = constants.VIGENERE
+        else:
+            print("Invalid cipher selection.")
+            return 
+        
         text, source_file, input_source = self.get_input_text()
         if text is None:
             return
@@ -78,59 +127,50 @@ class CipherCLI:
             print("Could not complete the operation:", error)
             self.logger.error("Cipher operation failed", str(error))
             return
+        result = {
+                "timestamp": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+                "action": action,
+                "cipher": cipher_name,
+                "input_source": input_source,
+                "key": key,
+                "input_text": text,
+                "output_text": output,
+                "status": "success",                
+                }
+        if source_file:
+                    result["source_file"] = source_file
+        
+        print("Result:", output)
+        self.logger.info("Cipher operation complete", cipher_name)
+        self.save_result(result)
+        
+
+    def get_input_text(self):
+        print("1. Type text")
+        print("2. Read text from a file")
+        choice = input("Choose an input source: ")
+
+        if choice == "1":
+            text = input("Enter text: ").strip()
+            return text, None, constants.TYPED
+
+        if choice == "2":
+            file_path =input("Enter the File Path: ").strip()
+            try:
+                with open(file_path) as input_file:
+                    text = input_file.read().strip()
+                return text, file_path, constants.FILE
+            except OSError:
+                print("Could not read that file.")
+                return None, None, None
+        print("Invalid Input Source.")
+        return None, None, None
 
         # Assignment suggestion 9: connect the workflow steps and display the result.
         # Steps: collect the fields, build one result record, print the output,
         # log completion, and send the record to storage.
-        result = {
-            "timestamp": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
-            "action": action,
-            "cipher": cipher_name,
-            "input_source": input_source,
-            "key": key,
-            "input_text": text,
-            "output_text": output,
-            "status": "success",
-        }
-        if source_file:
-            result["source_file"] = source_file
-
-        print("Result:", output)
-        self.logger.info("Cipher operation complete", cipher_name)
-        self.save_result(result)
-
-    def get_cipher_choice(self):
-        # Implement code to ask the user for the cipher type
-        categories = {
-            "1" : "Caesar",
-            "2" : "Substitution",
-            "3" : "Vigenere"
-        }
-
-        print("Choose a Cipher:")
-        print("1. Caesar")
-        print("2. Substitution")
-        print("3. Vigenere")
-        print("4. Exit")
-
-        choice = input("Type 1, 2, 3, or 4: ")
-
-        if choice in categories:
-            return categories[choice]
-            #this references the "categories" from line 92
-        else:
-            print("Invalid Choice. Please Type 1, 2, or 3.")
-        return None
-
-    def get_input_text(self):
-
-        # Assignment suggestion 2: implement the typed and file-input branches.
-        # Steps: read the source choice, handle typed text, open the selected file,
-        # report file errors, and return text plus its source information.
-        # For reading from text, just display a message that this is not implemented
-
-        return None, None, None
-
+        
+    
     def valid_text(self, text):
         # Assignment suggestion 3: write the validation rules and messages.
         # Steps: reject empty text, check each character, explain the problem to
@@ -149,7 +189,13 @@ class CipherCLI:
         #   it is only letters
         # If the cipher is vigenere, it must be letters
         # Return the key
-        
+        if cipher_name == constants.CAESAR:
+            return self.get_caesaer_cipher_key()
+        elif cipher_name == constants.SUBSTITUTION:
+            return self.get_substitution_key()
+        elif cipher_name == constants.VIGENERE:
+            return self.get_vigenere_cipher_key()
+        return None
         return
 
     def save_result(self, result):
