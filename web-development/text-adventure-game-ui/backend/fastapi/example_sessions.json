@@ -1,0 +1,7 @@
+{
+    "fred" : {
+        "username" : "fred",
+        "current_location" : "raley_chapel",
+        "inventory" : []
+    }
+}

@@ -70,6 +70,7 @@ class CipherCLI:
                 return the_key
             else: 
                 print("ERROR - Keyword must contain only letters and cannot be empty")
+                self.logger.error("Validation failure: Invalid Cipher key")
                 return None
 
 
@@ -80,14 +81,21 @@ class CipherCLI:
             return the_key
         else:
             print("ERROR - violation of rules")
+            self.logger.error("Validation Error: Invalid Substitution key")
             return None
 
 
     def get_caesaer_cipher_key(self):
         try:
-            the_key = int(input("Enter the Caesar Cipher Key (must be a number 0-25): "))
-            return the_key
+            the_key = int(input("Enter the Caesar Cipher Key (must be a number between 0-25): "))
+            if 0 <= the_key <= 25:
+                self.logger.info("Caesar Key Accepted")
+                return the_key
+            else:
+                print("Validation Error: Caesar Key was not a number between 0 and 25.")
+                self.logger.error("Validation failure: Caesar key was not a number between 0-25")
         except ValueError:
+            self.logger.error("Validation failure: Caesaer key was not a number")
             print("Error - Enter a Number")
             return None
 
@@ -107,6 +115,7 @@ class CipherCLI:
             cipher_name = constants.VIGENERE
         else:
             print("Invalid cipher selection.")
+            self.logger.error("Validation Failure: invalid cipher selection")
             return 
         
         text, source_file, input_source = self.get_input_text()
@@ -152,30 +161,49 @@ class CipherCLI:
 
         if choice == "1":
             text = input("Enter text: ").strip()
-            return text, None, constants.TYPED
+
+            if self.valid_text(text):
+                return text, None, constants.TYPED
+            return None, None, None
 
         if choice == "2":
-            file_path =input("Enter the File Path: ").strip()
+            file_path = input("Enter the File Path: ").strip()
             try:
                 with open(file_path) as input_file:
                     text = input_file.read().strip()
-                return text, file_path, constants.FILE
+
+                if self.valid_text(text):
+                    return text, file_path, constants.FILE
+                return None, None, None
+
             except OSError:
                 print("Could not read that file.")
+                self.logger.error("Runtime failure: could not read file")
                 return None, None, None
-        print("Invalid Input Source.")
-        return None, None, None
 
+        print("Invalid Input Source.")
+        self.logger.error("Validation failure: invalid input source")
+        return None, None, None
+    
         # Assignment suggestion 9: connect the workflow steps and display the result.
         # Steps: collect the fields, build one result record, print the output,
         # log completion, and send the record to storage.
         
     
     def valid_text(self, text):
+        if not text:
+            print("Error - text cannot be empty")
+            self.logger.error("Validation failure: empty text")
+            return False
+        if not text.isalpha():
+            print("Error - text must contain letters only")
+            self.logger.error("Validation failure: text contains non-letters")
+            return False
+        return True
+    
         # Assignment suggestion 3: write the validation rules and messages.
         # Steps: reject empty text, check each character, explain the problem to
         # the user, and return True only when the text is valid.
-        return True
 
     def get_cipher_key(self, cipher_name):
         # Implement code to get the cipher key

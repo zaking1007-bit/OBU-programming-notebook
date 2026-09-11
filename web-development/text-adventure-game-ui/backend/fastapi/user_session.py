@@ -9,3 +9,14 @@ sessions are stored together in one big dictionary, keyed by username.
 # Stores every player's session. Key = username, value = that player's state dict.
 user_sessions = {}
 
+def create_user_state(username):
+    return{
+        "username" : username,
+        "current_location" : "raley_chapel",
+        "inventory" : [] 
+    }
+
+def get_user_session(username):
+    if username not in user_sessions:
+        user_sessions[username] = create_user_state(username)
+    return user_sessions[username]
