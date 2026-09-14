@@ -41,12 +41,19 @@ class TestLandmarksEndpoints:
         """Test retrieving all landmarks."""
         response = client.get("/api/map/landmarks")
         landmarks_data = response.json()["landmarks"] #square brackets = key
-        # print("landmarks_data")
+        print(landmarks_data)
 
         assert response.status_code == 200
-        assert response.json() == {
-            "status": 200
-        }
+        ## TDarr - I made this change and it passed the
+        ## tests
+##        assert response.json() == {
+##            "status": 200
+##        }
+        assert response.json()["status"] == 200
+        ## TDarr - this is a little different than
+        ## what I showed in class
+        assert landmarks_data["bison_hill"]["id"] == "bison_hill"
+        assert landmarks_data["bison_hill"]["name"] == "Bison Hill (The Hub)"
 
     def test_get_landmark_by_id(self):
         """Test retrieving a specific landmark by ID."""
