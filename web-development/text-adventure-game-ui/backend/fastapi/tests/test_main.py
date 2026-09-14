@@ -12,7 +12,7 @@ import os
 # Add parent directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from main import app, landmarks_data, items_data, enemies_data, user_sessions
+from main import app, landmarks_data, items_data, enemies_data
 
 # Create a test client
 client = TestClient(app)
@@ -23,7 +23,15 @@ class TestRootEndpoint:
 
     def test_root_endpoint(self):
         """Test that the root endpoint returns status information."""
-        return
+        # Act: send a GET request to the endpoint.
+        response = client.get("/")
+
+        # Assert: verify the HTTP status and the JSON response body.
+        assert response.status_code == 200
+        assert response.json() == {
+            "message": "OBU Campus Adventure API",
+            "status": "running",
+        }
 
 
 class TestLandmarksEndpoints:
@@ -31,7 +39,14 @@ class TestLandmarksEndpoints:
 
     def test_get_all_landmarks(self):
         """Test retrieving all landmarks."""
-        return
+        response = client.get("/api/map/landmarks")
+        landmarks_data = response.json()["landmarks"] #square brackets = key
+        # print("landmarks_data")
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "status": 200
+        }
 
     def test_get_landmark_by_id(self):
         """Test retrieving a specific landmark by ID."""
