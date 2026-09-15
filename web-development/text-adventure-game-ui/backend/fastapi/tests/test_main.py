@@ -4,6 +4,8 @@ Test suite for the main FastAPI application endpoints.
 
 import pytest
 from fastapi.testclient import TestClient
+from user_session import get_user_session # look for a file names user_session, in that file, 
+# find a function named "get_user_session" and bring that function to the current file 
 
 # Import the app module directly from the backend directory
 import sys
@@ -57,10 +59,20 @@ class TestLandmarksEndpoints:
 
     def test_get_landmark_by_id(self):
         """Test retrieving a specific landmark by ID."""
+        response = client.get("/api/map/landmark/bison_hill")
+        data = response.json()
+
+        assert response.status_code == 200
+        assert data["status"] == 200
+        assert data["landmark"]["id"] == "bison_hill"
         return
 
     def test_get_nonexistent_landmark(self):
         """Test retrieving a non-existent landmark."""
+        response = client.get("/api/map/landmark/not_a_real_place")
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Landmark not found"
         return
 
 
@@ -85,6 +97,32 @@ class TestMoveEndpoint:
 
     def test_move_to_adjacent_room(self):
         """Test moving to an adjacent room."""
+        username = "test_player"
+
+        # Arrange: create/get the player session
+        player = get_user_session(username)
+
+        # Put player in a known starting location
+        player["current_location"] = "bison_hill"
+
+        # Make sure destination is adjacent to bison_hill
+        destination = landmarks_data["bison_hill"]["adjacentNodes"][0]
+
+        # Act: send move request
+        response = client.post(
+            "/api/game/move",
+            json={
+                "username": username,
+                "destinationNode": destination
+            }
+        )
+
+        # Assert
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == 200
+        assert data["current_location"] == destination
+        assert data["room"]["id"] == destination
         return
 
 

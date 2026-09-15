@@ -11,6 +11,7 @@ as plain Python dictionaries and lists, loaded straight from JSON files.
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from user_session import get_user_session
 import json
 import os
 
@@ -83,7 +84,41 @@ async def get_landmark_by_id(landmark_id: str):
         "landmark": landmarks_data[landmark_id]
     }
 
+# FR-RTE-FAST-05 Player move to a certain place 
+@app.post("/api/game/move") #POST is used to send or submit data to the server
+async def move_player(payload: dict): # payload is the data package being sent in json form here 
+    username = payload.get("username") # retirieving the username from the request from the client 
+    destination_node = payload.get("destinationNode") # retrieving the Destination/Location
+
+    if not username or not destination_node: # if what the user enters is not either of these things:
+        raise HTTPException(status_code= 400, detail= "Username or Destination are required") # return the status 400 
+
+    if destination_node not in landmarks_data:
+        raise HTTPException(status_code=404, detail="Destination not found")
+
+    player = get_user_session(username) # the player name will be in the user_session as the username 
+    current_location = player.get("current_location") 
+    current_room = landmarks_data.get(current_location)
+
+    if not current_room: 
+        raise HTTPException(status_code=400, detail= "Player is not in valid location")
+
+    if destination_node not in current_room.get("adjacentNodes", []): # Look at current room, get adjacent rooms, check if the requested room is in that list 
+        raise HTTPException(status_code=400, detail= "Destination is not adjacent to players current location")
+
+    player["current_location"] = destination_node # if the place the user selects is valid, than the player moves 
+
+    destination_room = landmarks_data[destination_node] # Because the move is valid, return the details about the location
+
+    return{
+        "status": 200,
+        "current_location": destination_node,
+        "room": destination_room,
+        "items": destination_room.get("spawns", {}).get("items",[]),
+        "active_enemy": destination_room.get("spawns", {}).get("enemy")
+    }
+        
 if __name__ == "__main__":
-    import uvicorn
+    import uvicorn 
     uvicorn.run(app, host="0.0.0.0", port=8000)
 
