@@ -8,14 +8,18 @@ def pre_vigenere_encypt(plaintext, key):
     cipher_text = ""
     plaintext = plaintext.upper()
     key = key.upper()
-    key_position = 0
+    key_position = 0 ## the postion of a letter within the keyword (key)
 
     for the_letter in plaintext:
         key_character = key[key_position] # key[key_position] selects one character from the keyword (key)
         key_index = alphabet.index(key_character) # where the key character appears in the index of the alphabet (a number for the letter like in Caesar)
-        
-        
-
+        the_index = alphabet.index(the_letter) # finds the plain text's position in the alphabet 
+        encrypted_position = (the_index + key_index)%26
+        encrypted_letter = alphabet[encrypted_position] #converts the calculated letter from line 17, and makes it back into a number value 
+        cipher_text = cipher_text + encrypted_letter # add letter from line 18 to the cipher_text
+        key_position = key_position + 1
+        if key_position >= len(key):
+            key_position = 0 
     return cipher_text
 
 def pre_substitution_encrypt(plaintext, key):
@@ -27,6 +31,16 @@ def pre_substitution_encrypt(plaintext, key):
         encrypted_letter = alphabet[the_index] # the encrypted letter is now the letter at the index position in the alphabet
         cipher_text = encrypted_letter + cipher_text # the cipher text is the letter from the posittion of the alphabet + the alphabet that the key is 
     return cipher_text
+
+def pre_substitution_decrypt(ciphertext, key):
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        plaintext = ""
+
+        for the_letter in ciphertext.upper():
+            the_index = key.index(the_letter)
+            plaintext = plaintext + alphabet[the_index]
+
+        return plaintext
 
 def pre_caesar_encrypt(plaintext, key):
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" 
@@ -54,6 +68,10 @@ def main():
 
     pre_caesar_encrypt(text, key)
     pre_caesar_encrypt(text, -key) #decryption is "-key". it just reverses (negates) the key (int)
+
+    pre_substitution_encrypt(text, key)
+    pre_substitution_decrypt(text, key)
+
 
 if __name__ == "__main__":
     main()
