@@ -4,10 +4,18 @@
 class VigenereCipher:
     """Use a repeating key to shift each letter."""
 
+    # Needs to be letters only, no numbers
     def check_key(self, key):
-        return key
+        key = key.upper()
+        if key is not key.isalpha():
+            return ("Invalid key. Must be a word")
 
-    def encrypt(self, text, key):
+    def encrypt(self, plaintext, key):
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        cipher_text = ""
+        key = self.check_key(key)
+        plaintext = plaintext.upper()
+
         return 
 
     def decrypt(self, text, key):

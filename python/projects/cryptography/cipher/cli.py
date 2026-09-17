@@ -24,12 +24,12 @@ class CipherCLI:
     # FR-CLI-01 Provide a menu-driven interface that 
     # repeatedly displays available actions until the user chooses to exit.
     def start(self):
-        self.logger.info("Application startup")
+        self.logger.info("Application startup") 
         print("Welcome to the Cipher Learning Tool")
 
         self.show_main_menu()
         user_selection = self.get_menu_selection()
-
+        self.logger.info("User Entered: ") #see cipher.log (log file)
         while user_selection !="3":
             if user_selection == "1":
                   self.run_operation(constants.ENCRYPT)
@@ -48,6 +48,7 @@ class CipherCLI:
     # and make the current action clear.
     def show_main_menu(self):
             # Implement the main menu
+            print("Please Select 1, 2, or 3:")
             print(" 1. Encrypt ")
             print(" 2. Decrypt ")
             print(" 3. Exit ")
@@ -55,6 +56,7 @@ class CipherCLI:
 
     def get_menu_selection(self):
             the_selection = input("Enter Selection: ")
+            print()
             return the_selection
 
     def print_cipher_menu(self):
@@ -150,6 +152,7 @@ class CipherCLI:
                     result["source_file"] = source_file
         
         print("Result:", output)
+        print()
         self.logger.info("Cipher operation complete", cipher_name)
         self.save_result(result)
         
@@ -161,29 +164,18 @@ class CipherCLI:
 
         if choice == "1":
             text = input("Enter text: ").strip()
-
             if self.valid_text(text):
                 return text, None, constants.TYPED
             return None, None, None
 
-        if choice == "2":
-            file_path = input("Enter the File Path: ").strip()
-            try:
-                with open(file_path) as input_file:
-                    text = input_file.read().strip()
+        elif choice == "2":
+            print("This Feature is not implemented yet.")
+            return None, None, None
 
-                if self.valid_text(text):
-                    return text, file_path, constants.FILE
-                return None, None, None
-
-            except OSError:
-                print("Could not read that file.")
-                self.logger.error("Runtime failure: could not read file")
-                return None, None, None
-
-        print("Invalid Input Source.")
-        self.logger.error("Validation failure: invalid input source")
-        return None, None, None
+        else:
+            print("Invalid Input Source.")
+            self.logger.error("Validation failure: invalid input source")
+            return None, None, None
     
         # Assignment suggestion 9: connect the workflow steps and display the result.
         # Steps: collect the fields, build one result record, print the output,
