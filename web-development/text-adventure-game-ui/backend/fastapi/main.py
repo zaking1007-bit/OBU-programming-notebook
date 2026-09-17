@@ -75,17 +75,17 @@ async def get_enemies():
     return {"status": 200, "enemies": enemies_data }
 
 # Select One Landmark and display that Data
-@app.get("/api/map/landmark/{landmark_id}")
+@app.get("/api/map/landmarks/{landmark_id}")
 async def get_landmark_by_id(landmark_id: str):
     if landmark_id not in landmarks_data:
         raise HTTPException(status_code=404, detail="Landmark not found")
     return {
         "status": 200,
-        "landmark": landmarks_data[landmark_id]
+        "landmarks": landmarks_data[landmark_id]
     }
 
 # FR-RTE-FAST-05 Player move to a certain place 
-@app.post("/api/game/move") #POST is used to send or submit data to the server
+@app.post("/api/map/move") #POST is used to send or submit data to the server
 async def move_player(payload: dict): # payload is the data package being sent in json form here 
     username = payload.get("username") # retirieving the username from the request from the client 
     destination_node = payload.get("destinationNode") # retrieving the Destination/Location
@@ -99,6 +99,7 @@ async def move_player(payload: dict): # payload is the data package being sent i
     player = get_user_session(username) # the player name will be in the user_session as the username 
     current_location = player.get("current_location") 
     current_room = landmarks_data.get(current_location)
+
 
     if not current_room: 
         raise HTTPException(status_code=400, detail= "Player is not in valid location")
