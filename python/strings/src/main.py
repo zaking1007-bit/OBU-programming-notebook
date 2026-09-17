@@ -3,9 +3,25 @@
 def main_menu():
     return(f"1 Option 001\n2 Option 002\n")
 
+def pre_vigenere_encypt(plaintext, key):
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    cipher_text = ""
+    plaintext = plaintext.upper()
+    key = key.upper()
+    key_position = 0
+
+    for the_letter in plaintext:
+        key_character = key[key_position] # key[key_position] selects one character from the keyword (key)
+        key_index = alphabet.index(key_character) # where the key character appears in the index of the alphabet (a number for the letter like in Caesar)
+        
+        
+
+    return cipher_text
+
 def pre_substitution_encrypt(plaintext, key):
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     cipher_text = ""
+    plaintext = plaintext.upper()
     for the_letter in plaintext:
         the_index = key.index[the_letter] # looking up the index of the plaintext in the key (number 0-25)
         encrypted_letter = alphabet[the_index] # the encrypted letter is now the letter at the index position in the alphabet
@@ -15,6 +31,7 @@ def pre_substitution_encrypt(plaintext, key):
 def pre_caesar_encrypt(plaintext, key):
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" 
     cipher_text = "" #storing encrypted plaintext in this variable 
+    plaintext = plaintext.upper()
     for the_letter in plaintext: #looping over each character in the text. WILL NEED FOR OTHER CIPHERS
         print("Encrypting the letter ", the_letter) #get each letter from the string and do something with it
         the_index = alphabet.index(the_letter) #"index" provides position of string in another string - Like a search method 
