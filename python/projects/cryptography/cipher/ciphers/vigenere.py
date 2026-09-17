@@ -13,12 +13,23 @@ class VigenereCipher:
     def encrypt(self, plaintext, key):
         alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         cipher_text = ""
-        key = self.check_key(key)
         plaintext = plaintext.upper()
+        key = key.upper()
+        key_position = 0 ## the postion of a letter within the keyword (key)
 
-        return 
+        for the_letter in plaintext:
+            key_character = key[key_position] # key[key_position] selects one character from the keyword (key)
+            key_index = alphabet.index(key_character) # where the key character appears in the index of the alphabet (a number for the letter like in Caesar)
+            the_index = alphabet.index(the_letter) # finds the plain text's position in the alphabet 
+            encrypted_position = (the_index + key_index)%26
+            encrypted_letter = alphabet[encrypted_position] #converts the calculated letter from line 17, and makes it back into a number value 
+            cipher_text = cipher_text + encrypted_letter # add letter from line 18 to the cipher_text
+            key_position = key_position + 1
+            if key_position >= len(key):
+                key_position = 0 
+        return cipher_text
 
-    def decrypt(self, text, key):
+    def decrypt(self, plaintext, key):
         return 
 
     def change_letters(self, text, key, direction):
