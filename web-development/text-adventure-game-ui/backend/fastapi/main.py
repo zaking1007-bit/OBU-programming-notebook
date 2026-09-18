@@ -12,6 +12,7 @@ as plain Python dictionaries and lists, loaded straight from JSON files.
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from user_session import get_user_session
+from combat_engine import combats
 import json
 import os
 
@@ -118,7 +119,25 @@ async def move_player(payload: dict): # payload is the data package being sent i
         "items": destination_room.get("spawns", {}).get("items",[]),
         "active_enemy": destination_room.get("spawns", {}).get("enemy")
     }
-        
+
+@app.post("/api/combat/start")
+async def start_combat(payload:dict): #get the information from the json body (payload). this payload should be a dictionary (:dict)
+    username = payload.get("username") #get the information about the username from the json file 
+    if not username:
+        raise HTTPException(status_code=400, detail="Invalid Username")
+    if username in combats:
+        raise HTTPException(status_code=400, detail="Combat is already active")
+    player = get_user_session(username)
+    print(player)
+    current_location = player.get("current_location") # Looks inside the player dictionary (line130) and "get"s the value under "current_location"
+    current_room = landmarks_data.get(current_location)# uses the location_id to find the location details 
+   ## enemy = current_room 
+    return None
+
+
+
+
+
 if __name__ == "__main__":
     import uvicorn 
     uvicorn.run(app, host="0.0.0.0", port=8000)
