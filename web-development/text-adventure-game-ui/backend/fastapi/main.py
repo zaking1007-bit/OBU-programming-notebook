@@ -128,11 +128,26 @@ async def start_combat(payload:dict): #get the information from the json body (p
     if username in combats:
         raise HTTPException(status_code=400, detail="Combat is already active")
     player = get_user_session(username)
-    print(player)
     current_location = player.get("current_location") # Looks inside the player dictionary (line130) and "get"s the value under "current_location"
     current_room = landmarks_data.get(current_location)# uses the location_id to find the location details 
-   ## enemy = current_room 
-    return None
+    if current_room is None:
+        raise HTTPException(status_code=400, detail="Current location not found")
+    enemy = current_room.get("spawns", {}).get("enemy")
+    if not enemy:
+        raise HTTPException(status_code=400, detail="No enemy is present at this location")
+    combats[username] = {
+        "enemy": enemy,
+        "location": current_location
+    }
+    return{
+        "status":200,
+        "username": username,
+        "location": current_location,
+        "enemy": enemy,
+        "combat_active": True
+    }
+
+        
 
 
 
