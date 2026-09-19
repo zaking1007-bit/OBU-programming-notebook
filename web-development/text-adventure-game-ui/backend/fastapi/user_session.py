@@ -13,7 +13,9 @@ def create_user_state(username):
     return{
         "username" : username,
         "current_location" : "raley_chapel",
-        "inventory" : [] 
+        "inventory" : [], 
+        "player_health": 100,
+        "player_attack_damage": 15
     }
 
 def get_user_session(username):

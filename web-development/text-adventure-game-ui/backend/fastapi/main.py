@@ -76,18 +76,19 @@ async def get_enemies():
     return {"status": 200, "enemies": enemies_data }
 
 # Select One Landmark and display that Data
-@app.get("/api/map/landmarks/{landmark_id}")
+@app.get("/api/map/landmark/{landmark_id}")
 async def get_landmark_by_id(landmark_id: str):
     if landmark_id not in landmarks_data:
         raise HTTPException(status_code=404, detail="Landmark not found")
     return {
         "status": 200,
-        "landmarks": landmarks_data[landmark_id]
+        "landmark": landmarks_data[landmark_id]
     }
 
 # FR-RTE-FAST-05 Player move to a certain place 
+@app.post("/api/game/move")
 @app.post("/api/map/move") #POST is used to send or submit data to the server
-async def move_player(payload: dict): # payload is the data package being sent in json form here 
+async def move_player(payload: dict): # payload is the data package being sent in the json form here 
     username = payload.get("username") # retirieving the username from the request from the client 
     destination_node = payload.get("destinationNode") # retrieving the Destination/Location
 
@@ -120,7 +121,7 @@ async def move_player(payload: dict): # payload is the data package being sent i
         "active_enemy": destination_room.get("spawns", {}).get("enemy")
     }
 
-@app.post("/api/combat/start")
+@app.post("/api/combat/start") # FR-RTE-FAST-06 - Must start a combat session against the enemy at the player's current location, returning 400 if combat is already active or no enemy is present.
 async def start_combat(payload:dict): #get the information from the json body (payload). this payload should be a dictionary (:dict)
     username = payload.get("username") #get the information about the username from the json file 
     if not username:
@@ -147,11 +148,111 @@ async def start_combat(payload:dict): #get the information from the json body (p
         "combat_active": True
     }
 
-        
+@app.post("/api/combat/turn") #FR-RTE-FAST-07 - Must process one combat action (attack, use_item, or flee) against the active combat, applying item-collection/chapel-credit rewards on victory, and return 400 for an invalid action, a missing/unowned item, or no active combat.
+async def combat_action(payload:dict):
+    username = payload.get("username")
+    action = payload.get("action")
+    if not username:
+        raise HTTPException(status_code=400, detail="Invalid or missing username")
+    if action not in ["attack", "use_item", "flee"]:
+        raise HTTPException(status_code=400, detail="Invalid action")
+    combat = combats.get(username) #gets the enemey and the current location
+    if combat is None:
+        raise HTTPException(status_code=400, detail="No active Combat")
+    
+    if action == "attack":
+        player_session = get_user_session(username)
+        player_health = player_session.get("player_health")
+        enemy = combat.get("enemy")
+        enemy_health = enemy.get("hp")
+        player_attack_damage = player_session.get("player_attack_damage")
+        enemy["hp"] = enemy_health - player_attack_damage
+        if enemy["hp"] <=0:
+            location = landmarks_data.get(combat["location"]) # where did the battle take place?
+            if location is None:
+                raise HTTPException(status_code=400, detail="Combat location not found")
+            reward_items = location.get("spawns", {}).get("items", []) #location.get("spawns", {}) looks for the location’s spawn information..get("items", []) gets the item list.The empty list is a fallback if no items are spawned.
+            player_session["inventory"].extend(reward_items) # extend adds every reward from reward_items to the inventory 
+            combats.pop(username)
+            return {
+                "status": 200,
+                "username": username,
+                "action": action,
+                "enemy_health": 0,
+                "player_health": player_session["player_health"],
+                "rewards": reward_items,
+                "combat_active": False,
+                "message": "Enemy defeated"
+            }
+        enemy_attack_damage = enemy.get("attack")
+        player_session["player_health"] = player_health - enemy_attack_damage
+        if player_session["player_health"] <= 0:
+            player_session["player_health"] = 0
+            combats.pop(username)
+            return {
+                "status": 200,
+                "username": username,
+                "action": action,
+                "enemy_health": enemy["hp"],
+                "player_health": 0,
+                "combat_active": False,
+                "message": "Player defeated"
+            }
+        return{
+            "status": 200,
+            "username": username,
+            "action": action,
+            "enemy_health": enemy["hp"],
+            "player_health": player_session["player_health"],
+            "combat_active": True,
+            "message": "Attack Processed"
+        }
+    
+    if action == "use_item":
+        item_id = payload.get("item_id")  # defines item_id and gets the item_id from the payload 
+        if not item_id:
+            raise HTTPException(status_code=400, detail="Missing item_id") #if the item is not in the payload, return missinf id
+        player = get_user_session(username) # define player 
+        inventory = player.get("inventory", []) #define inventory - what does the player have?
+        if item_id not in inventory: #if the desired item is not in the player's inventory:
+            raise HTTPException(status_code=400, detail="Item not in inventory")
+        item = None
+        for available_item in items_data:
+            if available_item.get("itemId") == item_id:
+                item = available_item
+                break
+        if item is None:
+            raise HTTPException(status_code=400, detail="Item not found")
+        if item.get("type") == "consumable":
+            player["player_health"] += item.get("effectValue") # player's current health and adds the healing amount of the consumable 
+            inventory.remove(item_id) # deletes the item from the inventory 
+        return {
+        "status":200,
+        "username": username,
+        "action": action,
+        "player_health": player["player_health"],
+        "combat_active": True
+    }
+
+    if action == "flee":
+        combats.pop(username)
+        return{
+            "status": 200,
+            "username": username,
+            "action": action,
+            "combat_active": False,
+            "message": "Fleeing fight"
+        }
+
+    
+
+
+    
 
 
 
 
+            
 
 if __name__ == "__main__":
     import uvicorn 

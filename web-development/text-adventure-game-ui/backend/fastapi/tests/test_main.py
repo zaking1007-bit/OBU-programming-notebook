@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from user_session import get_user_session # look for a file names user_session, in that file, 
 # find a function named "get_user_session" and bring that function to the current file 
+from combat_engine import combats
 
 # Import the app module directly from the backend directory
 import sys
@@ -141,9 +142,122 @@ class TestItemsEndpoints:
 class TestCombatEndpoints:
     """Tests for combat endpoints."""
 
-    def test_start_combat_when_no_enemy(self):
-        """Test starting combat at a location with no enemy."""
-        return
+    def test_start_combat_when_enemy_present(self):
+        """Test starting combat at a location with an enemy."""
+        username = "combat_player_06"
+        combats.pop(username, None)
+
+        player = get_user_session(username)
+        player["current_location"] = "raley_chapel"
+
+        response = client.post(
+            "/api/combat/start",
+            json={"username": username}
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["combat_active"] is True
+        assert data["location"] == "raley_chapel"
+        assert data["enemy"]["enemyId"] == "procrastination_monster"
+
+    def test_attack_processes_damage(self):
+        """Test that an attack damages both combatants."""
+        username = "combat_player_07_attack"
+        combats.pop(username, None)
+        player = get_user_session(username)
+        player["player_health"] = 100
+        player["player_attack_damage"] = 15
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5},
+            "location": "raley_chapel"
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "attack"}
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["enemy_health"] == 15
+        assert data["player_health"] == 95
+        assert data["combat_active"] is True
+        combats.pop(username, None)
+
+    def test_use_item_consumable(self):
+        """Test that using a consumable restores health and removes it."""
+        username = "combat_player_07_item"
+        combats.pop(username, None)
+        player = get_user_session(username)
+        player["player_health"] = 50
+        player["inventory"] = ["mug_of_coffee"]
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5},
+            "location": "raley_chapel"
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={
+                "username": username,
+                "action": "use_item",
+                "item_id": "mug_of_coffee"
+            }
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["player_health"] == 70
+        assert "mug_of_coffee" not in player["inventory"]
+        combats.pop(username, None)
+
+    def test_flee_ends_combat(self):
+        """Test that fleeing removes the active combat."""
+        username = "combat_player_07_flee"
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5},
+            "location": "raley_chapel"
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "flee"}
+        )
+
+        assert response.status_code == 200
+        assert response.json()["combat_active"] is False
+        assert username not in combats
+
+    def test_invalid_combat_action_returns_400(self):
+        """Test that an unsupported combat action is rejected."""
+        username = "combat_player_07_invalid"
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5},
+            "location": "raley_chapel"
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "dance"}
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "Invalid action"
+        combats.pop(username, None)
+
+    def test_combat_turn_without_active_combat_returns_400(self):
+        """Test that a turn is rejected without active combat."""
+        username = "combat_player_07_none"
+        combats.pop(username, None)
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "attack"}
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "No active Combat"
 
 
 class TestErrorHandling:
