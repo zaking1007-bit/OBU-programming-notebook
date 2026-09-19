@@ -29,8 +29,25 @@ class VigenereCipher:
                 key_position = 0 
         return cipher_text
 
-    def decrypt(self, plaintext, key):
-        return 
+    def decrypt(self, ciphertext, key):
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        plain_text = ""
+        ciphertext = ciphertext.upper()
+        key = key.upper()
+        key_position = 0
+
+        for the_letter in ciphertext:
+            key_character = key[key_position]
+            key_index = alphabet.index(key_character)
+            the_index = alphabet.index(the_letter)
+            decrypted_position = (the_index - key_index) % 26
+            decrypted_letter = alphabet[decrypted_position]
+            plain_text = plain_text + decrypted_letter
+            key_position = key_position + 1
+            if key_position >= len(key):
+                key_position = 0
+
+        return plain_text
 
     def change_letters(self, text, key, direction):
         # Assignment suggestion 6: repeat the key and apply the arithmetic.

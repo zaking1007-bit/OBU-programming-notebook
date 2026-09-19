@@ -11,7 +11,7 @@ class CaesarCipher:
         alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         cipher_text = ""
         plaintext = plaintext.upper()
-        key = key.upper()
+        
         for the_letter in plaintext:
             print("Encrypting the letter ", the_letter) #get each letter from the string and do something with it
             the_index = alphabet.index(the_letter) #"index" provides position of string in another string 
@@ -25,4 +25,14 @@ class CaesarCipher:
         return cipher_text
 
     def decrypt(self, ciphertext, key):
-        return self.encrypt(ciphertext, -key)
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        plain_text = ""
+        ciphertext = ciphertext.upper()
+
+        for the_letter in ciphertext:
+            the_index = alphabet.index(the_letter)
+            shifted_index = (the_index - key) % 26
+            decrypted_letter = alphabet[shifted_index]
+            plain_text += decrypted_letter
+
+        return plain_text
