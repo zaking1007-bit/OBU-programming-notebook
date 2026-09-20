@@ -11,7 +11,7 @@ as plain Python dictionaries and lists, loaded straight from JSON files.
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from user_session import get_user_session
+from user_session import start_new_game, get_user_session
 from combat_engine import combats
 import json
 import os
@@ -57,6 +57,24 @@ initialize_data()
 async def root():
     """Root endpoint to check if the API is running."""
     return {"message": "OBU Campus Adventure API", "status": "running"}
+
+#FR-RTE-FAST-09 - Must initialize a new player session at Bison Hill for the given username and 
+# return a welcome message plus the starting location's details.
+@app.post("/api/game/start")
+async def start_game(payload: dict):
+    username = payload.get("username")
+    if not username:
+        raise HTTPException(status_code=400, detail="Invalid or missing username")
+    player = start_new_game(username)
+    starting_location = landmarks_data["bison_hill"]
+    return {
+        "message": f"Welcome to OBU Campus Adventure, {username}!",
+        "location": {
+        "landmark": starting_location,
+        "items": starting_location["spawns"]["items"],
+        "activeEnemy": starting_location["spawns"]["enemy"]
+        }
+    }
 
 #FR-RTE-FAST-02 - Must return the full list of 
 # landmarks loaded from landmarks.json, including id, name, 

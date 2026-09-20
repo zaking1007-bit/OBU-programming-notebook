@@ -12,11 +12,16 @@ user_sessions = {}
 def create_user_state(username):
     return{
         "username" : username,
-        "current_location" : "raley_chapel",
+        "current_location" : "bison_hill",
         "inventory" : [], 
         "player_health": 100,
         "player_attack_damage": 15
     }
+
+def start_new_game(username):
+    user_sessions[username] = create_user_state(username)
+    return user_sessions[username]
+
 
 def get_user_session(username):
     if username not in user_sessions:
