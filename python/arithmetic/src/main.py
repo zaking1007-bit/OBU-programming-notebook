@@ -1,0 +1,246 @@
+"""CIS 1713 - Arithmetic Operations Lab.
+
+Pure logic functions (below) must not call input()/print() and must be
+fully testable via pytest. Interactive menu functions handle console I/O
+and call the pure functions to do the actual work.
+"""
+
+import math
+
+
+# ---------------------------------------------------------------------------
+# Level 1: Basic Arithmetic & Formatted Output
+# ---------------------------------------------------------------------------
+
+def calculate(num1, num2, operator):
+    """Perform a basic arithmetic operation and return a formatted string.
+
+    Args:
+        num1 (int | float): The first operand.
+        num2 (int | float): The second operand.
+        operator (str): One of "+", "-", "*", "/".
+
+    Returns:
+        str: A formatted equation and result (e.g. "10 + 5 = 15"), or an
+        error message if the operator is invalid or division by zero
+        would occur.
+    """
+    # TODO: implement per PRD Feature 1.1
+    raise NotImplementedError
+
+
+def inspect_number(num):
+    """Return a multi-line summary of a number's properties.
+
+    Args:
+        num (int | float): The number to inspect.
+
+    Returns:
+        str: Multi-line string reporting value, sign, parity, absolute
+        value, and squared value.
+    """
+    # TODO: implement per PRD Feature 1.2
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Level 2: Expressions & Precedence
+# ---------------------------------------------------------------------------
+
+def evaluate_expression(a, b, c):
+    """Evaluate a + b * c ** 2 and show each step of the computation.
+
+    Args:
+        a (int | float): First term.
+        b (int | float): Coefficient of the squared term.
+        c (int | float): Base of the exponent.
+
+    Returns:
+        str: Multi-line breakdown of the expression and final result.
+    """
+    # TODO: implement per PRD Feature 2.1
+    raise NotImplementedError
+
+
+def fahrenheit_to_celsius(f):
+    """Convert a Fahrenheit temperature to Celsius.
+
+    Args:
+        f (int | float): Temperature in degrees Fahrenheit.
+
+    Returns:
+        float: Temperature in degrees Celsius, rounded to 2 decimals.
+    """
+    # TODO: implement per PRD Feature 2.2
+    raise NotImplementedError
+
+
+def celsius_to_fahrenheit(c):
+    """Convert a Celsius temperature to Fahrenheit.
+
+    Args:
+        c (int | float): Temperature in degrees Celsius.
+
+    Returns:
+        float: Temperature in degrees Fahrenheit, rounded to 2 decimals.
+    """
+    # TODO: implement per PRD Feature 2.2
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Level 3: Divisibility, Modulus & Rounding
+# ---------------------------------------------------------------------------
+
+def analyze_divisibility(num, divisor):
+    """Analyze the quotient, remainder, and divisibility of num / divisor.
+
+    Args:
+        num (int): The dividend.
+        divisor (int): The divisor.
+
+    Returns:
+        str: Multi-line summary of quotient, remainder, and whether num
+        is evenly divisible by divisor, or an error message if divisor
+        is 0.
+    """
+    # TODO: implement per PRD Feature 3.1
+    raise NotImplementedError
+
+
+def round_and_format(value, decimals):
+    """Report a value rounded, floored, and ceiled.
+
+    Args:
+        value (float): The value to format.
+        decimals (int): Number of decimal places to round to.
+
+    Returns:
+        str: Multi-line summary of the original value, rounded value,
+        floor value, and ceiling value.
+    """
+    # TODO: implement per PRD Feature 3.2
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Level 4: Advanced Numeric Problems
+# ---------------------------------------------------------------------------
+
+def calculate_gcd(a, b):
+    """Compute the greatest common divisor of a and b using Euclid's algorithm.
+
+    Args:
+        a (int): First integer.
+        b (int): Second integer.
+
+    Returns:
+        int: The greatest common divisor of a and b.
+    """
+    # TODO: implement per PRD Feature 4.1
+    raise NotImplementedError
+
+
+def calculate_lcm(a, b):
+    """Compute the least common multiple of a and b.
+
+    Args:
+        a (int): First integer.
+        b (int): Second integer.
+
+    Returns:
+        int: The least common multiple of a and b.
+    """
+    # TODO: implement per PRD Feature 4.2
+    raise NotImplementedError
+
+
+def solve_quadratic(a, b, c):
+    """Solve the quadratic equation a*x**2 + b*x + c = 0.
+
+    Args:
+        a (float): Quadratic coefficient (nonzero).
+        b (float): Linear coefficient.
+        c (float): Constant term.
+
+    Returns:
+        str: The discriminant and the resulting root(s), or a message
+        stating that no real roots exist.
+    """
+    # TODO: implement per PRD Feature 4.3
+    raise NotImplementedError
+
+
+def orbital_period_from_distance(semi_major_axis_au):
+    """Compute a planet's orbital period from its distance using Kepler's Third Law.
+
+    Args:
+        semi_major_axis_au (int | float): Average distance from the Sun,
+            in Astronomical Units (AU). Must be positive.
+
+    Returns:
+        str: Multi-line breakdown of T = sqrt(a ** 3) and the final
+        orbital period in Earth years, or an error message if the
+        distance is not positive.
+    """
+    # TODO: implement per PRD Feature 4.4
+    raise NotImplementedError
+
+
+def distance_from_orbital_period(orbital_period_years):
+    """Compute a planet's distance from its orbital period using Kepler's Third Law.
+
+    Args:
+        orbital_period_years (int | float): Orbital period, in Earth
+            years. Must be positive.
+
+    Returns:
+        str: Multi-line breakdown of a = (T ** 2) ** (1/3) and the final
+        semi-major axis in AU, or an error message if the period is not
+        positive.
+    """
+    # TODO: implement per PRD Feature 4.4
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Interactive Menu Functions (console I/O; not unit tested directly)
+# ---------------------------------------------------------------------------
+
+def level_1_menu():
+    """Display and drive the Level 1 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 1)
+    pass
+
+
+def level_2_menu():
+    """Display and drive the Level 2 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 2)
+    pass
+
+
+def level_3_menu():
+    """Display and drive the Level 3 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 3)
+    pass
+
+
+def level_4_menu():
+    """Display and drive the Level 4 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 4)
+    pass
+
+
+def main_menu():
+    """Display the main menu and drive navigation to each level's submenu."""
+    # TODO: implement per PRD Section 3 (Main Menu Interface)
+    pass
+
+
+def main() -> None:
+    """Application entry point."""
+    main_menu()
+
+
+if __name__ == "__main__":
+    main()
