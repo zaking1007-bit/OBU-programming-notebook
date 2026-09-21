@@ -22,6 +22,26 @@ def pre_vigenere_encypt(plaintext, key):
             key_position = 0 
     return cipher_text
 
+def pre_vigenere_decrypt(ciphertext, key):
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        plain_text = ""
+        ciphertext = ciphertext.upper()
+        key = key.upper()
+        key_position = 0
+
+        for the_letter in ciphertext:
+            key_character = key[key_position]
+            key_index = alphabet.index(key_character)
+            the_index = alphabet.index(the_letter)
+            decrypted_position = (the_index - key_index) % 26
+            decrypted_letter = alphabet[decrypted_position]
+            plain_text = plain_text + decrypted_letter
+            key_position = key_position + 1
+            if key_position >= len(key):
+                key_position = 0
+
+        return plain_text
+
 def pre_substitution_encrypt(plaintext, key):
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     cipher_text = ""
@@ -70,8 +90,10 @@ def main():
     pre_caesar_encrypt(text, -key) #decryption is "-key". it just reverses (negates) the key (int)
 
     pre_substitution_encrypt(text, key)
-    pre_substitution_decrypt(text, key)
+    pre_substitution_decrypt(text, -key)
 
+    pre_vigenere_encypt(text, key)
+    pre_vigenere_decrypt(text, -key)
 
 if __name__ == "__main__":
     main()
