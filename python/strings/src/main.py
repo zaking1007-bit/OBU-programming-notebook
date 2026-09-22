@@ -128,6 +128,25 @@ def inspect_string(text):
         f"Space Count: {space_count}")
 
 
-     
+#2.1 - Substring Search & Frequency Counter
+def analyze_substring(text, target):
+    word_count = len(text.split())
+    occurrences = text.count(target)
+    first_index = text.find(target)
+    replaced = text.replace(target, "[TARGET]")
+    return (f"Word Count: {word_count}\n"
+        f"Occurrences: {occurrences}\n"
+        f"First Index: {first_index}\n"
+        f"Replaced: {replaced}")
+
+#2.2 String Slicer & Reverser
+def reverse_string(text):
+    inverted_text = text[::-1]
+    return inverted_text
+
+def slice_string(text, start, end, step):
+    sliced_text = text[start:end:step]
+    return sliced_text
+
 if __name__ == "__main__":
     main()
