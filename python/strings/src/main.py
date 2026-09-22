@@ -95,5 +95,25 @@ def main():
     pre_vigenere_encypt(text, key)
     pre_vigenere_decrypt(text, -key)
 
+#1.1 
+def format_greeting(first, last, title):
+    first = first.strip()
+    first = first.title()
+ 
+    last = last.strip()
+    last = last.title()
+    
+    title = title.strip()
+    title = title.title()
+    return (f"Welcome, {title} {first} {last}! (Uppercase: {title.upper()} {first.upper()} {last.upper()})")
+format_greeting(" john", " doe", "captain")
+
+#1.2
+def inspect_string(text):
+     total_length = len(text)
+     length_no_spaces = len(text) - text.count(" ")
+     
+     
+
 if __name__ == "__main__":
     main()
