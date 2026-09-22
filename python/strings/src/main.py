@@ -110,10 +110,24 @@ format_greeting(" john", " doe", "captain")
 
 #1.2
 def inspect_string(text):
-     total_length = len(text)
-     length_no_spaces = len(text) - text.count(" ")
-     
-     
+    total_length = len(text)
+    space_count = text.count(" ")
+    length_no_spaces = total_length - space_count
 
+    if text:
+        first_character = text[0]
+        last_character = text[-1]
+    else:
+        first_character = ""
+        last_character = ""
+
+    return (f"Total Length: {total_length}\n"
+        f"Length (no spaces): {length_no_spaces}\n"
+        f"First Char: {first_character}\n"
+        f"Last Char: {last_character}\n"
+        f"Space Count: {space_count}")
+
+
+     
 if __name__ == "__main__":
     main()
