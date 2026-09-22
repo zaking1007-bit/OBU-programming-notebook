@@ -84,12 +84,45 @@ async def get_landmarks():
     return { "status": 200, "landmarks": landmarks_data }
 
 # FR-RTE-FAST-11 - Must return the full catalog of items loaded from items.json.
-@app.get("/api/map/items")
+@app.get("/api/items")
 async def get_items():
     return { "status": 200, "items": items_data }
 
+@app.post("/api/items/collect")
+async def collect_items(payload: dict):
+    username = payload.get("username")
+    if not username:
+        raise HTTPException(status_code=400, detail="Invalid or missing username")
+
+    item_ids = payload.get("item_ids")
+    if not isinstance(item_ids, list) or not item_ids:
+        raise HTTPException(status_code=400, detail="Invalid or missing item_ids")
+
+    player = get_user_session(username)
+    inventory = player.setdefault("inventory", [])
+    valid_item_ids = {item["itemId"] for item in items_data}
+
+    for item_id in item_ids:
+        if item_id in inventory:
+            continue
+
+        if item_id not in valid_item_ids:
+            raise HTTPException(status_code=400, detail=f"Item not found: {item_id}")
+
+        inventory.append(item_id)
+
+        if item_id == "chapel_voucher":
+            player["chapel_credits"] = player.get("chapel_credits", 0) + 1
+
+    return {
+        "status": 200,
+        "username": username,
+        "inventory": inventory,
+        "chapel_credits": player.get("chapel_credits", 0),
+    }
+   
 # FR-RTE-FAST-12 - Must return the full catalog of enemies loaded from enemies.json.
-@app.get("/api/map/enemies")
+@app.get("/api/enemies")
 async def get_enemies():
     return {"status": 200, "enemies": enemies_data }
 
@@ -262,15 +295,6 @@ async def combat_action(payload:dict):
             "message": "Fleeing fight"
         }
 
-    
-
-
-    
-
-
-
-
-            
 
 if __name__ == "__main__":
     import uvicorn 

@@ -15,11 +15,13 @@ def create_user_state(username):
         "current_location" : "bison_hill",
         "inventory" : [], 
         "player_health": 100,
-        "player_attack_damage": 15
+        "player_attack_damage": 15,
+        "chapel_credits": 0
     }
 
 def start_new_game(username):
     user_sessions[username] = create_user_state(username)
+    chapel_credits = 0
     return user_sessions[username]
 
 
