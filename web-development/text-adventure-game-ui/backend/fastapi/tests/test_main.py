@@ -4,8 +4,7 @@ Test suite for the main FastAPI application endpoints.
 
 import pytest
 from fastapi.testclient import TestClient
-from user_session import get_user_session # look for a file names user_session, in that file, 
-# find a function named "get_user_session" and bring that function to the current file 
+from user_session import get_user_session, user_sessions
 from combat_engine import combats
 
 # Import the app module directly from the backend directory
@@ -82,7 +81,23 @@ class TestStartGameEndpoint:
 
     def test_start_game(self):
         """Test starting a new game session."""
-        return
+        username = "start_game_test_user"
+        user_sessions.pop(username, None)
+
+        response = client.post(
+            "/api/game/start",
+            json={"username": username}
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        expected_items = landmarks_data["bison_hill"]["spawns"]["items"]
+
+        assert data["message"] == f"Welcome to OBU Campus Adventure, {username}!"
+        assert data["location"]["landmark"]["id"] == "bison_hill"
+        assert data["location"]["items"] == expected_items
+        assert username in user_sessions
+        assert user_sessions[username]["current_location"] == "bison_hill"
 
 
 class TestSessionEndpoint:
@@ -90,7 +105,15 @@ class TestSessionEndpoint:
 
     def test_get_user_session(self):
         """Test retrieving a user's session state."""
-        return
+        username = "session_test_user"
+        user_sessions.pop(username, None)
+
+        player = get_user_session(username)
+
+        assert player["username"] == username
+        assert player["current_location"] == "bison_hill"
+        assert player["inventory"] == []
+        assert player["chapel_credits"] == 0
 
 
 class TestMoveEndpoint:
@@ -132,11 +155,21 @@ class TestItemsEndpoints:
 
     def test_get_all_items(self):
         """Test retrieving all items."""
-        return
+        response = client.get("/api/items")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == 200
+        assert data["items"] == items_data
 
     def test_get_all_enemies(self):
         """Test retrieving all enemies."""
-        return
+        response = client.get("/api/enemies")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == 200
+        assert data["enemies"] == enemies_data
 
 
 class TestCombatEndpoints:
@@ -277,11 +310,37 @@ class TestWinConditions:
 
     def test_chapel_credits_tracking(self):
         """Test that chapel credits are tracked correctly."""
-        return
+        username = "chapel_test_user"
+        user_sessions.pop(username, None)
+
+        response = client.post(
+            "/api/items/collect",
+            json={"username": username, "item_ids": ["chapel_voucher", "chapel_voucher"]}
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["chapel_credits"] == 1
+        assert "chapel_voucher" in data["inventory"]
+        assert user_sessions[username]["chapel_credits"] == 1
 
     def test_inventory_tracking(self):
         """Test that inventory is tracked correctly."""
-        return
+        username = "inventory_test_user"
+        user_sessions.pop(username, None)
+
+        response = client.post(
+            "/api/items/collect",
+            json={
+                "username": username,
+                "item_ids": ["mug_of_coffee", "mug_of_coffee", "study_guide"]
+            }
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["inventory"] == ["mug_of_coffee", "study_guide"]
+        assert data["inventory"] == user_sessions[username]["inventory"]
 
 
 class TestDataModels:
