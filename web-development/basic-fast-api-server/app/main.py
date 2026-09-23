@@ -24,18 +24,18 @@ student_roster = {
         {
             "name" : "Fred",
             "major" : "Accounting"
-         },
+        }
     ]
 }
 
 @app.get("/get-student-roster")
 def get_student_roster():
     logger.info("Handling request for get-student-roster")
-    try: 
-        return{ "status" : 200, "the_roster" : student_roster["student_list"] }
-    except Exception: 
-        logger.warning("Unknown Error")
-        raise HTTPException(status_code=404, detail=f"Unknown Error")
+    try:
+        return { "status" : 200, "the_roster" : student_roster["student_list"] } 
+    except Exception:
+        logger.warning("Unknown error")
+        raise HTTPException(status_code=404, detail=f"Unknown problem")
 
 @app.get("/get-student-major/{student_name:path}")
 def get_student_major(student_name):
@@ -43,13 +43,23 @@ def get_student_major(student_name):
     try:
         the_roster = student_roster["student_list"]
         for student in the_roster:
-            logger.info("Inspecting student: %s", student["name"])
+            logger.info("Inspecting student %s", student["name"])
             if student["name"] == student_name:
-                return { "status" :200, "student_name" : student_name, "major" : student["major"] }
-        return { "status" : 200, "message" : "Could not find the student"} 
+                return { "status": 200, "student_name" : student_name, "major": student["major"]}
+        return { "status" : 200, "message" : "Could not find the student" } 
     except Exception:
-        logger.warning("Unknown Error")
-        raise HTTPException(status_code=404, detail="Unknown Error")
+        logger.warning("Unknown error")
+        raise HTTPException(status_code=404, detail=f"Unknown problem")
+
+@app.post("/add-student", status_code=201)
+def add_student(student: dict):
+    logger.info("Adding student: %s", student)
+    if "name" not in student or "major" not in student:
+        logger.warning("Missing name or major in request body")
+        raise HTTPException(status_code=400, detail="Body must include 'name' and 'major'")
+    student_roster["student_list"].append(student)
+    return { "status" : 201, "added" : student, "roster_size" : len(student_roster["student_list"]) }
+
 
 @app.get("/")
 def read_root():
