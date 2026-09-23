@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Course Planner</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- "defer" = download now, run after the HTML has been parsed. Order is preserved. -->
+    <script src="data.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1 id="page-title">Course Planner</h1>
+        <p class="subtitle">Fall 2026 &mdash; build your semester schedule</p>
+    </header>
+
+    <main>
+        <!-- Day 1: static content to explore from the console -->
+        <!-- Day 3: click a feature to mark it done; submit the form to add one -->
+        <section id="about">
+            <h2>About This Page</h2>
+            <ul id="feature-list">
+                <li class="feature">Browse courses by department</li>
+                <li class="feature">Search course titles</li>
+                <li class="feature">Build a schedule</li>
+            </ul>
+            <form id="feature-form">
+                <label for="feature-input">Suggest a feature:</label>
+                <input type="text" id="feature-input" placeholder="Your idea">
+                <button type="submit">Add</button>
+                <span id="feature-error" class="error"></span>
+            </form>
+            <p>Open the developer tools (F12 or Cmd+Option+I) and look at the <strong>Console</strong>.</p>
+        </section>
+
+        <!-- Day 2: the department list and the table are filled in by JavaScript -->
+        <!-- Day 4: the three controls filter the table -->
+        <section id="catalog">
+            <h2>Course Catalog</h2>
+            <label for="department-select">Department:</label>
+            <select id="department-select"></select>
+
+            <label for="search-input">Search:</label>
+            <input type="text" id="search-input" placeholder="e.g. calculus">
+
+            <label><input type="checkbox" id="open-only"> Open seats only</label>
+
+            <p id="course-count"></p>
+            <table id="course-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Title</th>
+                        <th>Credits</th>
+                        <th>Days</th>
+                        <th>Time</th>
+                        <th>Seats</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="course-body"></tbody>
+            </table>
+        </section>
+
+        <!-- Day 3: shows the course that was clicked or picked -->
+        <section id="details">
+            <h2>Course Details</h2>
+            <div id="course-details">Click a course in the table or use Quick Pick.</div>
+        </section>
+
+        <!-- Day 4: the Course list depends on the Department selection -->
+        <section id="quick-pick">
+            <h2>Quick Pick</h2>
+            <label for="qp-department">Department:</label>
+            <select id="qp-department"></select>
+
+            <label for="qp-course">Course:</label>
+            <select id="qp-course" disabled></select>
+
+            <button id="qp-add" disabled>Add to Schedule</button>
+        </section>
+
+        <!-- Day 5: the schedule is built entirely by JavaScript -->
+        <section id="schedule">
+            <h2>My Schedule</h2>
+            <p id="message"></p>
+            <ul id="schedule-list"></ul>
+            <p>Total credits: <span id="credit-total">0</span></p>
+            <p id="credit-warning" class="error hidden">Warning: more than 18 credit hours requires approval.</p>
+            <button id="clear-schedule">Clear Schedule</button>
+        </section>
+    </main>
+
+    <footer>
+        <hr>
+        <p>Last modified: <span id="last-modified"></span></p>
+    </footer>
+</body>
+</html>
