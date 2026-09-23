@@ -1,0 +1,294 @@
+"""CIS 1713 - String Operations Lab.
+
+Menu-driven CLI application demonstrating string manipulation, formatted
+output, and modular application design. See PRD.md for full specifications.
+"""
+
+
+# ---------------------------------------------------------------------------
+# Level 1: Basic String Formatting & Info
+# ---------------------------------------------------------------------------
+
+def format_greeting(first, last, title):
+    """Return a formatted welcome message built from first, last, and title.
+
+    Example:
+        format_greeting("  john  ", "doe", "captain")
+        -> "Welcome, Captain John Doe! (Uppercase: CAPTAIN JOHN DOE)"
+    """
+    raise NotImplementedError
+
+
+def inspect_string(text):
+    """Return a multi-line summary of text length, first/last char, and spaces.
+
+    Example:
+        inspect_string("Hello CIS 1713!")
+        -> "Total Length: 15\\nLength (no spaces): 13\\nFirst Char: H\\nLast Char: !\\nSpace Count: 2"
+    """
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Level 2: Search, Slice & Count
+# ---------------------------------------------------------------------------
+
+def analyze_substring(text, target):
+    """Return a multi-line analysis of word count, occurrences, index, and replacement.
+
+    Example:
+        analyze_substring("the quick brown fox jumps over the lazy dog", "the")
+        -> "Word Count: 9\\nOccurrences: 2\\nFirst Index: 0\\nReplaced: [TARGET] quick brown fox jumps over [TARGET] lazy dog"
+    """
+    raise NotImplementedError
+
+
+def reverse_string(text):
+    """Return text reversed.
+
+    Example:
+        reverse_string("Python") -> "nohtyP"
+    """
+    raise NotImplementedError
+
+
+def slice_string(text, start, end, step):
+    """Return the slice text[start:end:step].
+
+    Example:
+        slice_string("ComputerScience", 0, 8, 1) -> "Computer"
+    """
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Level 3: Validation & Parsing
+# ---------------------------------------------------------------------------
+
+def is_palindrome(text):
+    """Return True if text is a palindrome ignoring case and punctuation.
+
+    Example:
+        is_palindrome("A man, a plan, a canal: Panama!") -> True
+    """
+    raise NotImplementedError
+
+
+def validate_input_format(text):
+    """Return a multi-line summary of alpha/digit/alnum/space/email checks.
+
+    Example:
+        validate_input_format("12345")
+        -> "Alphabetic: False\\nNumeric: True\\nAlphanumeric: True\\nWhitespace: False\\nEmail Format: False"
+    """
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Level 4: Advanced Transformations & Text Encoders
+# ---------------------------------------------------------------------------
+
+def run_length_encode(text):
+    """Return the run-length encoded form of text.
+
+    Example:
+        run_length_encode("aaabbc") -> "3a2b1c"
+    """
+    raise NotImplementedError
+
+
+def run_length_decode(rle_text):
+    """Return the decoded plain text from a run-length encoded string.
+
+    Example:
+        run_length_decode("3a2b1c") -> "aaabbc"
+    """
+    raise NotImplementedError
+
+
+def to_pig_latin(sentence):
+    """Return sentence translated to Pig Latin.
+
+    Example:
+        to_pig_latin("apple") -> "appleway"
+    """
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Input Helpers
+# ---------------------------------------------------------------------------
+
+def get_menu_choice(prompt, low, high):
+    """Prompt until the user enters an integer between low and high (inclusive)."""
+    while True:
+        raw = input(prompt)
+        try:
+            choice = int(raw)
+        except ValueError:
+            print(f"[ERROR] Invalid input! Please enter a number between {low} and {high}.")
+            continue
+        if choice < low or choice > high:
+            print(f"[ERROR] Invalid input! Please enter a number between {low} and {high}.")
+            continue
+        return choice
+
+
+def get_int(prompt):
+    """Prompt until the user enters a valid integer."""
+    while True:
+        raw = input(prompt)
+        try:
+            return int(raw)
+        except ValueError:
+            print("[ERROR] Invalid integer provided. Please enter numeric digits only.")
+
+
+# ---------------------------------------------------------------------------
+# Interactive Feature Actions
+# ---------------------------------------------------------------------------
+
+def run_name_greeting_formatter():
+    """Feature 1.1: Prompt for name/title and print the formatted greeting."""
+    # 1. Print the "--- Name & Greeting Formatter ---" header.
+    # 2. Prompt for first name, last name, and title/honorific.
+    # 3. Call format_greeting(first, last, title) to get the result.
+    # 4. Print "[Result]" followed by the returned greeting.
+    raise NotImplementedError
+
+
+def run_basic_string_inspector():
+    """Feature 1.2: Prompt for text and print the string inspection summary."""
+    # 1. Print the "--- Basic String Inspector ---" header.
+    # 2. Prompt for a sentence or phrase.
+    # 3. Call inspect_string(text) to get the summary.
+    # 4. Print "[Inspection Results]" followed by the returned summary.
+    raise NotImplementedError
+
+
+def run_substring_search():
+    """Feature 2.1: Prompt for text/target and print the substring analysis."""
+    # 1. Print the "--- Substring Search & Frequency Counter ---" header.
+    # 2. Prompt for the main text and the search target.
+    # 3. Call analyze_substring(text, target) to get the analysis.
+    # 4. Print "[Analysis Output]" followed by the returned analysis.
+    raise NotImplementedError
+
+
+def run_slicer_reverser():
+    """Feature 2.2: Prompt for text/start/end/step and print slicing results."""
+    # 1. Print the "--- String Slicer & Reverser ---" header.
+    # 2. Prompt for the text to slice.
+    # 3. Use get_int(...) to prompt for start, end, and step indices
+    #    (this already guards against non-integer input).
+    # 4. Call reverse_string(text) and slice_string(text, start, end, step).
+    # 5. Print "[Slicing Results]" with the original, reversed, and sliced text.
+    raise NotImplementedError
+
+
+def run_palindrome_checker():
+    """Feature 3.1: Prompt for text and print the palindrome check result."""
+    # 1. Print the "--- Strict Palindrome Checker ---" header.
+    # 2. Prompt for the text to evaluate.
+    # 3. Call is_palindrome(text) to get the result.
+    # 4. Print "[Result]" followed by "Is Palindrome? <result>".
+    raise NotImplementedError
+
+
+def run_format_validator():
+    """Feature 3.2: Prompt for text and print the format/content validation summary."""
+    # 1. Print the "--- String Format & Content Validator ---" header.
+    # 2. Prompt for the string to validate.
+    # 3. Call validate_input_format(text) to get the summary.
+    # 4. Print "[Validation Analysis]" followed by the returned summary.
+    raise NotImplementedError
+
+
+def run_length_encoder_action():
+    """Feature 4.1: Prompt for plain text and print the run-length encoded output."""
+    # 1. Print the "--- Run-Length Encoder ---" header.
+    # 2. Prompt for the plain text to compress.
+    # 3. Call run_length_encode(text) to get the encoded string.
+    # 4. Print "[Encoded Output]" with the original text and compressed output.
+    raise NotImplementedError
+
+
+def run_length_decoder_action():
+    """Feature 4.1: Prompt for an RLE string and print the decoded output."""
+    # 1. Print the "--- Run-Length Decoder ---" header.
+    # 2. Prompt for the RLE compressed string to decode.
+    # 3. Call run_length_decode(rle_text) to get the decoded string.
+    # 4. Print "[Decoded Output]" with the RLE input and decoded plain text.
+    raise NotImplementedError
+
+
+def run_pig_latin_translator():
+    """Feature 4.2: Prompt for a sentence and print the Pig Latin translation."""
+    # 1. Print the "--- Pig Latin Translator ---" header.
+    # 2. Prompt for the sentence to translate.
+    # 3. Call to_pig_latin(sentence) to get the translation.
+    # 4. Print "[Pig Latin Output]" with the original sentence and translated output.
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Interactive Menus
+# ---------------------------------------------------------------------------
+
+def main_menu():
+    """Display the main menu and dispatch to the selected level submenu."""
+    # 1. Loop until the user chooses to exit:
+    #    a. Print the main menu banner (title, options 1-5, separators) per PRD section 3.
+    #    b. Use get_menu_choice(...) to get a validated choice between 1 and 5.
+    #    c. Dispatch: 1 -> level_1_menu(), 2 -> level_2_menu(), 3 -> level_3_menu(),
+    #       4 -> level_4_menu(), 5 -> print a closing message and exit the loop.
+    raise NotImplementedError
+
+
+def level_1_menu():
+    """Display Level 1 submenu and dispatch to Feature 1.1 / 1.2."""
+    # 1. Loop until the user chooses to return to the main menu:
+    #    a. Print the Level 1 submenu banner per PRD section 3.
+    #    b. Use get_menu_choice(...) to get a validated choice between 1 and 3.
+    #    c. Dispatch: 1 -> run_name_greeting_formatter(), 2 -> run_basic_string_inspector(),
+    #       3 -> exit the loop (return to main menu).
+    raise NotImplementedError
+
+
+def level_2_menu():
+    """Display Level 2 submenu and dispatch to Feature 2.1 / 2.2."""
+    # 1. Loop until the user chooses to return to the main menu:
+    #    a. Print the Level 2 submenu banner per PRD section 3.
+    #    b. Use get_menu_choice(...) to get a validated choice between 1 and 3.
+    #    c. Dispatch: 1 -> run_substring_search(), 2 -> run_slicer_reverser(),
+    #       3 -> exit the loop (return to main menu).
+    raise NotImplementedError
+
+
+def level_3_menu():
+    """Display Level 3 submenu and dispatch to Feature 3.1 / 3.2."""
+    # 1. Loop until the user chooses to return to the main menu:
+    #    a. Print the Level 3 submenu banner per PRD section 3.
+    #    b. Use get_menu_choice(...) to get a validated choice between 1 and 3.
+    #    c. Dispatch: 1 -> run_palindrome_checker(), 2 -> run_format_validator(),
+    #       3 -> exit the loop (return to main menu).
+    raise NotImplementedError
+
+
+def level_4_menu():
+    """Display Level 4 submenu and dispatch to Feature 4.1 / 4.2."""
+    # 1. Loop until the user chooses to return to the main menu:
+    #    a. Print the Level 4 submenu banner per PRD section 3.
+    #    b. Use get_menu_choice(...) to get a validated choice between 1 and 4.
+    #    c. Dispatch: 1 -> run_length_encoder_action(), 2 -> run_length_decoder_action(),
+    #       3 -> run_pig_latin_translator(), 4 -> exit the loop (return to main menu).
+    raise NotImplementedError
+
+
+def main():
+    """Entry point: run the main menu loop."""
+    main_menu()
+
+
+if __name__ == "__main__":
+    main()
