@@ -218,7 +218,32 @@ class TestCombatEndpoints:
         assert data["combat_active"] is True
         combats.pop(username, None)
 
-    def test_use_item_consumable(self):
+    def test_victory_collects_rewards_and_chapel_credit(self):
+        """Test that combat victory applies item collection effects."""
+        username = "combat_player_07_victory"
+        combats.pop(username, None)
+        player = get_user_session(username)
+        player["inventory"] = []
+        player["chapel_credits"] = 0
+        player["player_health"] = 100
+        player["player_attack_damage"] = 15
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 10, "attack": 5},
+            "location": "raley_chapel"
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "attack"}
+        )
+
+        assert response.status_code == 200
+        assert response.json()["combat_active"] is False
+        assert player["inventory"] == ["chapel_voucher"]
+        assert player["chapel_credits"] == 1
+        assert username not in combats
+
+    def test_use_item_consumable(self): #had Ai help with testcase
         """Test that using a consumable restores health and removes it."""
         username = "combat_player_07_item"
         combats.pop(username, None)
@@ -244,6 +269,24 @@ class TestCombatEndpoints:
         assert data["player_health"] == 70
         assert "mug_of_coffee" not in player["inventory"]
         combats.pop(username, None)
+
+    def test_use_item_requires_owned_item(self): # had AI help with this testcase 
+        """Test that missing or unowned combat items return 400."""
+        username = "combat_player_07_item_errors"
+        player = get_user_session(username)
+        player["inventory"] = []
+
+        for payload in (
+            {"username": username, "action": "use_item"},
+            {"username": username, "action": "use_item", "item_id": "mug_of_coffee"},
+        ):
+            combats[username] = {
+                "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5},
+                "location": "raley_chapel"
+            }
+            response = client.post("/api/combat/turn", json=payload)
+            assert response.status_code == 400
+            combats.pop(username, None)
 
     def test_flee_ends_combat(self):
         """Test that fleeing removes the active combat."""

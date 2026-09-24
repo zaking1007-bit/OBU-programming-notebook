@@ -9,6 +9,8 @@ sessions are stored together in one big dictionary, keyed by username.
 # Stores every player's session. Key = username, value = that player's state dict.
 user_sessions = {}
 
+# FR-RTE-FAST-09 - Must initialize a new player session at Bison Hill for the given username and return
+#  a welcome message plus the starting location's details.
 def create_user_state(username):
     return{
         "username" : username,

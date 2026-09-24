@@ -88,6 +88,19 @@ async def get_landmarks():
 async def get_items():
     return { "status": 200, "items": items_data }
 
+# FR-RTE-FAST-10 - Must add each requested item id to the player's inventory (skipping duplicates), applying 
+# special effects such as incrementing chapel credits for chapel_voucher.
+def collect_item_rewards(player, item_ids):
+    inventory = player.setdefault("inventory", [])
+    for item_id in item_ids:
+        if item_id in inventory:
+            continue
+
+        inventory.append(item_id)
+        if item_id == "chapel_voucher":
+            player["chapel_credits"] = player.get("chapel_credits", 0) + 1
+
+
 @app.post("/api/items/collect")
 async def collect_items(payload: dict):
     username = payload.get("username")
@@ -99,25 +112,18 @@ async def collect_items(payload: dict):
         raise HTTPException(status_code=400, detail="Invalid or missing item_ids")
 
     player = get_user_session(username)
-    inventory = player.setdefault("inventory", [])
     valid_item_ids = {item["itemId"] for item in items_data}
 
     for item_id in item_ids:
-        if item_id in inventory:
-            continue
-
         if item_id not in valid_item_ids:
             raise HTTPException(status_code=400, detail=f"Item not found: {item_id}")
 
-        inventory.append(item_id)
-
-        if item_id == "chapel_voucher":
-            player["chapel_credits"] = player.get("chapel_credits", 0) + 1
+    collect_item_rewards(player, item_ids)
 
     return {
         "status": 200,
         "username": username,
-        "inventory": inventory,
+        "inventory": player["inventory"],
         "chapel_credits": player.get("chapel_credits", 0),
     }
    
@@ -172,7 +178,9 @@ async def move_player(payload: dict): # payload is the data package being sent i
         "active_enemy": destination_room.get("spawns", {}).get("enemy")
     }
 
-@app.post("/api/combat/start") # FR-RTE-FAST-06 - Must start a combat session against the enemy at the player's current location, returning 400 if combat is already active or no enemy is present.
+# FR-RTE-FAST-06 - Must start a combat session against the enemy at the player's current location, 
+# returning 400 if combat is already active or no enemy is present.
+@app.post("/api/combat/start") 
 async def start_combat(payload:dict): #get the information from the json body (payload). this payload should be a dictionary (:dict)
     username = payload.get("username") #get the information about the username from the json file 
     if not username:
@@ -199,6 +207,9 @@ async def start_combat(payload:dict): #get the information from the json body (p
         "combat_active": True
     }
 
+#FR-RTE-FAST-07 - Must process one combat action (attack, use_item, or flee) against the active combat, 
+# applying item-collection/chapel-credit rewards on 
+# victory, and return 400 for an invalid action, a missing/unowned item, or no active combat.
 @app.post("/api/combat/turn") #FR-RTE-FAST-07 - Must process one combat action (attack, use_item, or flee) against the active combat, applying item-collection/chapel-credit rewards on victory, and return 400 for an invalid action, a missing/unowned item, or no active combat.
 async def combat_action(payload:dict):
     username = payload.get("username")
@@ -223,7 +234,7 @@ async def combat_action(payload:dict):
             if location is None:
                 raise HTTPException(status_code=400, detail="Combat location not found")
             reward_items = location.get("spawns", {}).get("items", []) #location.get("spawns", {}) looks for the location’s spawn information..get("items", []) gets the item list.The empty list is a fallback if no items are spawned.
-            player_session["inventory"].extend(reward_items) # extend adds every reward from reward_items to the inventory 
+            collect_item_rewards(player_session, reward_items)
             combats.pop(username)
             return {
                 "status": 200,
