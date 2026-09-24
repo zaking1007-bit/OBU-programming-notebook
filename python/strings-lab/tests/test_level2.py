@@ -45,4 +45,4 @@ def test_slice_string_basic_range():
 
 
 def test_slice_string_with_step():
-    assert slice_string("ComputerScience", 0, 15, 2) == "CmuteScne"
+    assert slice_string("ComputerScience", 0, 15, 2) == "CmueSine"

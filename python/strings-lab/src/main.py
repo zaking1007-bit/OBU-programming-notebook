@@ -11,24 +11,42 @@ output, and modular application design. See PRD.md for full specifications.
 
 def format_greeting(first, last, title):
     """Return a formatted welcome message built from first, last, and title.
-
+    return (f"Welcome, {title} {first} {last}! (Uppercase: {title.upper()} {first.upper()} {last.upper()})")
+format_greeting(" john", " doe", "captain")
     Example:
         format_greeting("  john  ", "doe", "captain")
         -> "Welcome, Captain John Doe! (Uppercase: CAPTAIN JOHN DOE)"
-    """
-    raise NotImplementedError
-
+    """    
+    first = first.strip().title()
+    last = last.strip().title()
+    title = title.strip().title()
+    return f"Welcome, {title} {first} {last}! (Uppercase: {title.upper()} {first.upper()} {last.upper()})"
 
 def inspect_string(text):
     """Return a multi-line summary of text length, first/last char, and spaces.
-
     Example:
         inspect_string("Hello CIS 1713!")
         -> "Total Length: 15\\nLength (no spaces): 13\\nFirst Char: H\\nLast Char: !\\nSpace Count: 2"
     """
-    raise NotImplementedError
+    total_length = len(text)
+    space_count = text.count(" ")
+    length_no_spaces = total_length - space_count
+
+    if text:
+        first_character = text[0]
+        last_character = text[-1]
+    else:
+        first_character = ""
+        last_character = ""
 
 
+    return(f"Total Length: {total_length}\n"
+        f"Length (no spaces): {length_no_spaces}\n"
+        f"First Char: {first_character}\n"
+        f"Last Char: {last_character}\n"
+        f"Space Count: {space_count}")
+    
+    
 # ---------------------------------------------------------------------------
 # Level 2: Search, Slice & Count
 # ---------------------------------------------------------------------------
@@ -40,26 +58,33 @@ def analyze_substring(text, target):
         analyze_substring("the quick brown fox jumps over the lazy dog", "the")
         -> "Word Count: 9\\nOccurrences: 2\\nFirst Index: 0\\nReplaced: [TARGET] quick brown fox jumps over [TARGET] lazy dog"
     """
-    raise NotImplementedError
+    word_count = len(text.split())
+    occurrences = text.count(target)
+    first_index = text.find(target)
+    replaced = text.replace(target, "[TARGET]")
+
+    return (f"Word Count: {word_count}\n"
+        f"Occurrences: {occurrences}\n"
+        f"First Index: {first_index}\n"
+        f"Replaced: {replaced}")
 
 
 def reverse_string(text):
     """Return text reversed.
-
     Example:
         reverse_string("Python") -> "nohtyP"
     """
-    raise NotImplementedError
+    inverted_text = text[::-1]
+    return inverted_text
 
-
+    
 def slice_string(text, start, end, step):
     """Return the slice text[start:end:step].
-
     Example:
         slice_string("ComputerScience", 0, 8, 1) -> "Computer"
     """
-    raise NotImplementedError
-
+    sliced_text = text[start:end:step]
+    return sliced_text
 
 # ---------------------------------------------------------------------------
 # Level 3: Validation & Parsing
@@ -71,8 +96,8 @@ def is_palindrome(text):
     Example:
         is_palindrome("A man, a plan, a canal: Panama!") -> True
     """
-    raise NotImplementedError
 
+    raise NotImplementedError
 
 def validate_input_format(text):
     """Return a multi-line summary of alpha/digit/alnum/space/email checks.
@@ -154,7 +179,12 @@ def run_name_greeting_formatter():
     # 2. Prompt for first name, last name, and title/honorific.
     # 3. Call format_greeting(first, last, title) to get the result.
     # 4. Print "[Result]" followed by the returned greeting.
-    raise NotImplementedError
+    print("--- Name and Greeting Formatter ---") 
+    first = input("Enter first name: ").strip().capitalize()
+    last = input("Enter last name: ").strip().capitalize()
+    title = input("Enter title/honorific: ").strip().capitalize()
+    return (f"Welcome, {title} {first} {last}! (Uppercase: {title.upper()} {first.upper()} {last.upper()})")
+    
 
 
 def run_basic_string_inspector():
@@ -163,8 +193,12 @@ def run_basic_string_inspector():
     # 2. Prompt for a sentence or phrase.
     # 3. Call inspect_string(text) to get the summary.
     # 4. Print "[Inspection Results]" followed by the returned summary.
-    raise NotImplementedError
+    print(" --- Basic String Inspector ---")
+    text = input("Enter a sentence or phrase: ")
+    result = inspect_string(text)
 
+    print("[Inspection Results]")
+    print(result)
 
 def run_substring_search():
     """Feature 2.1: Prompt for text/target and print the substring analysis."""
@@ -172,6 +206,13 @@ def run_substring_search():
     # 2. Prompt for the main text and the search target.
     # 3. Call analyze_substring(text, target) to get the analysis.
     # 4. Print "[Analysis Output]" followed by the returned analysis.
+    print("--- Substring Search & Frequency Counter ---")
+    text = input("Enter the main text: ")
+    target = input("Enter the search target: ")
+    result = analyze_substring(text, target)
+
+    print("[Analysis Output]")
+    print(result)
     raise NotImplementedError
 
 
@@ -183,6 +224,19 @@ def run_slicer_reverser():
     #    (this already guards against non-integer input).
     # 4. Call reverse_string(text) and slice_string(text, start, end, step).
     # 5. Print "[Slicing Results]" with the original, reversed, and sliced text.
+    print("--- String Slicer & Reverser ---")
+    text = input("Enter text to slice: ")
+    start = get_int("Enter start index: ")
+    end = get_int("Enter end index: ")
+    step = get_int("Enter step value: ")
+
+    reversed_text = reverse_string(text)
+    sliced_text = slice_string(text, start, end, step)
+
+    print("[Slicing Results]")
+    print(f"- Original Text   : {text}")
+    print(f"- Reversed Text   : {reversed_text}")
+    print(f"- Sliced Result   : {sliced_text}")
     raise NotImplementedError
 
 
