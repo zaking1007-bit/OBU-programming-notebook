@@ -76,6 +76,24 @@ async def start_game(payload: dict):
         }
     }
 
+@app.get("/api/game/session/{username}")
+async def read_user_session(username: str):
+    session = get_user_session(username)
+    item_catalog = {item["itemId"]: item for item in items_data}
+    inventory = [
+        item_catalog[item_id]
+        for item_id in session.get("inventory", [])
+        if item_id in item_catalog
+    ]
+    return {
+        "username": username,
+        "current_location": session["current_location"],
+        "inventory": inventory,
+        "hp": session.get("player_health", 0),
+        "max_hp": session.get("max_health_points", 0),
+        "chapel_credits": session.get("chapel_credits", 0),
+    }
+
 #FR-RTE-FAST-02 - Must return the full list of 
 # landmarks loaded from landmarks.json, including id, name, 
 # description, image URL, adjacent nodes, and spawns.
@@ -126,6 +144,38 @@ async def collect_items(payload: dict):
         "inventory": player["inventory"],
         "chapel_credits": player.get("chapel_credits", 0),
     }
+
+
+@app.post("/api/items/drop")
+async def drop_item(payload: dict):
+    username = payload.get("username")
+    item_id = payload.get("item_id")
+
+    if not username:
+        raise HTTPException(status_code=400, detail="Invalid or missing username")
+    if not item_id:
+        raise HTTPException(status_code=400, detail="Invalid or missing item_id")
+
+    player = get_user_session(username)
+    inventory = player.get("inventory", [])
+    if item_id not in inventory:
+        raise HTTPException(status_code=400, detail="Item not in inventory")
+
+    inventory.remove(item_id)
+
+    current_location = player.get("current_location")
+    room = landmarks_data.get(current_location)
+    if room is None:
+        raise HTTPException(status_code=400, detail="Current location not found")
+
+    room.setdefault("spawns", {}).setdefault("items", []).append(item_id)
+    return {
+        "status": 200,
+        "username": username,
+        "item_id": item_id,
+        "current_location": current_location,
+        "room_items": room["spawns"]["items"],
+    }
    
 # FR-RTE-FAST-12 - Must return the full catalog of enemies loaded from enemies.json.
 @app.get("/api/enemies")
@@ -149,7 +199,13 @@ async def move_player(payload: dict): # payload is the data package being sent i
     username = payload.get("username") # retirieving the username from the request from the client 
     destination_node = payload.get("destinationNode") # retrieving the Destination/Location
 
-    if not username or not destination_node: # if what the user enters is not either of these things:
+    if not username:
+        raise HTTPException(status_code=400, detail="Username or Destination are required")
+
+    if username in combats:
+            raise HTTPException(status_code=400, detail= "User in Combat")
+
+    if not destination_node: # if what the user enters is not either of these things:
         raise HTTPException(status_code= 400, detail= "Username or Destination are required") # return the status 400 
 
     if destination_node not in landmarks_data:
@@ -158,8 +214,7 @@ async def move_player(payload: dict): # payload is the data package being sent i
     player = get_user_session(username) # the player name will be in the user_session as the username 
     current_location = player.get("current_location") 
     current_room = landmarks_data.get(current_location)
-
-
+    
     if not current_room: 
         raise HTTPException(status_code=400, detail= "Player is not in valid location")
 
@@ -249,16 +304,18 @@ async def combat_action(payload:dict):
         enemy_attack_damage = enemy.get("attack")
         player_session["player_health"] = player_health - enemy_attack_damage
         if player_session["player_health"] <= 0:
-            player_session["player_health"] = 0
+            player_session["current_location"] = "bison_hill"
+            player_session["inventory"] = []
+            player_session["player_health"] = player_session.get("max_health_points", 100)
             combats.pop(username)
             return {
                 "status": 200,
                 "username": username,
                 "action": action,
                 "enemy_health": enemy["hp"],
-                "player_health": 0,
+                "player_health": player_session["player_health"],
                 "combat_active": False,
-                "message": "Player defeated"
+                "message": "Player defeated. State reset to Bison Hill."
             }
         return{
             "status": 200,
@@ -271,12 +328,12 @@ async def combat_action(payload:dict):
         }
     
     if action == "use_item":
-        item_id = payload.get("item_id")  # defines item_id and gets the item_id from the payload 
+        item_id = payload.get("item_id") or payload.get("targetItemId")
         if not item_id:
-            raise HTTPException(status_code=400, detail="Missing item_id") #if the item is not in the payload, return missinf id
-        player = get_user_session(username) # define player 
-        inventory = player.get("inventory", []) #define inventory - what does the player have?
-        if item_id not in inventory: #if the desired item is not in the player's inventory:
+            raise HTTPException(status_code=400, detail="Missing item_id")
+        player = get_user_session(username)
+        inventory = player.get("inventory", [])
+        if item_id not in inventory:
             raise HTTPException(status_code=400, detail="Item not in inventory")
         item = None
         for available_item in items_data:
@@ -286,15 +343,19 @@ async def combat_action(payload:dict):
         if item is None:
             raise HTTPException(status_code=400, detail="Item not found")
         if item.get("type") == "consumable":
-            player["player_health"] += item.get("effectValue") # player's current health and adds the healing amount of the consumable 
-            inventory.remove(item_id) # deletes the item from the inventory 
+            player["player_health"] = min(
+                player.get("max_health_points", 100),
+                player.get("player_health", 0) + item.get("effectValue", 0)
+            )
+            inventory.remove(item_id)
         return {
-        "status":200,
-        "username": username,
-        "action": action,
-        "player_health": player["player_health"],
-        "combat_active": True
-    }
+            "status": 200,
+            "username": username,
+            "action": action,
+            "player_health": player["player_health"],
+            "combat_active": True,
+            "message": "Item used",
+        }
 
     if action == "flee":
         combats.pop(username)
@@ -305,6 +366,30 @@ async def combat_action(payload:dict):
             "combat_active": False,
             "message": "Fleeing fight"
         }
+
+
+@app.post("/api/combat/end")
+async def end_combat(payload: dict):
+    username = payload.get("username")
+    if not username:
+        raise HTTPException(status_code=400, detail="Invalid or missing username")
+
+    player = get_user_session(username)
+    if username not in combats:
+        raise HTTPException(status_code=400, detail="Player not in Combat")
+
+    combats.pop(username)
+    return {
+        "status": 200,
+        "username": username,
+        "combat_active": False,
+        "message": "Combat Ended",
+        "player": player,
+    }
+        
+
+    
+    
 
 
 if __name__ == "__main__":
