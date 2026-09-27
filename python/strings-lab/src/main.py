@@ -96,8 +96,19 @@ def is_palindrome(text):
     Example:
         is_palindrome("A man, a plan, a canal: Panama!") -> True
     """
+    cleaned_text = ""
+    lower = text.lower()
 
-    raise NotImplementedError
+    for char in lower:
+        if char.isalnum():
+            cleaned_text = cleaned_text + char 
+
+    if cleaned_text == cleaned_text[::-1]:
+        return True
+    else:
+        return False
+
+    
 
 def validate_input_format(text):
     """Return a multi-line summary of alpha/digit/alnum/space/email checks.
@@ -246,7 +257,25 @@ def run_palindrome_checker():
     # 2. Prompt for the text to evaluate.
     # 3. Call is_palindrome(text) to get the result.
     # 4. Print "[Result]" followed by "Is Palindrome? <result>".
-    raise NotImplementedError
+    print("--- Strict Palindrome Checker ---")
+
+    text = input("Enter text to evaluate: ")
+    lower = text.lower()
+
+    cleaned_text = ""
+
+    for char in lower:
+        if char.isalnum():
+            cleaned_text = cleaned_text + char 
+
+    result = is_palindrome(text)
+
+    print("[Result]")
+    print(f'Cleaned text: "{cleaned_text}"')
+    print(f'Reversed text: "{cleaned_text[::-1]}"')
+    print(f"Is Palindrome? {result}")
+          
+
 
 
 def run_format_validator():
