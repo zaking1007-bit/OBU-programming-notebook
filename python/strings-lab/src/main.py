@@ -117,8 +117,26 @@ def validate_input_format(text):
         validate_input_format("12345")
         -> "Alphabetic: False\\nNumeric: True\\nAlphanumeric: True\\nWhitespace: False\\nEmail Format: False"
     """
-    raise NotImplementedError
 
+    alphabetic_text = text.isalpha()
+    numeric_text = text.isdigit()
+    alphanumeric_text = text.isalnum()
+    white_space = text.isspace()
+    email_format = (
+        "@" in text
+        and "." in text
+        and not text.startswith("@")
+        and not text.startswith(".")
+        and not text.endswith("@")
+        and not text.endswith(".")
+    )
+    return (
+        f"Alphabetic: {alphabetic_text}\n"
+        f"Numeric: {numeric_text}\n"
+        f"Alphanumeric: {alphanumeric_text}\n"
+        f"Whitespace: {white_space}\n"
+        f"Email Format: {email_format}"
+    )
 
 # ---------------------------------------------------------------------------
 # Level 4: Advanced Transformations & Text Encoders
@@ -276,15 +294,32 @@ def run_palindrome_checker():
     print(f"Is Palindrome? {result}")
           
 
-
-
 def run_format_validator():
     """Feature 3.2: Prompt for text and print the format/content validation summary."""
     # 1. Print the "--- String Format & Content Validator ---" header.
     # 2. Prompt for the string to validate.
     # 3. Call validate_input_format(text) to get the summary.
     # 4. Print "[Validation Analysis]" followed by the returned summary.
-    raise NotImplementedError
+
+    print("--- String Format & Content Validator ---")
+    text = input("Enter string to validate: ")
+
+    email_format = (
+            "@" in text
+            and "." in text
+            and not text.startswith("@")
+            and not text.startswith(".")
+            and not text.endswith("@")
+            and not text.endswith(".")
+        )
+
+    print("[Validation Analysis]")
+
+    print(f"- Alphabetic Only (.isalpha()) : {text.isalpha()}")
+    print(f"- Numeric Digits Only (.isdigit()) : {text.isdigit()}")
+    print(f"- Alphanumeric (.isalnum()) : {text.isalnum()}")
+    print(f"- Whitespace Only (.isspace()) : {text.isspace()}")
+    print(f"- Valid Email Format Structure : {email_format}")
 
 
 def run_length_encoder_action():

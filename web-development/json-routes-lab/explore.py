@@ -15,33 +15,60 @@ with open(Path(__file__).parent / "data" / "campus.json") as f:
 q1 = campus["university"] # a dictionary item
 
 # 2. The room number of the MATH department chair's office.
-q2 = campus["departments"][1]["chair"]["office"]["room"] # the 1 shows that MATH is the second subject under the departments
+department_code = "MATH"
+q2 = None
+
+for department in campus["departments"]:
+    if department["code"] == department_code:
+        q2 = department["chair"]["office"]["room"]
             
 # 3. The title of the third course in the CIS department.
 q3 = campus["departments"][0]["courses"][2]["title"]
 
 # 4. The list of days that CIS 1713 section 02 meets.
-q4 = campus["departments"][0]["courses"][0]["sections"][1]["meets"]["days"]
+department_code = "CIS"
+course_number = 1713
+section_number = "02"
+
+q4 = None
+
+for department in campus["departments"]:
+    if department["code"] == department_code:
+        for course in department["courses"]:
+            if course["number"] == course_number:
+                for section in course["sections"]:
+                    if section["section"] == section_number:
+                        q4 = section["meets"]["days"]
 
 # 5. The name of student S105.
 q5 = campus["students"]["S105"]["name"]
 
 # 6. The grade student S105 earned in "CIS 2713".
 #    (Try it with a loop so it would still work if the list were reordered.)
- 
-for course in campus["students"]["S105"]:
-    if course...
+q6 = None
 
-        
+for completed_course in campus["students"]["S105"]["completed"]:
+    if completed_course["course"] == "CIS 2713":
+        q6 = completed_course["grade"]
 
 # 7. The total number of seats (capacity) across ALL CIS sections.
 #    (Hint: two nested loops.)
-q7 = None
+q7 = 0
+
+for department in campus["departments"]:
+    if department["code"] == "CIS":
+        for course in department["courses"]:
+            for section in course["sections"]:
+                q7 += section["capacity"]
+
 
 # 8. A list of every course id in the catalog, formatted like "CIS 1713".
 #    (Hint: two nested loops and an f-string.)
-q8 = None
+q8 = []
 
+for department in campus["departments"]:
+    for course in department["courses"]:
+        q8.append(f"{department["code"]}{course["number"]}")
 
 for number, answer in enumerate([q1, q2, q3, q4, q5, q6, q7, q8], start=1):
     print(f"Q{number}: {answer!r}")
