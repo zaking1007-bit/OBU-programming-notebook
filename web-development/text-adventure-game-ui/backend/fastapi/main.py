@@ -76,6 +76,8 @@ async def start_game(payload: dict):
         }
     }
 
+# Must return the player's current inventory (with full item details), HP, max HP, chapel credits, 
+# and current location, creating a default session if one does not yet exist.
 @app.get("/api/game/session/{username}")
 async def read_user_session(username: str):
     session = get_user_session(username)
@@ -93,6 +95,30 @@ async def read_user_session(username: str):
         "max_hp": session.get("max_health_points", 0),
         "chapel_credits": session.get("chapel_credits", 0),
     }
+
+#FR PROG 02 - the graduation of the player 
+@app.post("/api/game/graduate")
+async def graduate(payload:dict):
+    username = payload.get("username")
+    if not username:
+            raise HTTPException(status_code=400, detail="Invalid or missing username")
+    player = get_user_session(username)
+    chapel_credits = player.get("chapel_credits")
+    current_location = player.get("current_location")
+    graduation_request = payload.get("action")
+
+    if current_location == "thurmond_hall" and chapel_credits >= 8 and graduation_request == "Graduate":
+        return {
+            "player": player,
+            "chapel_credits": chapel_credits,
+            "current_location": current_location,
+            "action_request": graduation_request,
+            "graduation_status": "Graduated"
+        }
+    else:
+        raise HTTPException(status_code=400, detail="Invalid Graduation Requirements")
+        
+
 
 #FR-RTE-FAST-02 - Must return the full list of 
 # landmarks loaded from landmarks.json, including id, name, 
@@ -119,6 +145,8 @@ def collect_item_rewards(player, item_ids):
             player["chapel_credits"] = player.get("chapel_credits", 0) + 1
 
 
+# FR Fast 10 Must add each requested item id to the player's inventory (skipping duplicates), 
+# applying special effects such as incrementing chapel credits for chapel_voucher.
 @app.post("/api/items/collect")
 async def collect_items(payload: dict):
     username = payload.get("username")
@@ -145,7 +173,7 @@ async def collect_items(payload: dict):
         "chapel_credits": player.get("chapel_credits", 0),
     }
 
-
+# Allows the User to drop an item 
 @app.post("/api/items/drop")
 async def drop_item(payload: dict):
     username = payload.get("username")
@@ -368,6 +396,7 @@ async def combat_action(payload:dict):
         }
 
 
+#FR-RTE-FAST-08	Must terminate the player's active combat session, returning a 400 error if no combat is active.
 @app.post("/api/combat/end")
 async def end_combat(payload: dict):
     username = payload.get("username")
@@ -387,10 +416,6 @@ async def end_combat(payload: dict):
         "player": player,
     }
         
-
-    
-    
-
 
 if __name__ == "__main__":
     import uvicorn 

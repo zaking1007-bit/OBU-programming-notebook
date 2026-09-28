@@ -494,6 +494,29 @@ class TestWinConditions:
         assert data["inventory"] == ["mug_of_coffee", "study_guide"]
         assert data["inventory"] == user_sessions[username]["inventory"]
 
+def test_graduate_missing_username():
+    response = client.post(
+        "/api/game/graduate",
+        json={
+            "action": "Graduate"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid or missing username"
+
+
+def test_graduate_fails_without_requirements():
+    response = client.post(
+        "/api/game/graduate",
+        json={
+            "username": "zachary",
+            "action": "Graduate"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid Graduation Requirements"
 
 class TestDataModels:
     """Tests for data model validation."""
