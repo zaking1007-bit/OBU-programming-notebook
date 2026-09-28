@@ -1,0 +1,170 @@
+{
+  "university": "Bison University",
+  "term": "Fall 2026",
+  "departments": [
+    {
+      "code": "CIS",
+      "name": "Computer & Information Science",
+      "chair": {
+        "name": "Ada Park",
+        "email": "apark@example.edu",
+        "office": { "building": "Shawnee Hall", "room": 214 }
+      },
+      "courses": [
+        {
+          "number": 1713,
+          "title": "Programming I",
+          "credits": 3,
+          "prerequisites": [],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Ada Park",
+              "meets": { "days": ["M", "W", "F"], "time": "09:00" },
+              "capacity": 3,
+              "enrolled": ["S101", "S102"]
+            },
+            {
+              "section": "02",
+              "instructor": "Lee Grant",
+              "meets": { "days": ["T", "R"], "time": "13:00" },
+              "capacity": 2,
+              "enrolled": ["S103", "S104"]
+            }
+          ]
+        },
+        {
+          "number": 2713,
+          "title": "Programming II",
+          "credits": 3,
+          "prerequisites": ["CIS 1713"],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Lee Grant",
+              "meets": { "days": ["M", "W", "F"], "time": "11:00" },
+              "capacity": 4,
+              "enrolled": ["S106"]
+            }
+          ]
+        },
+        {
+          "number": 3623,
+          "title": "Web Programming",
+          "credits": 3,
+          "prerequisites": ["CIS 2713"],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Ada Park",
+              "meets": { "days": ["T", "R"], "time": "10:00" },
+              "capacity": 3,
+              "enrolled": ["S105"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MATH",
+      "name": "Mathematics",
+      "chair": {
+        "name": "Ravi Osei",
+        "email": "rosei@example.edu",
+        "office": { "building": "Ford Hall", "room": 108 }
+      },
+      "courses": [
+        {
+          "number": 1513,
+          "title": "College Algebra",
+          "credits": 3,
+          "prerequisites": [],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Ravi Osei",
+              "meets": { "days": ["M", "W", "F"], "time": "08:00" },
+              "capacity": 4,
+              "enrolled": ["S101", "S103", "S104"]
+            }
+          ]
+        },
+        {
+          "number": 2215,
+          "title": "Calculus I",
+          "credits": 5,
+          "prerequisites": ["MATH 1513"],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Mia Chen",
+              "meets": { "days": ["M", "T", "W", "R", "F"], "time": "10:00" },
+              "capacity": 3,
+              "enrolled": ["S102"]
+            },
+            {
+              "section": "02",
+              "instructor": "Ravi Osei",
+              "meets": { "days": ["T", "R"], "time": "14:00" },
+              "capacity": 3,
+              "enrolled": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MUS",
+      "name": "Music",
+      "chair": {
+        "name": "Sam Rivera",
+        "email": "srivera@example.edu",
+        "office": { "building": "Raley Chapel", "room": 12 }
+      },
+      "courses": [
+        {
+          "number": 1101,
+          "title": "University Choir",
+          "credits": 1,
+          "prerequisites": [],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Sam Rivera",
+              "meets": { "days": ["T", "R"], "time": "16:00" },
+              "capacity": 40,
+              "enrolled": ["S102", "S105"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "students": {
+    "S101": { "name": "Jordan Blake", "major": "CIS", "year": 1, "completed": [] },
+    "S102": {
+      "name": "Casey Nguyen",
+      "major": "MATH",
+      "year": 2,
+      "completed": [{ "course": "MATH 1513", "grade": "A" }]
+    },
+    "S103": { "name": "Riley Adams", "major": "CIS", "year": 1, "completed": [] },
+    "S104": { "name": "Morgan Fox", "major": "MUS", "year": 1, "completed": [] },
+    "S105": {
+      "name": "Taylor Brooks",
+      "major": "CIS",
+      "year": 3,
+      "completed": [
+        { "course": "CIS 1713", "grade": "A" },
+        { "course": "CIS 2713", "grade": "B" },
+        { "course": "MATH 1513", "grade": "B" }
+      ]
+    },
+    "S106": {
+      "name": "Avery Stone",
+      "major": "CIS",
+      "year": 2,
+      "completed": [{ "course": "CIS 1713", "grade": "A" }]
+    }
+  }
+}
