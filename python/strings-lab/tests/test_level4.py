@@ -47,4 +47,4 @@ def test_to_pig_latin_sentence():
 
 
 def test_to_pig_latin_consonant_clusters():
-    assert to_pig_latin("straw thread") == "awstraw eadthray"
+    assert to_pig_latin("straw thread") == "awstray eadthray"

@@ -12,7 +12,7 @@ output, and modular application design. See PRD.md for full specifications.
 def format_greeting(first, last, title):
     """Return a formatted welcome message built from first, last, and title.
     return (f"Welcome, {title} {first} {last}! (Uppercase: {title.upper()} {first.upper()} {last.upper()})")
-format_greeting(" john", " doe", "captain")
+    format_greeting(" john", " doe", "captain")
     Example:
         format_greeting("  john  ", "doe", "captain")
         -> "Welcome, Captain John Doe! (Uppercase: CAPTAIN JOHN DOE)"
@@ -20,7 +20,14 @@ format_greeting(" john", " doe", "captain")
     first = first.strip().title()
     last = last.strip().title()
     title = title.strip().title()
-    return f"Welcome, {title} {first} {last}! (Uppercase: {title.upper()} {first.upper()} {last.upper()})"
+
+    title_upper = title.upper()
+    first_upper = first.upper()
+    last_upper = last.upper()
+
+    the_greeting = f"Welcome, {title} {first} {last}! (Uppercase: {title_upper} {first_upper} {last_upper})"
+
+    return the_greeting
 
 def inspect_string(text):
     """Return a multi-line summary of text length, first/last char, and spaces.
@@ -197,8 +204,20 @@ def to_pig_latin(sentence):
     Example:
         to_pig_latin("apple") -> "appleway"
     """
-    raise NotImplementedError
+    pig_latin_sentence = []
+    sentence = sentence.lower()
+    words_in_sentence = sentence.split()
+    vowel = "aeiouy"
 
+    for word in words_in_sentence:
+        if word[0] in vowel:
+            pig_latin_sentence.append(word + "way")
+        else:
+            for index, char in enumerate(word):
+                if char in vowel:
+                    pig_latin_sentence.append(word[index:] + word[:index] + "ay")
+                    break
+    return " ".join(pig_latin_sentence)
 
 # ---------------------------------------------------------------------------
 # Input Helpers
@@ -383,7 +402,7 @@ def run_length_decoder_action():
 
     print()
     print("[Decoded Output]")
-    print("Compressed RLE Input:", rle_text)
+    print("Compressed RLE Input :", rle_text)
     print("Decoded Plain Text  :", decoded_text)
 
 
@@ -393,8 +412,15 @@ def run_pig_latin_translator():
     # 2. Prompt for the sentence to translate.
     # 3. Call to_pig_latin(sentence) to get the translation.
     # 4. Print "[Pig Latin Output]" with the original sentence and translated output.
-    raise NotImplementedError
+    
+    print("--- Pig Latin Translator ---")
 
+    sentence = input("Enter sentence to translate: ")
+    translation = to_pig_latin(sentence)
+
+    print("[Pig Latin Output]")
+    print(f"Original Sentence : {sentence}")
+    print(f"Translated Output : {translation}")
 
 # ---------------------------------------------------------------------------
 # Interactive Menus
