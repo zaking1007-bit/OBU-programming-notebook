@@ -148,8 +148,26 @@ def run_length_encode(text):
     Example:
         run_length_encode("aaabbc") -> "3a2b1c"
     """
-    raise NotImplementedError
 
+    if text == "":
+        return "" # If the text is empty, immediately return the empty string 
+
+    current_char = text[0] # the first character in the text
+    count = 1 # which character in the text we currently are 
+    result = []
+
+    for char in text[1:]: # checking the text starting with the second character 
+        if char == current_char:
+            count = count + 1 # if the character is the same as the previous, then add it to the count of the current character
+        else:
+            result.append(str(count) + current_char) # adds the completed group to the result list ## Append adds one item to the end of a list 
+            current_char = char
+            count = 1 
+
+    result.append(str(count)+current_char)
+    combined_results = "".join(result)
+
+    return combined_results
 
 def run_length_decode(rle_text):
     """Return the decoded plain text from a run-length encoded string.
@@ -157,7 +175,20 @@ def run_length_decode(rle_text):
     Example:
         run_length_decode("3a2b1c") -> "aaabbc"
     """
-    raise NotImplementedError
+    if rle_text == "":
+            return "" # If the text is empty, immediately return the empty string 
+    
+    current_number = ""
+    decoded_output = []
+
+    for char in rle_text:
+        if char.isdigit():
+            current_number = current_number + char
+        else: 
+            decoded_output.append(char * int(current_number))
+            current_number = ""
+
+    return "".join(decoded_output)
 
 
 def to_pig_latin(sentence):
@@ -328,7 +359,14 @@ def run_length_encoder_action():
     # 2. Prompt for the plain text to compress.
     # 3. Call run_length_encode(text) to get the encoded string.
     # 4. Print "[Encoded Output]" with the original text and compressed output.
-    raise NotImplementedError
+    print("--- Run-Length Encoder ---")
+    text = input("Enter plain text to compress: ")
+
+    encoded = run_length_encode(text)
+
+    print("[Encoded Output]")
+    print(f"Original Text: {text}")
+    print(f"Compressed RLE Output: {encoded}")
 
 
 def run_length_decoder_action():
@@ -337,7 +375,16 @@ def run_length_decoder_action():
     # 2. Prompt for the RLE compressed string to decode.
     # 3. Call run_length_decode(rle_text) to get the decoded string.
     # 4. Print "[Decoded Output]" with the RLE input and decoded plain text.
-    raise NotImplementedError
+    print("--- Run-Length Decoder ---")
+
+    rle_text = input("Enter RLE compressed string to decode: ")
+
+    decoded_text = run_length_decode(rle_text)
+
+    print()
+    print("[Decoded Output]")
+    print("Compressed RLE Input:", rle_text)
+    print("Decoded Plain Text  :", decoded_text)
 
 
 def run_pig_latin_translator():
