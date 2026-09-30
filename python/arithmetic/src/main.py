@@ -25,8 +25,31 @@ def calculate(num1, num2, operator):
         error message if the operator is invalid or division by zero
         would occur.
     """
-    # TODO: implement per PRD Feature 1.1
-    raise NotImplementedError
+    valid_operators = "+","-","*","/"
+
+    if operator not in valid_operators:
+        return "Error: Invalid operator. Please use +, -, *, or /."
+
+    if operator == "+":
+        return f"{num1} + {num2} = {num1 + num2}" 
+    if operator == "-":
+        return f"{num1} - {num2} = {num1 - num2}"
+    if operator == "*":
+        return f"{num1} * {num2} = {num1 * num2}"
+    if operator == "/":
+        if operator == "/" and num2 == 0:
+            return ("Error: Division by zero is not allowed.")
+        return f"{num1} / {num2} = {num1 / num2}"
+
+def four_function_calculator_menu():
+    print("--- Simple Four-Function Calculator ---")
+
+    num1 = int(input("Enter the first number: "))
+    operator = input("Enter an operator (+, -, *, /): ")
+    num2 = int(input("Enter the second number: "))
+
+    print("[Result]")
+    print (calculate(num1, num2, operator))
 
 
 def inspect_number(num):
@@ -39,9 +62,32 @@ def inspect_number(num):
         str: Multi-line string reporting value, sign, parity, absolute
         value, and squared value.
     """
-    # TODO: implement per PRD Feature 1.2
-    raise NotImplementedError
+    absolute_value = abs(num)
+    square = num * num
 
+    if num < 0:
+        sign = "Negative"
+    elif num > 0:
+        sign = "Positive"
+    else:
+        sign = "Zero"
+
+    if num % 2 == 0:
+        parity = "Even"
+    else: 
+        parity = "Odd"
+
+    return f"Value: {num}\nSign: {sign}\nParity: {parity}\nAbsolute Value: {absolute_value}\nSquared: {square}"
+
+def number_inspector():
+    print("--- Number Inspector ---")
+
+    number = int(input("Enter a number: "))
+    result = inspect_number(number)
+
+    print("[Inspection Results]")
+    print(result)
+    
 
 # ---------------------------------------------------------------------------
 # Level 2: Expressions & Precedence
@@ -209,9 +255,23 @@ def distance_from_orbital_period(orbital_period_years):
 
 def level_1_menu():
     """Display and drive the Level 1 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 1)
-    pass
+    print("----------------------------------------")
+    print("   LEVEL 1: Basic Arithmetic & Formatting")
+    print("----------------------------------------")
 
+    print("1. Simple Four-Function Calculator")
+    print("2. Number Inspector")
+    print("3. Return to Main Menu")
+
+    print("----------------------------------------")
+    menu_choice = input("Enter choice (1-3): ")
+
+    if menu_choice == "1":
+        four_function_calculator_menu()
+    if menu_choice == "2":
+         number_inspector()
+    if menu_choice == "3":
+         return 
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
@@ -233,8 +293,26 @@ def level_4_menu():
 
 def main_menu():
     """Display the main menu and drive navigation to each level's submenu."""
-    # TODO: implement per PRD Section 3 (Main Menu Interface)
-    pass
+
+    print("========================================")
+    print("  CIS 1713 - Arithmetic Operations Lab")
+    print("========================================")
+
+    print("1. Basic Arithmetic & Formatted Output (Level 1)")
+    print("2. Expressions & Precedence (Level 2)")
+    print("3. Divisibility, Modulus & Rounding (Level 3)")
+    print("4. Advanced Numeric Problems (Level 4)")
+    print("5. Exit Application")
+    print("========================================")
+    menu_choice = input("Enter menu choice (1-5): ")
+
+    if menu_choice == "1":
+        level_1_menu()
+    if menu_choice == "2":
+        level_2_menu()
+    if menu_choice == "5":
+         return
+
 
 
 def main() -> None:
