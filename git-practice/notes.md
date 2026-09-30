@@ -3,4 +3,5 @@ My first practice commit.
 Second line, added after my first push.
 This line was written on github
 Added on practice-branch.
-Favorite color: orange
+Favorite color: orange and purple
+
