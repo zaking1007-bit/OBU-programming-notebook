@@ -104,9 +104,21 @@ def evaluate_expression(a, b, c):
     Returns:
         str: Multi-line breakdown of the expression and final result.
     """
-    # TODO: implement per PRD Feature 2.1
-    raise NotImplementedError
+    step1 = c ** 2
+    step2 = b * step1
+    step3 = a + step2
 
+    return(f"Expression: {a} + {b} * {c} ** 2\nStep 1: (Exponent {c}**2)  {step1}\nStep 2: (Multiply {b}*{step1})  {step2}\nStep 3: (Add {a}+{step2})  {step3}\nFinal Result: {step3}")
+
+def order_of_operations_evaluator():
+    print("--- Order of Operations Evaluator ---")
+
+    a = int(input("Enter value for a: "))
+    b = int(input("Enter value for b: "))
+    c = int(input("Enter value for c: "))
+
+    print("[Evaluation Breakdown]")
+    print (evaluate_expression(a,b,c))
 
 def fahrenheit_to_celsius(f):
     """Convert a Fahrenheit temperature to Celsius.
@@ -117,8 +129,7 @@ def fahrenheit_to_celsius(f):
     Returns:
         float: Temperature in degrees Celsius, rounded to 2 decimals.
     """
-    # TODO: implement per PRD Feature 2.2
-    raise NotImplementedError
+    return (round((f - 32) * 5 / 9, 2))
 
 
 def celsius_to_fahrenheit(c):
@@ -130,9 +141,23 @@ def celsius_to_fahrenheit(c):
     Returns:
         float: Temperature in degrees Fahrenheit, rounded to 2 decimals.
     """
-    # TODO: implement per PRD Feature 2.2
-    raise NotImplementedError
+    return round(c * 9 / 5 + 32, 2)
 
+def temperature_converter():
+    print("--- Temperature Converter ---")
+
+    degree_type = input("Convert (F)ahrenheit to Celsius or (C)elsius to Fahrenheit? ")
+    if degree_type == "F":
+        temp = float(input("Enter the temperature in Fahrenheit: "))
+        fahrenheit_to_celsius_result = fahrenheit_to_celsius(temp)
+        print("[Conversion Result]")
+        print(f"{temp}°F = {fahrenheit_to_celsius_result}°C")
+    elif degree_type == "C":
+        temp = float(input("Enter the temperature in Celsius: "))
+        celsius_to_fahrenheit_result = celsius_to_fahrenheit(temp)
+        print("[Conversion Result]")
+        print(f"{temp}°C = {celsius_to_fahrenheit_result}°F")
+  
 
 # ---------------------------------------------------------------------------
 # Level 3: Divisibility, Modulus & Rounding
@@ -275,9 +300,24 @@ def level_1_menu():
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 2)
-    pass
 
+    print("----------------------------------------")
+    print("   LEVEL 2: Expressions & Precedence")
+    print("----------------------------------------")
+
+    print("1. Order of Operations Evaluator")
+    print("2. Temperature Converter")
+    print("3. Return to Main Menu")
+
+    print("----------------------------------------")
+    menu_choice = input("Enter choice (1-3): ")
+
+    if menu_choice == "1":
+        order_of_operations_evaluator()
+    if menu_choice == "2":
+        temperature_converter()
+    if menu_choice == "3":
+        return
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
