@@ -74,12 +74,17 @@ def get_chair(code: str):
 
     404 if the department does not exist.
     """
-    # TODO 1: look up the department with find_department()
-    # TODO 2: if it is None, raise HTTPException(status_code=404, detail=...)
-    # TODO 3: get the chair dict, then the office dict inside the chair
-    # TODO 4: return a NEW dict with the five keys shown above
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    department = find_department(code)
 
+    if department is None:
+        raise HTTPException(status_code=404, detail="Department code not found")
+
+    chair = department["chair"]
+    office = department["office"]
+
+    return{
+        "department": department["code"], "name": chair["name"], "email": chair["email"], "building": office["building"], "room": office["room"]
+    }
 
 # ---- 2.2 -------------------------------------------------------------------
 @app.get("/departments/{code}/courses")
@@ -96,10 +101,25 @@ def list_courses(code: str):
     "sections" is how many sections the course has (a number, not the list).
     404 if the department does not exist.
     """
-    # TODO: loop over dept["courses"] and build a new list of small dicts.
-    #       course_id() will build the "id" string for you.
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    department = find_department(code)
 
+    if department is None:
+        raise HTTPException(status_code=404, detail="Department not found")
+
+    result_courses = []
+
+    for course in department["courses"]:
+        result_courses.append({
+            "id": course_id(department, course),
+            "title": course["title"],
+            "credits": course["credits"],
+            "sections": len(course["sections"])
+        })
+
+    return {
+        "department": department["code"],
+        "courses": result_courses
+    }
 
 # ---- 2.3 -------------------------------------------------------------------
 @app.get("/students/{student_id}/schedule")
