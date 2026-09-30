@@ -25,8 +25,31 @@ def calculate(num1, num2, operator):
         error message if the operator is invalid or division by zero
         would occur.
     """
-    # TODO: implement per PRD Feature 1.1
-    raise NotImplementedError
+    valid_operators = "+","-","*","/"
+
+    if operator not in valid_operators:
+        return "Error: Invalid operator. Please use +, -, *, or /."
+
+    if operator == "+":
+        return f"{num1} + {num2} = {num1 + num2}" 
+    if operator == "-":
+        return f"{num1} - {num2} = {num1 - num2}"
+    if operator == "*":
+        return f"{num1} * {num2} = {num1 * num2}"
+    if operator == "/":
+        if operator == "/" and num2 == 0:
+            return ("Error: Division by zero is not allowed.")
+        return f"{num1} / {num2} = {num1 / num2}"
+
+def four_function_calculator_menu():
+    print("--- Simple Four-Function Calculator ---")
+
+    num1 = int(input("Enter the first number: "))
+    operator = input("Enter an operator (+, -, *, /): ")
+    num2 = int(input("Enter the second number: "))
+
+    print("[Result]")
+    print (calculate(num1, num2, operator))
 
 
 def inspect_number(num):
@@ -39,9 +62,32 @@ def inspect_number(num):
         str: Multi-line string reporting value, sign, parity, absolute
         value, and squared value.
     """
-    # TODO: implement per PRD Feature 1.2
-    raise NotImplementedError
+    absolute_value = abs(num)
+    square = num * num
 
+    if num < 0:
+        sign = "Negative"
+    elif num > 0:
+        sign = "Positive"
+    else:
+        sign = "Zero"
+
+    if num % 2 == 0:
+        parity = "Even"
+    else: 
+        parity = "Odd"
+
+    return f"Value: {num}\nSign: {sign}\nParity: {parity}\nAbsolute Value: {absolute_value}\nSquared: {square}"
+
+def number_inspector():
+    print("--- Number Inspector ---")
+
+    number = int(input("Enter a number: "))
+    result = inspect_number(number)
+
+    print("[Inspection Results]")
+    print(result)
+    
 
 # ---------------------------------------------------------------------------
 # Level 2: Expressions & Precedence
@@ -58,9 +104,21 @@ def evaluate_expression(a, b, c):
     Returns:
         str: Multi-line breakdown of the expression and final result.
     """
-    # TODO: implement per PRD Feature 2.1
-    raise NotImplementedError
+    step1 = c ** 2
+    step2 = b * step1
+    step3 = a + step2
 
+    return(f"Expression: {a} + {b} * {c} ** 2\nStep 1: (Exponent {c}**2)  {step1}\nStep 2: (Multiply {b}*{step1})  {step2}\nStep 3: (Add {a}+{step2})  {step3}\nFinal Result: {step3}")
+
+def order_of_operations_evaluator():
+    print("--- Order of Operations Evaluator ---")
+
+    a = int(input("Enter value for a: "))
+    b = int(input("Enter value for b: "))
+    c = int(input("Enter value for c: "))
+
+    print("[Evaluation Breakdown]")
+    print (evaluate_expression(a,b,c))
 
 def fahrenheit_to_celsius(f):
     """Convert a Fahrenheit temperature to Celsius.
@@ -71,8 +129,7 @@ def fahrenheit_to_celsius(f):
     Returns:
         float: Temperature in degrees Celsius, rounded to 2 decimals.
     """
-    # TODO: implement per PRD Feature 2.2
-    raise NotImplementedError
+    return (round((f - 32) * 5 / 9, 2))
 
 
 def celsius_to_fahrenheit(c):
@@ -84,9 +141,23 @@ def celsius_to_fahrenheit(c):
     Returns:
         float: Temperature in degrees Fahrenheit, rounded to 2 decimals.
     """
-    # TODO: implement per PRD Feature 2.2
-    raise NotImplementedError
+    return round(c * 9 / 5 + 32, 2)
 
+def temperature_converter():
+    print("--- Temperature Converter ---")
+
+    degree_type = input("Convert (F)ahrenheit to Celsius or (C)elsius to Fahrenheit? ")
+    if degree_type == "F":
+        temp = float(input("Enter the temperature in Fahrenheit: "))
+        fahrenheit_to_celsius_result = fahrenheit_to_celsius(temp)
+        print("[Conversion Result]")
+        print(f"{temp}°F = {fahrenheit_to_celsius_result}°C")
+    elif degree_type == "C":
+        temp = float(input("Enter the temperature in Celsius: "))
+        celsius_to_fahrenheit_result = celsius_to_fahrenheit(temp)
+        print("[Conversion Result]")
+        print(f"{temp}°C = {celsius_to_fahrenheit_result}°F")
+  
 
 # ---------------------------------------------------------------------------
 # Level 3: Divisibility, Modulus & Rounding
@@ -209,15 +280,48 @@ def distance_from_orbital_period(orbital_period_years):
 
 def level_1_menu():
     """Display and drive the Level 1 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 1)
-    pass
+    while True:
+        print("----------------------------------------")
+        print("   LEVEL 1: Basic Arithmetic & Formatting")
+        print("----------------------------------------")
 
+        print("1. Simple Four-Function Calculator")
+        print("2. Number Inspector")
+        print("3. Return to Main Menu")
+
+        print("----------------------------------------")
+        menu_choice = input("Enter choice (1-3): ")
+
+        if menu_choice == "1":
+            four_function_calculator_menu()
+        elif menu_choice == "2":
+            number_inspector()
+        elif menu_choice == "3":
+            print("Returning to Main Menu...")
+            break  # Exits the loop and returns to main_menu()
+        else:
+            print("Invalid choice. Please enter 1, 2, or 3.")
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 2)
-    pass
 
+    print("----------------------------------------")
+    print("   LEVEL 2: Expressions & Precedence")
+    print("----------------------------------------")
+
+    print("1. Order of Operations Evaluator")
+    print("2. Temperature Converter")
+    print("3. Return to Main Menu")
+
+    print("----------------------------------------")
+    menu_choice = input("Enter choice (1-3): ")
+
+    if menu_choice == "1":
+        order_of_operations_evaluator()
+    if menu_choice == "2":
+        temperature_converter()
+    if menu_choice == "3":
+        return
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
@@ -233,8 +337,33 @@ def level_4_menu():
 
 def main_menu():
     """Display the main menu and drive navigation to each level's submenu."""
-    # TODO: implement per PRD Section 3 (Main Menu Interface)
-    pass
+    while True:
+        print("\n========================================")
+        print("  CIS 1713 - Arithmetic Operations Lab")
+        print("========================================")
+        print("1. Basic Arithmetic & Formatted Output (Level 1)")
+        print("2. Expressions & Precedence (Level 2)")
+        print("3. Divisibility, Modulus & Rounding (Level 3)")
+        print("4. Advanced Numeric Problems (Level 4)")
+        print("5. Exit Application")
+        print("========================================")
+        
+        menu_choice = input("Enter menu choice (1-5): ").strip()
+
+        if menu_choice == "1":
+            level_1_menu()
+        elif menu_choice == "2":
+            level_2_menu()
+        elif menu_choice == "3":
+            level_3_menu()
+        elif menu_choice == "4":
+            level_4_menu()
+        elif menu_choice == "5":
+            print("Exiting application. Goodbye!")
+            break
+        else:
+            print("Invalid selection. Please choose a number from 1 to 5.")
+
 
 
 def main() -> None:
