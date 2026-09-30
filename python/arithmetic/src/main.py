@@ -280,23 +280,27 @@ def distance_from_orbital_period(orbital_period_years):
 
 def level_1_menu():
     """Display and drive the Level 1 submenu until the user returns."""
-    print("----------------------------------------")
-    print("   LEVEL 1: Basic Arithmetic & Formatting")
-    print("----------------------------------------")
+    while True:
+        print("----------------------------------------")
+        print("   LEVEL 1: Basic Arithmetic & Formatting")
+        print("----------------------------------------")
 
-    print("1. Simple Four-Function Calculator")
-    print("2. Number Inspector")
-    print("3. Return to Main Menu")
+        print("1. Simple Four-Function Calculator")
+        print("2. Number Inspector")
+        print("3. Return to Main Menu")
 
-    print("----------------------------------------")
-    menu_choice = input("Enter choice (1-3): ")
+        print("----------------------------------------")
+        menu_choice = input("Enter choice (1-3): ")
 
-    if menu_choice == "1":
-        four_function_calculator_menu()
-    if menu_choice == "2":
-         number_inspector()
-    if menu_choice == "3":
-         return 
+        if menu_choice == "1":
+            four_function_calculator_menu()
+        elif menu_choice == "2":
+            number_inspector()
+        elif menu_choice == "3":
+            print("Returning to Main Menu...")
+            break  # Exits the loop and returns to main_menu()
+        else:
+            print("Invalid choice. Please enter 1, 2, or 3.")
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
@@ -333,25 +337,32 @@ def level_4_menu():
 
 def main_menu():
     """Display the main menu and drive navigation to each level's submenu."""
+    while True:
+        print("\n========================================")
+        print("  CIS 1713 - Arithmetic Operations Lab")
+        print("========================================")
+        print("1. Basic Arithmetic & Formatted Output (Level 1)")
+        print("2. Expressions & Precedence (Level 2)")
+        print("3. Divisibility, Modulus & Rounding (Level 3)")
+        print("4. Advanced Numeric Problems (Level 4)")
+        print("5. Exit Application")
+        print("========================================")
+        
+        menu_choice = input("Enter menu choice (1-5): ").strip()
 
-    print("========================================")
-    print("  CIS 1713 - Arithmetic Operations Lab")
-    print("========================================")
-
-    print("1. Basic Arithmetic & Formatted Output (Level 1)")
-    print("2. Expressions & Precedence (Level 2)")
-    print("3. Divisibility, Modulus & Rounding (Level 3)")
-    print("4. Advanced Numeric Problems (Level 4)")
-    print("5. Exit Application")
-    print("========================================")
-    menu_choice = input("Enter menu choice (1-5): ")
-
-    if menu_choice == "1":
-        level_1_menu()
-    if menu_choice == "2":
-        level_2_menu()
-    if menu_choice == "5":
-         return
+        if menu_choice == "1":
+            level_1_menu()
+        elif menu_choice == "2":
+            level_2_menu()
+        elif menu_choice == "3":
+            level_3_menu()
+        elif menu_choice == "4":
+            level_4_menu()
+        elif menu_choice == "5":
+            print("Exiting application. Goodbye!")
+            break
+        else:
+            print("Invalid selection. Please choose a number from 1 to 5.")
 
 
 
