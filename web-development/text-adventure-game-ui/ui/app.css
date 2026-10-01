@@ -35,6 +35,44 @@ body { margin: 0; min-width: 320px; color: var(--ink); background: linear-gradie
 @media (max-width: 760px) { .shell { padding: 0 15px 18px; }.topbar { min-height: 70px; }.topbar-meta span:not(.status-dot) { display: none; }.game-grid { grid-template-columns: 1fr; padding-top: 16px; }.sidebar { min-height: auto; }.sidebar-footer { margin-top: 25px; }.hero { grid-template-columns: 1fr; }.hero-image { min-height: 170px; }.hero-copy { padding: 25px 20px 28px; }.content-split { margin-top: 16px; }.map-panel { padding: 16px; }.destination-list, .right-rail { grid-template-columns: 1fr; }.footer-right { width: 100%; margin-left: 0; }.coordinates { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; }.destination-card { transition: none; } }
 
+/* Static scaffold accessibility and state-template styles. */
+.destination-list { display: flex; flex-wrap: wrap; gap: 9px; }
+.destination-card { flex: 1 1 190px; }
+.inventory-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.inventory-slot { flex: 1 1 58px; min-width: 58px; }
+:where(a, button, kbd):focus-visible { outline: 4px solid var(--forest); outline-offset: 3px; }
+.destination-number, .log-entry time { color: var(--forest); }
+button { border: 3px solid var(--forest); padding: 9px 12px; color: var(--forest); background: var(--sun); font: bold 10px var(--display); cursor: pointer; }
+button:hover { background: var(--paper); }
+.screen-templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 28px; }
+.screen-template { min-height: 260px; padding: 22px; }
+.screen-template h2 { margin: 12px 0; color: var(--forest); font: bold 18px var(--display); }
+.screen-template p { color: var(--green); font: 14px/1.45 var(--body); }
+.combat-status { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 3px solid var(--green); border-bottom: 3px solid var(--green); }
+.combat-status span { display: flex; flex-direction: column; gap: 5px; }.combat-status b { color: var(--green); font: 9px var(--display); }.combat-status strong { color: var(--forest); font: 11px var(--display); }
+.combat-console-log { min-height: 78px; padding: 8px 0; }.combat-console-log p { margin: 5px 0; color: var(--green); font-size: 12px; }.combat-console-log time { color: var(--forest); font: bold 10px var(--display); }
+.combat-actions { display: flex; flex-wrap: wrap; gap: 7px; }.combat-actions button { flex: 1 1 75px; }
+.graduate-template, .game-over-template { text-align: center; }.screen-emblem { display: grid; place-items: center; width: 44px; height: 44px; margin: 12px auto; border: 4px solid var(--forest); color: var(--paper); background: var(--green); font: bold 24px var(--display); }.game-over-template .screen-emblem { background: var(--gold); }
+
+@media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --forest: #f1f6e9; --green: #709b68; --leaf: #8fbd76; --gold: #e4aa47; --sun: #f4d58a; --paper: #111914; --parchment: #1b2a20; --ink: #f7faef; --muted: #d2e0c9; }
+    body { color: var(--ink); background: linear-gradient(#101712 0%, #18231b 55%, #25291f 100%); }
+    .panel, .destination-card, .inventory-slot { background: var(--paper); }.sidebar { background: var(--parchment); }
+    .hero { background: #1c4a2d; }.hero-description { color: var(--ink); }.destination-card:hover, .destination-card:focus-visible { background: #304936; }
+    .map-board { border-color: var(--forest); }.screen-template p, .log-entry p, .objective p, .destination-card small { color: var(--muted); }
+    .log-entry { border-color: #6e8c72; }.inventory-slot { border-color: #6e8c72; }
+    .avatar { border-color: #173524; color: #f1c94f; background: #2d6941; box-shadow: 4px 4px 0 #c88c1d; }
+    .pixel-student .student-hair { background: #173524; box-shadow: -3px 4px 0 #173524, 3px 4px 0 #173524; }
+    .pixel-student .student-face i, .pixel-student .student-face b { background: #173524; }
+    .pixel-student .student-shirt { background: #2d6941; box-shadow: 3px 3px 0 #2d6941; }
+    .pixel-student .student-shirt::after { background: #f1c94f; }
+    .pixel-student .student-pack { background: #c88c1d; box-shadow: 1px 2px 0 #173524; }
+    .pixel-student .student-leg { background: #173524; }.pixel-student .student-shoe { background: #c88c1d; }
+}
+
+@media (max-width: 1050px) { .screen-templates { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .destination-list { display: flex; flex-direction: column; }.destination-card { flex-basis: auto; }.inventory-slot { flex-basis: 58px; } }
+
 /* CSS-only pixel animation layer */
 .avatar { position: relative; overflow: visible; }
 .pixel-student { position: relative; display: block; width: 16px; height: 24px; margin-top: 10px; background: #e7aa73; box-shadow: -4px 0 0 #e7aa73, 4px 0 0 #e7aa73, 0 -4px 0 var(--forest), 0 -8px 0 var(--forest), -4px -4px 0 var(--forest), 4px -4px 0 var(--forest), -8px 8px 0 var(--green), 8px 8px 0 var(--green), -5px 16px 0 var(--forest), 5px 16px 0 var(--forest), -5px 20px 0 var(--gold), 5px 20px 0 var(--gold); animation: student-bob 1.2s steps(2,end) infinite; }

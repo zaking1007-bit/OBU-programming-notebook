@@ -88,6 +88,10 @@
                                 <g class="map-detail student-plaza"><ellipse cx="360" cy="177" rx="51" ry="34" fill="#8fbd67" stroke="#4d8b4a" stroke-width="3"/><path d="M332 178h56M360 150v55" stroke="#6e9d50" stroke-width="3"/><circle cx="360" cy="177" r="19" fill="#dab96a" stroke="#fff0b6" stroke-width="3"/><path d="M360 149v-13m-5 0h10" stroke="#173524" stroke-width="3"/><text x="360" y="224" text-anchor="middle">STUDENT PLAZA</text></g>
                                 <g class="map-detail campus-road"><path d="M28 35h82m-41 0v15" stroke="#fff8dc" stroke-width="4" stroke-dasharray="12 8"/><path d="M28 27h82" stroke="#173524" stroke-width="4"/><text x="68" y="20" text-anchor="middle">ACADEMY AVE</text></g>
                                 <g class="map-detail bus-stop" transform="translate(270 95)"><rect width="30" height="23" fill="#c88c1d" stroke="#173524" stroke-width="3"/><path d="M6 16V7h18v9M10 7V3h10v4" fill="none" stroke="#fff8dc" stroke-width="3"/><text x="15" y="35" text-anchor="middle">BUS</text></g>
+                                <g class="map-detail welcome-center" transform="translate(470 188)"><rect width="72" height="38" rx="3" fill="#f7f1d6" stroke="#173524" stroke-width="4"/><path d="M7 12h58M7 21h58M7 30h28" stroke="#c88c1d" stroke-width="4"/><circle cx="57" cy="28" r="6" fill="#73bca1" stroke="#173524" stroke-width="3"/><text x="36" y="52" text-anchor="middle">WELCOME CENTER</text></g>
+                                <g class="map-detail fountain-detail" transform="translate(278 292)"><circle r="21" fill="#73bca1" stroke="#173524" stroke-width="4"/><path d="M-10 7h20M-6 0h12M0-14v13M-7-10l7 7 7-7" fill="none" stroke="#fff4bb" stroke-width="3"/><text x="0" y="36" text-anchor="middle">FOUNTAIN</text></g>
+                                <g class="map-detail parking-detail" transform="translate(670 116)"><rect width="55" height="36" fill="#d9d4b5" stroke="#173524" stroke-width="4"/><path d="M10 6v24M25 6v24M40 6v24" stroke="#fff8dc" stroke-width="3"/><text x="27" y="49" text-anchor="middle">PARKING</text></g>
+                                <g class="map-detail trail-detail"><path d="M112 315c45-30 78-27 113-12m325-6c39 12 69 10 112-13" fill="none" stroke="#4d8b4a" stroke-width="5" stroke-dasharray="8 8"/><text x="182" y="330" text-anchor="middle">GARDEN WALK</text><text x="618" y="326" text-anchor="middle">BISON TRAIL</text></g>
                                 <g class="map-marker" transform="translate(360 176)"><circle r="30" fill="#c88c1d" stroke="#173524" stroke-width="6"/><circle r="19" fill="#f1c94f" stroke="#fff8dc" stroke-width="3"/><path d="M-8 10V-5h16v15M-13-5h26" fill="none" stroke="#173524" stroke-width="5"/><text x="0" y="51" text-anchor="middle">BISON HILL</text><text x="0" y="64" text-anchor="middle">YOU ARE HERE</text></g>
                                 <g class="map-signs"><path d="M245 240v-29M245 211h55" stroke="#173524" stroke-width="4"/><rect x="260" y="195" width="68" height="20" fill="#fff8dc" stroke="#173524" stroke-width="3"/><text x="294" y="209" text-anchor="middle">HUB PLAZA</text><path d="M492 282v-28M492 254h48" stroke="#173524" stroke-width="4"/><rect x="507" y="238" width="56" height="20" fill="#fff8dc" stroke="#173524" stroke-width="3"/><text x="535" y="252" text-anchor="middle">GC WAY</text></g>
                                 <g class="map-compass-svg"><text x="720" y="26">N</text><path d="M720 34v26m0-26-7 9m7-9 7 9" stroke="#173524" stroke-width="3"/><text x="720" y="75">S</text></g>
@@ -100,6 +104,29 @@
                 </div>
             </section>
         </main>
+        <section class="screen-templates" aria-label="Static game screen templates">
+            <article class="screen-template panel" id="combat-console">
+                <div class="section-label">SCREEN TEMPLATE // COMBAT</div>
+                <h2>WILD ENCOUNTER</h2>
+                <div class="combat-status"><span><b>ENEMY</b><strong>LIBRARY LURKER</strong></span><span><b>HP</b><strong>42 / 60</strong></span></div>
+                <div class="combat-console-log"><p><time>09:17</time> A shadow moves between the stacks.</p><p><time>09:18</time> The LIBRARY LURKER blocks your path.</p></div>
+                <div class="combat-actions" aria-label="Combat actions"><button type="button">ATTACK</button><button type="button">USE ITEM</button><button type="button">FLEE</button></div>
+            </article>
+            <article class="screen-template panel graduate-template" id="graduate-screen">
+                <div class="section-label">SCREEN TEMPLATE // VICTORY</div>
+                <div class="screen-emblem" aria-hidden="true">★</div>
+                <h2>YOU GRADUATED</h2>
+                <p>Eight Chapel Credits earned. Your OBU journey is only beginning.</p>
+                <button type="button">RETURN TO CAMPUS</button>
+            </article>
+            <article class="screen-template panel game-over-template" id="game-over-screen">
+                <div class="section-label">SCREEN TEMPLATE // GAME OVER</div>
+                <div class="screen-emblem" aria-hidden="true">!</div>
+                <h2>ADVENTURE PAUSED</h2>
+                <p>Your HP reached zero, but the next class bell has not rung yet.</p>
+                <button type="button">TRY AGAIN</button>
+            </article>
+        </section>
         <footer class="footer-bar"><span><kbd>↑</kbd><kbd>↓</kbd> SELECT LOCATION</span><span><kbd>ENTER</kbd> CONFIRM</span><span><kbd>ESC</kbd> MENU</span><span class="footer-right">© OKLAHOMA BAPTIST UNIVERSITY // CAMPUS ODYSSEY</span></footer>
     </div>
 </body>
