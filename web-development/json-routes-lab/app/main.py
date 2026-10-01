@@ -139,8 +139,35 @@ def get_schedule(student_id: str):
     # Hint: campus["students"] is a dict keyed by student id -- no loop needed
     #       to find the student. Finding their classes DOES need nested loops:
     #       departments -> courses -> sections -> is student_id in "enrolled"?
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    
+    if student_id not in campus["students"]:
+        raise HTTPException(status_code=404, detail="Student not found")
 
+    student = campus["courses"][student_id] # get the student id from the dictionary
+
+    classes = [] # empty list, but will be filled as we find the student
+    total_credits = 0 # a counter that will also go up based on how many credits the student has
+
+    for department in campus["departments"]: # look through the departments on the campus for a department 
+        for course in department["courses"]: # look through the courses in this department
+            for section in course["sections"]: # look through the sections of the course
+                if student_id in section["enrolled"]: # if the desired student id is in this section: 
+                    classes.append({ # adding an entry to the classes list 
+                        "course": f"{department['code']} {course['number']}",
+                        "title": course["title"],
+                        "section": section["section"],
+                        "days": section["meets"]["days"],
+                        "time": section["meets"]["time"]
+                    })
+
+                    total_credits += course["credits"] # this is where the course credits are added to the credit counter 
+
+    return { # once done with the loop, return all of this information 
+        "student_id": student_id,
+        "name": student["name"],
+        "total_credits": total_credits,
+        "classes": classes
+    }
 
 # ---- 2.4 -------------------------------------------------------------------
 @app.post("/sections/search")
