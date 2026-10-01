@@ -298,30 +298,32 @@ def level_1_menu():
             number_inspector()
         elif menu_choice == "3":
             print("Returning to Main Menu...")
-            break  # Exits the loop and returns to main_menu()
+            return  # Exits the loop and returns to main_menu()
         else:
             print("Invalid choice. Please enter 1, 2, or 3.")
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
+    while True:
+        print("----------------------------------------")
+        print("   LEVEL 2: Expressions & Precedence")
+        print("----------------------------------------")
 
-    print("----------------------------------------")
-    print("   LEVEL 2: Expressions & Precedence")
-    print("----------------------------------------")
+        print("1. Order of Operations Evaluator")
+        print("2. Temperature Converter")
+        print("3. Return to Main Menu")
 
-    print("1. Order of Operations Evaluator")
-    print("2. Temperature Converter")
-    print("3. Return to Main Menu")
+        print("----------------------------------------")
+        menu_choice = input("Enter choice (1-3): ")
 
-    print("----------------------------------------")
-    menu_choice = input("Enter choice (1-3): ")
-
-    if menu_choice == "1":
-        order_of_operations_evaluator()
-    if menu_choice == "2":
-        temperature_converter()
-    if menu_choice == "3":
-        return
+        if menu_choice == "1":
+            order_of_operations_evaluator()
+        elif menu_choice == "2":
+            temperature_converter()
+        if menu_choice == "3":
+            return
+        else:
+            print("Invalid selection. Please select a number 1-3.")
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
