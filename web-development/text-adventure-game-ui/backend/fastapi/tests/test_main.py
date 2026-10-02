@@ -115,6 +115,28 @@ class TestSessionEndpoint:
         assert player["inventory"] == []
         assert player["chapel_credits"] == 0
 
+    def test_get_user_session_returns_full_item_details_and_stats(self):
+        """FR-RTE-FAST-04: the session endpoint must include full item details and HP info."""
+        username = "session_fast_04_user"
+        user_sessions.pop(username, None)
+
+        player = get_user_session(username)
+        player["inventory"] = ["mug_of_coffee", "chapel_voucher"]
+        player["player_health"] = 70
+        player["max_health_points"] = 100
+        player["chapel_credits"] = 2
+
+        response = client.get(f"/api/game/session/{username}")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["username"] == username
+        assert data["current_location"] == "bison_hill"
+        assert data["hp"] == 70
+        assert data["max_hp"] == 100
+        assert data["chapel_credits"] == 2
+        assert {item["itemId"] for item in data["inventory"]} == {"mug_of_coffee", "chapel_voucher"}
+
 
 class TestMoveEndpoint:
     """Tests for the move endpoint."""
@@ -335,6 +357,93 @@ class TestCombatEndpoints:
         assert response.status_code == 400
         assert response.json()["detail"] == "No active Combat"
 
+    def test_fr_cmb_03_blocks_movement_while_in_combat(self):
+        """FR-CMB-03: navigation must be locked while a combat encounter is active."""
+        username = "fr_cmb_03_user"
+        combats.pop(username, None)
+        player = get_user_session(username)
+        player["current_location"] = "bison_hill"
+        destination = landmarks_data["bison_hill"]["adjacentNodes"][0]
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 20, "attack": 5},
+            "location": "bison_hill",
+        }
+
+        response = client.post(
+            "/api/map/move",
+            json={"username": username, "destinationNode": destination},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "User in Combat"
+        combats.pop(username, None)
+
+    def test_fr_cmb_04_resets_state_after_player_defeat(self):
+        """FR-CMB-04: defeat resets the player to Bison Hill and clears inventory."""
+        username = "fr_cmb_04_user"
+        combats.pop(username, None)
+        player = get_user_session(username)
+        player["current_location"] = "raley_chapel"
+        player["inventory"] = ["study_guide", "mug_of_coffee"]
+        player["player_health"] = 10
+        player["max_health_points"] = 100
+        player["player_attack_damage"] = 5
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 20, "attack": 20},
+            "location": "raley_chapel",
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "attack"},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["combat_active"] is False
+        assert user_sessions[username]["current_location"] == "bison_hill"
+        assert user_sessions[username]["inventory"] == []
+        assert user_sessions[username]["player_health"] == 100
+        combats.pop(username, None)
+
+    def test_fr_inv_02_use_consumable_heals_and_removes_item(self):
+        """FR-INV-02: using a consumable restores health and removes the item from inventory."""
+        username = "fr_inv_02_user"
+        combats.pop(username, None)
+        player = get_user_session(username)
+        player["player_health"] = 50
+        player["inventory"] = ["mug_of_coffee"]
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5},
+            "location": "bison_hill",
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "use_item", "item_id": "mug_of_coffee"},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["player_health"] == 70
+        assert "mug_of_coffee" not in user_sessions[username]["inventory"]
+        combats.pop(username, None)
+
+    def test_fr_inv_03_drop_item_returns_it_to_room(self):
+        """FR-INV-03: dropping an item removes it from inventory and adds it to the current room."""
+        username = "fr_inv_03_user"
+        player = get_user_session(username)
+        player["current_location"] = "bison_hill"
+        player["inventory"] = ["study_guide"]
+
+        response = client.post(
+            "/api/items/drop",
+            json={"username": username, "item_id": "study_guide"},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["item_id"] == "study_guide"
+        assert "study_guide" not in user_sessions[username]["inventory"]
+        assert "study_guide" in response.json()["room_items"]
+
 
 class TestErrorHandling:
     """Tests for error handling."""
@@ -385,6 +494,29 @@ class TestWinConditions:
         assert data["inventory"] == ["mug_of_coffee", "study_guide"]
         assert data["inventory"] == user_sessions[username]["inventory"]
 
+def test_graduate_missing_username():
+    response = client.post(
+        "/api/game/graduate",
+        json={
+            "action": "Graduate"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid or missing username"
+
+
+def test_graduate_fails_without_requirements():
+    response = client.post(
+        "/api/game/graduate",
+        json={
+            "username": "zachary",
+            "action": "Graduate"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid Graduation Requirements"
 
 class TestDataModels:
     """Tests for data model validation."""

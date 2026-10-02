@@ -17,6 +17,7 @@ def create_user_state(username):
         "current_location" : "bison_hill",
         "inventory" : [], 
         "player_health": 100,
+        "max_health_points": 100,
         "player_attack_damage": 15,
         "chapel_credits": 0
     }

@@ -2,10 +2,25 @@
 
 ## 1. Document Control
 - **Title**: OBU Campus Odyssey: Road to Graduation (Text-Adventure Game UI)
-- **Version**: 2.0.0
+- **Version**: 2.5.0
+- **Last Updated**: 2026-09-30
 - **Author**: Lead Product Manager & Course Coordinator
 - **Status**: Active — Milestone-Based Schedule
 - **Target Audience**: Sophomore Undergraduate Web Development Students
+
+### Revision History
+Newest version first. If a change affects a milestone you have already started, the **What You Need to Do** column tells you what to update.
+
+| Version | Date | What Changed | What You Need to Do |
+|---|---|---|---|
+| 2.5.0 | 2026-09-30 | Defined every FastAPI response: new §7.5 covers player state, start game, collect, use, drop, start/end combat, graduate and the error format. The combat turn response (§7.4) has a new `outcome` field: `ongoing`, `victory`, `fled` or `defeat` (game over). Collect now also returns `chapelCredits`. Placed the Graduation Gown in Woodward Hall, guarded by the Pop Quiz. Made `enemies.json` the authoritative source of enemy stats (FR-NAV-01) and corrected Geiger Center's Procrastination Monster in `landmarks.json` from HP 35/attack 6 to 40/8. The scenarios are now §7.6 and check the new response fields. | Add `outcome` to your combat start and turn responses and `chapelCredits` to your collect response. Match the §7.5 formats for routes you build from now on. Pull the updated `landmarks.json`. |
+| 2.4.0 | 2026-09-30 | Made route parameters consistent with REST style (new conventions in §5.6). Every FastAPI route that acts on one player now takes the username as a path parameter at the end of the URL, matching `GET /api/game/session/{username}`, instead of a `?username=` query parameter or a body field. `POST /api/game/start/{username}` no longer has a body, and `POST /api/items/collect/{username}` takes `{"itemIds": [...]}` instead of a bare list. The combat turn body's `targetItemId` is renamed `itemId`, matching the use and drop routes. Updated the route tables, §7.3/§7.4, the §7.6 scenarios and §9.1. | Change your routes to the new paths: `/api/map/move/{username}`, `/api/combat/start/{username}`, `/api/combat/turn/{username}`, `/api/combat/end/{username}`, `/api/game/start/{username}`, `/api/items/collect/{username}`, and later `/api/items/drop/{username}`, `/api/items/use/{username}` and `/api/game/graduate/{username}`. This includes the M1 move route. In `POST /api/combat/turn/{username}`, send `itemId` instead of `targetItemId`. |
+| 2.3.0 | 2026-09-30 | Added **FR-INV-04**: players can't pick up items while an enemy is in the room. Defeating the enemy collects the room's items and removes the enemy; fleeing leaves it. FR-RTE-FAST-10 now returns 400 in that case. Moved the Bison Pass from the Parking Lot to Thurmond Hall, so players can get it before fighting the Enforcer it protects against. Updated `landmarks.json` with the 8-voucher placement from FR-PROG-03 and the Bison Pass move. Updated Scenarios A, D, E and H. FR-INV-04 is part of M2. | If you are working on M2, `POST /api/items/collect` must return 400 when an enemy is in the room, and a defeated enemy must be removed from the room. Pull the updated `landmarks.json`. |
+| 2.2.0 | 2026-09-30 | Made graduation reachable. Before, the map had only 1 Chapel Credit Voucher but graduating needs 8. Added **FR-PROG-03**: 8 vouchers are spread across campus (table in §5.5), most guarded by enemies, and each voucher becomes 1 Chapel Credit instead of an inventory item. Added **FR-PROG-04**: each player has their own copy of the rooms, so one player can't take vouchers another player needs. **FR-CMB-04** now starts a completely new game on defeat (full HP, 0 credits, rooms restored). Updated FR-RTE-FAST-09 and 10, the §7.2/§7.3 examples, Scenarios A, D, E, F and G, and added Scenario H, a full play-through to graduation. FR-PROG-03 is part of M2; FR-PROG-04 is part of M3. | If you are working on M2, `POST /api/items/collect` must accept more than one `chapel_voucher` and turn each into a credit without adding it to the inventory, and `landmarks.json` needs the new voucher placement. In M3, keep room contents per player and reset everything on defeat. |
+| 2.1.0 | 2026-09-30 | Added **FR-CMB-05**, which defines how the player loses HP in combat: when an enemy counterattacks, how much damage it deals, how defensive gear (Bison Pass, Graduation Gown) reduces that damage, and HP limits. **FR-CMB-02** now says fleeing costs the enemy's `fleeCost` (10 HP for every current enemy). Added `maxHp` to the session data model (§7.1). FR-CMB-05 is part of Milestone 2. Added three FastAPI routes that were missing from §5.6.2: `POST /api/items/drop` (FR-RTE-FAST-13), `POST /api/items/use` (FR-RTE-FAST-14) and `POST /api/game/graduate` (FR-RTE-FAST-15). Moved item use/drop (FR-INV-02, 03) from M3 to M5, and graduation (FR-PROG-02) from M3 to M6. Added §9.1, which summarizes every requirement for each milestone. Added §7.6, example play-through scenarios with requests and expected results, to help you write tests. | If you are working on M2, make sure enemy counterattacks reduce the player's HP, gear reduces the damage, fleeing always works and costs `fleeCost` HP, and HP stays between 0 and `maxHp`. M3 no longer includes item use/drop or graduation; build those routes in M5 and M6. |
+| 2.0.0 | 2026-09-20 | Replaced the two-phase plan (Vanilla, then React) with 10 weekly milestones plus two AWS extension milestones (§9). Added requirements for the AI-generated static UI (FR-UI, §5.7), frontend–backend integration (FR-INT, §5.8), and AWS deployment (FR-AWS, §5.9). Section 6 now describes the Vanilla and React standards and lists the milestones each one applies to. | Use the Section 9 schedule to see which requirements are due each week. |
+| 1.2.0 | 2026-09-10 | Added route-by-route requirements for both backends (§5.6, FR-RTE-NODE and FR-RTE-FAST). FastAPI now uses an in-memory session store keyed by username. It no longer verifies JWTs or reads session files, which stay with the Node.js service. | Test each backend route against its FR-RTE requirement. |
+| 1.1.0 | 2026-07-07 | First published version. | — |
 
 ### Milestone Status Legend
 | Symbol | Meaning |
@@ -41,12 +56,12 @@ Students play as an OBU freshman who must navigate the campus to graduate. The w
 6. **Thurmond Hall (Registrar's Office)**: The final destination. Players must present **8 Chapel Credits** and their **Diploma Application** here to graduate and win the game.
 
 ### Items (Inventory)
-- **Chapel Credit Voucher**: Earned in Raley Chapel. Worth 1 Chapel Credit (8 needed to win).
+- **Chapel Credit Voucher**: Worth 1 Chapel Credit (8 needed to win). Eight vouchers are spread across campus, two of them in Raley Chapel; most are guarded by enemies (see FR-PROG-03).
 - **Mug of Coffee**: Consumable item. Restores 20 HP.
 - **Study Guide**: Held item. Boosts attack power against Pop Quizzes.
 - **Library Card**: Key item required to access deep archives in Mabee Library.
-- **Bison Pass**: Defense item. Protects against the Parking Ticket Enforcer.
-- **Graduation Gown**: Legendary armor item reducing damage from all campus enemies.
+- **Bison Pass**: Defense item, found in Thurmond Hall. Protects against the Parking Ticket Enforcer.
+- **Graduation Gown**: Legendary armor item, found in Woodward Hall. Reduces damage from all campus enemies.
 
 ### Enemies (Combat)
 - **Procrastination Monster**: Found near Raley Chapel or GC. Drains HP (motivation).
@@ -76,7 +91,7 @@ graph TD
 2. **FastAPI Service (Port 8000)**:
    - Built using Python and FastAPI.
    - Served over HTTPS (using local SSL/TLS certificates).
-   - Exposes REST endpoints for map navigation (`/api/map/move`), inventory actions (`/api/inventory`), and combat triggers (`/api/combat`).
+   - Exposes REST endpoints for map navigation (`/api/map/...`), inventory actions (`/api/items/...`), and combat (`/api/combat/...`).
    - **Dynamic World Layout**: Loads the graph-based map nodes, adjacencies, item spawns, and enemy data dynamically from a `landmarks.json` configuration file at startup.
    - Resolves all game logic against an in-memory session store keyed by username; it does not verify JWTs or read/write `users.json`/`sessions.json` (those remain owned by the Node.js service).
 
@@ -89,7 +104,7 @@ graph TD
 - **FR-AUTH-04 (Load Game)**: Upon login, the client must be able to fetch the user's latest saved state and resume play.
 
 ### 5.2. World Navigation (FastAPI)
-- **FR-NAV-01 (Landmarks Loading)**: At startup, the FastAPI engine must parse `landmarks.json` to configure the game map graph dynamically.
+- **FR-NAV-01 (Landmarks Loading)**: At startup, the FastAPI engine must parse `landmarks.json` to configure the game map graph dynamically. `enemies.json` is the authoritative source of enemy stats: the `hp` and `attack` in a landmark's `spawns.enemy` must match that enemy's entry in `enemies.json`, and combat uses the `enemies.json` values.
 - **FR-NAV-02 (Room Fetch)**: The client must retrieve details of the current room (title, description, image URL, available adjacent rooms, present items, or active enemies) dynamically loaded from the map definition.
 - **FR-NAV-03 (Movement Validation)**: The FastAPI engine must validate that a player can only move to adjacent rooms defined in the map graph configuration.
 - **FR-NAV-04 (Visual Feedback)**: The UI must display the available directions/rooms dynamically.
@@ -98,19 +113,39 @@ graph TD
 - **FR-INV-01 (Pickup)**: Players can pick up items from their current room. The backend must add the item to the player's inventory and remove it from the room state.
 - **FR-INV-02 (Use)**: Players can use items (e.g., drinking coffee to restore HP). Using items modifies player attributes and removes consumable items from inventory.
 - **FR-INV-03 (Drop)**: Players can drop items back into the current room.
+- **FR-INV-04 (Guarded Items)**: Players can't pick up items from a room while an enemy is in it; `POST /api/items/collect/{username}` returns 400. Defeating the enemy collects the room's items automatically (FR-RTE-FAST-07) and removes the enemy from the player's copy of the room until the player's next new game. Fleeing leaves the enemy in the room.
 
 ### 5.4. Combat System (FastAPI)
 - **FR-CMB-01 (Encounter Trigger)**: Entering certain rooms may trigger a turn-based combat encounter with a specific campus enemy.
-- **FR-CMB-02 (Turn-based Actions)**: During combat, players can "Study/Attack", "Use Item" (from inventory), or "Flee" (retreat to the previous room, costing 10 HP).
+- **FR-CMB-02 (Turn-based Actions)**: During combat, players can "Study/Attack", "Use Item" (from inventory), or "Flee" (retreat to the previous room, costing the enemy's `fleeCost` in HP; 10 for every enemy in `enemies.json`).
 - **FR-CMB-03 (State Locking)**: Navigation must be locked while in an active combat encounter until the enemy is defeated or the player flees.
-- **FR-CMB-04 (Defeat Condition)**: If player HP drops to 0, the game is over. The state resets to Bison Hill, and the inventory is cleared.
+- **FR-CMB-04 (Defeat Condition)**: If player HP drops to 0, the game is over and the player starts a new game: location resets to Bison Hill, HP to `maxHp`, Chapel Credits to 0, the inventory is cleared, and the player's rooms are restored to their starting contents (FR-PROG-04).
+- **FR-CMB-05 (Enemy Counterattack & Player HP)**: After each player "attack" or "use_item" action, if the enemy is still alive it counterattacks. Damage taken = max(1, enemy `attack` − total `effectValue` of defensive gear in the player's inventory), where the Bison Pass counts only against the Parking Ticket Enforcer. Fleeing always works, costs the enemy's `fleeCost` HP, and the enemy doesn't counterattack. HP is limited to the range 0 to `maxHp` (100).
 
 ### 5.5. Game Progression & Goal Tracking (FastAPI)
 - **FR-PROG-01 (Chapel Tracker)**: The system must track the player's chapel credit count (0 to 8).
 - **FR-PROG-02 (Win Condition)**: Graduation is achieved when the player reaches the Registrar's Office with 8 Chapel Credits, and triggers the "Graduate" action.
+- **FR-PROG-03 (Chapel Credit Vouchers)**: The map must contain exactly 8 Chapel Credit Vouchers, so that graduation is reachable. A room's `spawns.items` list may include `chapel_voucher` more than once; each entry is one voucher. Collecting a voucher (by pickup or as a combat reward) adds 1 Chapel Credit and removes that voucher from the room; vouchers are not kept in the inventory. Starting placement:
+
+  | Room | Vouchers | Guarded by |
+  |---|---|---|
+  | Bison Hill | 0 | — |
+  | Raley Chapel | 2 | Procrastination Monster |
+  | Geiger Center | 1 | Procrastination Monster |
+  | Mabee Learning Center | 1 | — |
+  | Woodward Hall | 2 | Pop Quiz |
+  | Campus Parking Lot | 2 | Parking Ticket Enforcer |
+  | Thurmond Hall | 0 | — |
+
+- **FR-PROG-04 (Per-Player World State)**: Each player has their own copy of every room's items and enemies, created from `landmarks.json` when the player starts a game (FR-RTE-FAST-09) or loses (FR-CMB-04). One player's pickups, drops and fights never change another player's rooms. The map routes `GET /api/map/landmarks` and `GET /api/map/landmark/{landmark_id}` return the starting map from `landmarks.json`; a player's current room contents come from `POST /api/map/move/{username}`.
 
 ### 5.6. Service Route Requirements
 Every route exposed by the two backend services must satisfy a discrete, testable requirement. These requirements are traceable to the automated test suites for each service.
+
+**Parameter conventions (both services):** Routes follow REST style.
+- **Path parameters** identify the resource: the player (`{username}` in FastAPI, `:username` in Express), a landmark (`{landmark_id}`) or a token (`:token`). Every FastAPI route that reads or changes one player's game ends in `/{username}`.
+- **JSON object bodies** carry the data for an action, such as `{"destinationNode": "raley_chapel"}` or `{"itemIds": ["study_guide"]}`. Bodies are always JSON objects, never bare lists or strings.
+- **No query parameters.** GET requests have no body.
 
 #### 5.6.1. Node.js Service Routes
 | Route | Method | Requirement ID | Requirement |
@@ -130,14 +165,17 @@ Every route exposed by the two backend services must satisfy a discrete, testabl
 | `/api/map/landmarks` | GET | FR-RTE-FAST-02 | Must return the full list of landmarks loaded from `landmarks.json`, including id, name, description, image URL, adjacent nodes, and spawns. |
 | `/api/map/landmark/{landmark_id}` | GET | FR-RTE-FAST-03 | Must return the requested landmark's details, or a 404 error if `landmark_id` does not exist in the map data. |
 | `/api/game/session/{username}` | GET | FR-RTE-FAST-04 | Must return the player's current inventory (with full item details), HP, max HP, chapel credits, and current location, creating a default session if one does not yet exist. |
-| `/api/map/move` | POST | FR-RTE-FAST-05 | Must validate that `destinationNode` is adjacent to the player's current location, update the player's location on success, and return the destination's room details, items, and active enemy; must return 404 for an unknown destination and 400 for a non-adjacent destination. |
-| `/api/combat/start` | POST | FR-RTE-FAST-06 | Must start a combat session against the enemy at the player's current location, returning 400 if combat is already active or no enemy is present. |
-| `/api/combat/turn` | POST | FR-RTE-FAST-07 | Must process one combat action (`attack`, `use_item`, or `flee`) against the active combat, applying item-collection/chapel-credit rewards on victory, and return 400 for an invalid action, a missing/unowned item, or no active combat. |
-| `/api/combat/end` | POST | FR-RTE-FAST-08 | Must terminate the player's active combat session, returning a 400 error if no combat is active. |
-| `/api/game/start` | POST | FR-RTE-FAST-09 | Must initialize a new player session at Bison Hill for the given `username` and return a welcome message plus the starting location's details. |
-| `/api/items/collect` | POST | FR-RTE-FAST-10 | Must add each requested item id to the player's inventory (skipping duplicates), applying special effects such as incrementing chapel credits for `chapel_voucher`. |
+| `/api/map/move/{username}` | POST | FR-RTE-FAST-05 | Must validate that `destinationNode` is adjacent to the player's current location, update the player's location on success, and return the destination's room details, items, and active enemy; must return 404 for an unknown destination and 400 for a non-adjacent destination. |
+| `/api/combat/start/{username}` | POST | FR-RTE-FAST-06 | Must start a combat session against the enemy at the player's current location, returning 400 if combat is already active or no enemy is present. |
+| `/api/combat/turn/{username}` | POST | FR-RTE-FAST-07 | Must process one combat action (`attack`, `use_item`, or `flee`) against the active combat, applying item-collection/chapel-credit rewards on victory, and return 400 for an invalid action, a missing/unowned item, or no active combat. |
+| `/api/combat/end/{username}` | POST | FR-RTE-FAST-08 | Must terminate the player's active combat session, returning a 400 error if no combat is active. |
+| `/api/game/start/{username}` | POST | FR-RTE-FAST-09 | Must initialize a new player session at Bison Hill for `{username}`, including a fresh copy of the room contents (FR-PROG-04), and return a welcome message plus the starting location's details. |
+| `/api/items/collect/{username}` | POST | FR-RTE-FAST-10 | Must add each item id in the `itemIds` body field to the player's inventory (skipping items already held) and remove it from the room. Each `chapel_voucher` adds 1 Chapel Credit instead of going into the inventory, so a body of `{"itemIds": ["chapel_voucher", "chapel_voucher"]}` adds 2 credits (FR-PROG-03). Returns 400 if an enemy is in the room (FR-INV-04). |
 | `/api/items` | GET | FR-RTE-FAST-11 | Must return the full catalog of items loaded from `items.json`. |
 | `/api/enemies` | GET | FR-RTE-FAST-12 | Must return the full catalog of enemies loaded from `enemies.json`. |
+| `/api/items/drop/{username}` | POST | FR-RTE-FAST-13 | Must remove the body's `itemId` from the player's inventory and add it to the current room's items. Returns 400 if the player doesn't have the item or is in combat. |
+| `/api/items/use/{username}` | POST | FR-RTE-FAST-14 | Must apply the effect of the body's `itemId` (for example, a consumable restores `effectValue` HP, up to `maxHp`) and remove consumables from the inventory. Returns 400 if the player doesn't have the item or the item can't be used. |
+| `/api/game/graduate/{username}` | POST | FR-RTE-FAST-15 | Must end the game with a win when the player is at the Registrar's Office (Thurmond Hall) with 8 Chapel Credits and the Diploma Application. Returns 400 otherwise. |
 
 ### 5.7. Static UI Scaffold Requirements (AI-Generated)
 Before any JavaScript is written, an AI assistant generates a fully static scaffold of the vanilla UI so that later weeks are a wiring/refactoring exercise against a known-good design rather than a simultaneous design-and-build effort.
@@ -151,7 +189,7 @@ Before any JavaScript is written, an AI assistant generates a fully static scaff
 | Requirement ID | Requirement |
 |---|---|
 | FR-INT-01 | Static mock room data in the vanilla UI must be replaced with live `fetch()` calls (`async/await`) to FastAPI's map/session endpoints (FR-RTE-FAST-02, 03, 04, 05) over HTTPS, updating the DOM without a page reload. |
-| FR-INT-02 | Inventory and combat UI controls must be wired to FastAPI's item/combat endpoints (FR-RTE-FAST-06, 07, 08, 10, 11, 12), reflecting live HP, inventory, and chapel-credit state in the DOM. |
+| FR-INT-02 | Inventory and combat UI controls must be wired to FastAPI's item/combat endpoints (FR-RTE-FAST-06, 07, 08, 10, 11, 12, 13, 14), reflecting live HP, inventory, and chapel-credit state in the DOM. |
 | FR-INT-03 | The vanilla frontend must be configured to trust (or run under) the same local self-signed SSL certificate as the FastAPI service so integrated calls succeed without certificate errors. |
 | FR-INT-04 | The registration/login UI must be wired to Node's auth endpoints (FR-RTE-NODE-02, 03), storing the returned JWT in `localStorage`/`sessionStorage` and attaching it to subsequent session requests. |
 | FR-INT-05 | On login, the client must fetch the user's saved `gameState` from Node (FR-RTE-NODE-05) to initialize the FastAPI session, and must periodically persist live FastAPI gameplay state back to Node (FR-RTE-NODE-06, 07) so progress survives a reload. |
@@ -208,6 +246,7 @@ Applies to Milestones 9–10 (Section 9). The objective is to learn state manage
   "gameState": {
     "currentRoom": "string",
     "hp": 100,
+    "maxHp": 100,
     "chapelCredits": 0,
     "inventory": [
       {
@@ -240,7 +279,7 @@ Applies to Milestones 9–10 (Section 9). The objective is to learn state manage
     "description": "The tall spire of Raley Chapel dominates the skyline. Inside, students assemble.",
     "adjacentNodes": ["bison_hill"],
     "spawns": {
-      "items": ["chapel_voucher"],
+      "items": ["chapel_voucher", "chapel_voucher"],
       "enemy": {
         "enemyId": "procrastination_monster",
         "name": "Procrastination Monster",
@@ -252,7 +291,7 @@ Applies to Milestones 9–10 (Section 9). The objective is to learn state manage
 ]
 ```
 
-### 7.3. FastAPI Endpoint: Move Room (`POST /api/map/move`)
+### 7.3. FastAPI Endpoint: Move Room (`POST /api/map/move/{username}`)
 - **Request**:
 ```json
 {
@@ -266,7 +305,7 @@ Applies to Milestones 9–10 (Section 9). The objective is to learn state manage
   "description": "The tall spire of Raley Chapel dominates the skyline. Inside, students assemble.",
   "imageUrl": "/assets/raley.jpg",
   "adjacentRooms": ["bison_hill"],
-  "items": ["chapel_voucher"],
+  "items": ["chapel_voucher", "chapel_voucher"],
   "activeEnemy": {
     "enemyId": "procrastination_monster",
     "name": "Procrastination Monster",
@@ -276,12 +315,12 @@ Applies to Milestones 9–10 (Section 9). The objective is to learn state manage
 }
 ```
 
-### 7.4. FastAPI Endpoint: Combat Turn (`POST /api/combat/turn`)
+### 7.4. FastAPI Endpoint: Combat Turn (`POST /api/combat/turn/{username}`)
 - **Request**:
 ```json
 {
   "action": "attack | use_item | flee",
-  "targetItemId": "string"
+  "itemId": "string"
 }
 ```
 - **Response**:
@@ -292,9 +331,224 @@ Applies to Milestones 9–10 (Section 9). The objective is to learn state manage
   "enemyDamageDealt": 8,
   "playerHp": 92,
   "enemyHp": 32,
+  "outcome": "ongoing",
   "log": "You studied hard! You dealt 15 damage to Procrastination Monster. The monster distracts you with notifications, dealing 8 motivation damage."
 }
 ```
+
+- **`outcome`** is one of:
+  - `"ongoing"`: the fight continues (`combatActive` is `true`).
+  - `"victory"`: the enemy was defeated. `enemyHp` is 0, `enemyDamageDealt` is 0, and the room's items were collected (FR-INV-04).
+  - `"fled"`: the player fled. `enemyDamageDealt` is 0 and `playerHp` reflects the `fleeCost`.
+  - `"defeat"`: the player's HP reached 0. `playerHp` is 0, and a new game has already started (FR-CMB-04), so the next `GET /api/game/session/{username}` shows the reset state.
+- `combatActive` is `false` for every outcome except `"ongoing"`.
+
+### 7.5. Other FastAPI Responses
+These are the success (`200`) responses for the remaining FastAPI routes. The catalog and landmark routes return the JSON file contents as they are.
+
+**Errors.** Every `400` and `404` response uses FastAPI's standard error body:
+```json
+{ "detail": "Cannot move directly from bison_hill to thurmond_hall" }
+```
+
+**Player state**: `GET /api/game/session/{username}`. `inventory` contains the full item entries from `items.json`.
+```json
+{
+  "inventory": [
+    { "itemId": "study_guide", "name": "Study Guide", "type": "gear", "description": "A comprehensive study guide. Boosts attack power against Pop Quizzes by 10.", "effectValue": 10 }
+  ],
+  "hp": 92,
+  "maxHp": 100,
+  "chapelCredits": 3,
+  "currentLocation": "raley_chapel"
+}
+```
+
+**Start game**: `POST /api/game/start/{username}`. `location.landmark` is the Bison Hill entry from `landmarks.json`.
+```json
+{
+  "message": "Welcome to OBU Campus Adventure, alice!",
+  "location": {
+    "landmark": { "id": "bison_hill", "name": "Bison Hill (The Hub)", "...": "..." },
+    "items": [],
+    "activeEnemy": null
+  }
+}
+```
+
+**Collect items**: `POST /api/items/collect/{username}`. `inventoryCount` and `chapelCredits` are the totals after collecting.
+```json
+{ "message": "Collected 2 items", "inventoryCount": 1, "chapelCredits": 1 }
+```
+
+**Use item**: `POST /api/items/use/{username}`. `hp` is after the item's effect.
+```json
+{ "message": "You used Mug of Coffee. HP +20.", "hp": 100, "inventoryCount": 1 }
+```
+
+**Drop item**: `POST /api/items/drop/{username}`. `roomItems` is the current room's items after the drop.
+```json
+{ "message": "You dropped GC Burger.", "inventoryCount": 0, "roomItems": ["gc_burger"] }
+```
+
+**Start combat**: `POST /api/combat/start/{username}`. Same fields as a combat turn (§7.4), before anyone has attacked.
+```json
+{
+  "combatActive": true,
+  "playerDamageDealt": 0,
+  "enemyDamageDealt": 0,
+  "playerHp": 100,
+  "enemyHp": 40,
+  "outcome": "ongoing",
+  "log": "Combat started with Procrastination Monster!"
+}
+```
+
+**End combat**: `POST /api/combat/end/{username}`.
+```json
+{ "message": "Combat ended." }
+```
+
+**Graduate**: `POST /api/game/graduate/{username}`.
+```json
+{ "message": "Congratulations, alice! You graduated from OBU!", "graduated": true }
+```
+
+**Game over** has no route of its own. It is the `"defeat"` outcome of a combat turn (§7.4).
+
+### 7.6. Example Play-Through Scenarios (FastAPI)
+These scenarios are step-by-step play-throughs of the FastAPI game engine. They aren't formal tests. Use them as a starting point for writing your own pytest tests, or run them by hand with `curl`, Postman or the `/docs` page.
+
+**Before you run a scenario:**
+- **Base URL:** `https://localhost:8000`. The request column leaves it off.
+- **Player:** every scenario uses the username `alice`, which goes in the URL path (`.../alice`) as §5.6 describes.
+- **Fresh game:** each scenario begins with `POST /api/game/start/{username}`, which gives the player a fresh copy of every room (FR-PROG-04), so scenarios don't affect each other.
+- **Room contents:** `GET /api/map/landmark/...` returns the starting map, not the player's copy. To check what's in a room now, move into it and read `items` from the move response.
+- **Expected results:** the Expected column lists the status code and the fields to check, not the full response. Response formats are in §7.3–§7.5.
+- **Player attack damage** is random. The PRD doesn't define it; the reference backend uses 10–20 per hit. Steps that depend on it say so. Enemy damage (FR-CMB-05) and flee cost (FR-CMB-02) are fixed, so those numbers are exact.
+- **Milestone:** each scenario lists the earliest milestone in which all of its steps should pass.
+
+#### Scenario A: Explore, pick up items and win a fight (M3)
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. `message` is `"Welcome to OBU Campus Adventure, alice!"`. `location.landmark.id` is `"bison_hill"`. `location.activeEnemy` is `null`. |
+| 2 | `GET /api/game/session/alice` | `200`. `hp` 100, `maxHp` 100, `chapelCredits` 0, `currentLocation` `"bison_hill"`, `inventory` `[]`. |
+| 3 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "mabee_library"}` | `200`. `roomName` `"Mabee Learning Center"`. `adjacentRooms` `["bison_hill", "thurmond_hall"]`. `items` `["study_guide", "library_card", "chapel_voucher"]`. `activeEnemy` `null`. |
+| 4 | `POST /api/items/collect/alice`<br>Body: `{"itemIds": ["study_guide", "chapel_voucher"]}` | `200`. `inventoryCount` 1, `chapelCredits` 1. The voucher became a Chapel Credit instead of an inventory item (FR-PROG-03). |
+| 5 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "bison_hill"}` | `200`. `roomName` `"Bison Hill (The Hub)"`. `activeEnemy` `null`. |
+| 6 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "mabee_library"}` | `200`. `items` `["library_card"]`. What the player picked up is gone from the room (FR-INV-01). |
+| 7 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "bison_hill"}` | `200`. |
+| 8 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "raley_chapel"}` | `200`. `items` `["chapel_voucher", "chapel_voucher"]`. `activeEnemy.enemyId` `"procrastination_monster"`, `activeEnemy.hp` 40, `activeEnemy.attack` 8. |
+| 9 | `POST /api/combat/start/alice` | `200`. `combatActive` `true`. `playerHp` 100. `enemyHp` 40. |
+| 10 | `POST /api/combat/turn/alice`<br>Body: `{"action": "attack"}` | `200`. `combatActive` `true` and `outcome` `"ongoing"` (one hit can't do 40 damage). `enemyDamageDealt` 8. `playerHp` 92. `enemyHp` is 40 minus `playerDamageDealt`. |
+| 11 | Repeat step 10 until `combatActive` is `false`. | Every turn the enemy survives: `enemyDamageDealt` 8 and `playerHp` drops by 8. On the winning turn: `combatActive` `false`, `outcome` `"victory"`, `enemyHp` 0, `enemyDamageDealt` 0 (a defeated enemy doesn't counterattack). |
+| 12 | `GET /api/game/session/alice` | `200`. `chapelCredits` 3: one from Mabee, two collected from Raley Chapel on victory (FR-RTE-FAST-07). `inventory` contains only `study_guide`. `hp` is 100 minus 8 × (number of turns − 1). `currentLocation` `"raley_chapel"`. |
+| 13 | Move to `bison_hill`, then back to `raley_chapel` | The second move returns `items` `[]` and `activeEnemy` `null`. The defeated enemy is gone (FR-INV-04). |
+
+#### Scenario B: Invalid moves (M1)
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. The player is at `bison_hill`. |
+| 2 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "thurmond_hall"}` | `400`. Thurmond Hall isn't adjacent to Bison Hill. |
+| 3 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "student_union"}` | `404`. No such landmark. |
+| 4 | `GET /api/map/landmark/student_union` | `404`. |
+| 5 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "mabee_library"}` | `200`. This move is only valid from Bison Hill, so it shows the failed moves in steps 2–3 didn't change the player's location. |
+
+#### Scenario C: Combat lock, fleeing and ending combat (M3)
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. |
+| 2 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "raley_chapel"}` | `200`. `activeEnemy.enemyId` `"procrastination_monster"`. |
+| 3 | `POST /api/combat/start/alice` | `200`. `combatActive` `true`. `enemyHp` 40. |
+| 4 | `POST /api/combat/turn/alice`<br>Body: `{"action": "attack"}` | `200`. `combatActive` `true`. `playerHp` 92. |
+| 5 | `POST /api/combat/start/alice` | `400`. Already in combat. |
+| 6 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "bison_hill"}` | `400`. The player can't leave during combat (FR-CMB-03). |
+| 7 | `POST /api/combat/turn/alice`<br>Body: `{"action": "dance"}` | `400`. Invalid action. |
+| 8 | `POST /api/combat/turn/alice`<br>Body: `{"action": "use_item", "itemId": "study_guide"}` | `400`. The player doesn't have that item. |
+| 9 | `POST /api/combat/turn/alice`<br>Body: `{"action": "flee"}` | `200`. `combatActive` `false`. `outcome` `"fled"`. `enemyDamageDealt` 0. `playerHp` 82 (92 minus the `fleeCost` of 10). |
+| 10 | `GET /api/game/session/alice` | `200`. `currentLocation` `"bison_hill"` (the previous room). `hp` 82. |
+| 11 | `POST /api/combat/turn/alice`<br>Body: `{"action": "attack"}` | `400`. No active combat. |
+| 12 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "raley_chapel"}`, then `POST /api/combat/start/alice` | Both `200`. |
+| 13 | `POST /api/combat/end/alice` | `200`. |
+| 14 | `POST /api/combat/end/alice` | `400`. No active combat. |
+
+#### Scenario D: Guarded items and defensive gear (M2)
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. |
+| 2 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "mabee_library"}` | `200`. |
+| 3 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "thurmond_hall"}` | `200`. `items` `["diploma_application", "bison_pass"]`. `activeEnemy` `null`. |
+| 4 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "parking_lot"}` | `200`. `items` `["chapel_voucher", "chapel_voucher"]`. `activeEnemy.enemyId` `"parking_ticket_enforcer"`, `hp` 45, `attack` 10. |
+| 5 | `POST /api/items/collect/alice`<br>Body: `{"itemIds": ["chapel_voucher"]}` | `400`. The Enforcer is guarding the room (FR-INV-04). |
+| 6 | `POST /api/combat/start/alice` | `200`. `enemyHp` 45. |
+| 7 | `POST /api/combat/turn/alice`<br>Body: `{"action": "attack"}` | `200`. Without the Bison Pass: `enemyDamageDealt` 10, `playerHp` 90. |
+| 8 | `POST /api/combat/turn/alice`<br>Body: `{"action": "flee"}` | `200`. `combatActive` `false`. `playerHp` 80. The player is back in `thurmond_hall`. |
+| 9 | `POST /api/items/collect/alice`<br>Body: `{"itemIds": ["bison_pass"]}` | `200`. `inventoryCount` 1. Thurmond Hall has no enemy. |
+| 10 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "parking_lot"}` | `200`. `activeEnemy.enemyId` is still `"parking_ticket_enforcer"`; fleeing doesn't remove it. |
+| 11 | `POST /api/combat/start/alice` | `200`. |
+| 12 | `POST /api/combat/turn/alice`<br>Body: `{"action": "attack"}` | `200`. With the Bison Pass: `enemyDamageDealt` 5 (10 − 5), `playerHp` 75. |
+
+#### Scenario E: Use and drop items (M5)
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. |
+| 2 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "geiger_center"}` | `200`. `items` `["mug_of_coffee", "gc_burger", "chapel_voucher"]`. `activeEnemy.enemyId` `"procrastination_monster"`. |
+| 3 | `POST /api/items/collect/alice`<br>Body: `{"itemIds": ["mug_of_coffee"]}` | `400`. An enemy is in the room (FR-INV-04). |
+| 4 | `POST /api/combat/start/alice`, then attack until `combatActive` is `false` | Victory. The coffee, burger and voucher are collected automatically. |
+| 5 | `GET /api/game/session/alice` | `chapelCredits` 1. `inventory` contains `mug_of_coffee` and `gc_burger`. Note the `hp` value; it is at most 92, because the fight took at least two turns. |
+| 6 | `POST /api/items/use/alice`<br>Body: `{"itemId": "mug_of_coffee"}` | `200`. `hp` is the step 5 value plus 20, but no more than 100. `inventoryCount` 1. |
+| 7 | `GET /api/game/session/alice` | `hp` is the step 5 value plus 20, but no more than 100 (`maxHp`). `inventory` contains only `gc_burger`; the coffee was used up. |
+| 8 | `POST /api/items/use/alice`<br>Body: `{"itemId": "mug_of_coffee"}` | `400`. The player no longer has it. |
+| 9 | `POST /api/items/drop/alice`<br>Body: `{"itemId": "gc_burger"}` | `200`. `inventoryCount` 0. `roomItems` `["gc_burger"]`. |
+| 10 | Move to `bison_hill`, then back to `geiger_center` | The second move returns `items` `["gc_burger"]` and `activeEnemy` `null`. |
+| 11 | `POST /api/items/collect/alice`<br>Body: `{"itemIds": ["gc_burger"]}` | `200`. `inventoryCount` 1. Pickup works now that the enemy is defeated. |
+| 12 | `POST /api/items/drop/alice`<br>Body: `{"itemId": "gc_burger"}` | `200`. |
+| 13 | `POST /api/items/drop/alice`<br>Body: `{"itemId": "gc_burger"}` | `400`. The player no longer has it. |
+
+#### Scenario F: Defeat and reset (M3)
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. |
+| 2 | Move to `mabee_library`, collect `study_guide`, move back to `bison_hill` | Each step `200`. The inventory has the study guide. |
+| 3 | Move to `raley_chapel`, `POST /api/combat/start/alice`, then flee with body `{"action": "flee"}` | Each step `200`. After the flee, `playerHp` is 90 and the player is at `bison_hill`. |
+| 4 | Repeat step 3 eight more times | After each flee, `playerHp` is 10 lower: 80, 70 … 10. |
+| 5 | Repeat step 3 once more | The flee brings `playerHp` to 0. `outcome` `"defeat"`: the game is over (FR-CMB-04). |
+| 6 | `GET /api/game/session/alice` | A new game has started (FR-CMB-04): `currentLocation` `"bison_hill"`, `hp` 100, `chapelCredits` 0, `inventory` `[]`. |
+| 7 | `POST /api/map/move/alice`<br>Body: `{"destinationNode": "mabee_library"}` | `200`. `items` `["study_guide", "library_card", "chapel_voucher"]`. The room is back to its starting contents. |
+
+#### Scenario G: Graduation (M6)
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. |
+| 2 | `POST /api/game/graduate/alice` | `400`. The player isn't at Thurmond Hall. |
+| 3 | Move to `mabee_library`, then `thurmond_hall` | Each step `200`. |
+| 4 | `POST /api/items/collect/alice`<br>Body: `{"itemIds": ["diploma_application"]}` | `200`. |
+| 5 | `POST /api/game/graduate/alice` | `400`. The player has the Diploma Application but only 0 Chapel Credits. |
+| 6 | In a pytest test, set the session directly: at `thurmond_hall`, 8 Chapel Credits, `diploma_application` in the inventory. Then `POST /api/game/graduate/alice`. | `200`. `graduated` `true`. |
+
+Step 6 sets up the session in code so the test doesn't need a full play-through. Scenario H graduates through normal play.
+
+#### Scenario H: Full play-through to graduation (M6)
+This route collects all 8 vouchers. Fights take a random number of turns, so HP and turn counts vary; Chapel Credit totals don't. With the reference backend's player damage of 10–20 per hit, the player survives this route even if every hit is the minimum.
+
+| # | Request | Expected |
+|---|---|---|
+| 1 | `POST /api/game/start/alice` | `200`. `chapelCredits` 0. |
+| 2 | Move to `raley_chapel`, start combat and attack until `combatActive` is `false` | Victory. `chapelCredits` 2. |
+| 3 | Move to `bison_hill`, then `mabee_library`; collect `study_guide` and `chapel_voucher` | `chapelCredits` 3. |
+| 4 | Move to `thurmond_hall`; collect `diploma_application` and `bison_pass` | `200`. `inventoryCount` 3. |
+| 5 | Move to `mabee_library`, `bison_hill`, then `geiger_center`; start combat and attack until victory | `chapelCredits` 4. `mug_of_coffee` and `gc_burger` are in the inventory (collected on victory). |
+| 6 | `POST /api/items/use/alice`<br>Body: `{"itemId": "gc_burger"}` | `200`. HP goes up by 35, to at most 100. |
+| 7 | Move to `woodward_hall`; start combat and attack until victory | `chapelCredits` 6. `graduation_gown` is in the inventory (collected on victory). |
+| 8 | `POST /api/items/use/alice`<br>Body: `{"itemId": "mug_of_coffee"}` | `200`. HP goes up by 20, to at most 100. |
+| 9 | Move to `parking_lot`; start combat and attack until victory | Each Enforcer counterattack deals 1: max(1, 10 − 5 for the Bison Pass − 8 for the Graduation Gown). `chapelCredits` 8. |
+| 10 | Move to `thurmond_hall` | `200`. |
+| 11 | `GET /api/game/session/alice` | `chapelCredits` 8. `inventory` contains `study_guide`, `diploma_application`, `bison_pass` and `graduation_gown`. `hp` is greater than 0. |
+| 12 | `POST /api/game/graduate/alice` | `200`. `graduated` `true`. |
+
+#### Open Questions Found While Writing These Scenarios
+The PRD doesn't answer these yet. Some scenario steps above depend on them.
+1. **Player attack damage:** undefined. Exact tests need a defined range, or a way to make it predictable (for example, a fixed random seed).
 
 ## 8. Non-Functional Requirements
 - **Local HTTPS/SSL Security**: Both backends (Node.js and FastAPI) must be configured to run over local HTTPS. Students must generate local self-signed SSL certificates (e.g., using `openssl` or `mkcert`) and configure their servers to trust them. Frontend calls must trust/bypass or run under identical certificate parameters.
@@ -303,22 +557,145 @@ Applies to Milestones 9–10 (Section 9). The objective is to learn state manage
 - **Accessibility**: UI elements (buttons, inputs) must be keyboard navigable, support focus rings, and adhere to a minimum WCAG AA color contrast ratio of 4.5:1.
 
 ## 9. Project Milestones & Delivery Schedule
-The project runs as 10 weekly milestones, followed by two extension milestones covering AWS deployment. Each milestone lists its status, the requirement IDs it delivers (defined in Section 5), and its exit criteria.
+The project runs as 10 weekly milestones, followed by two extension milestones covering AWS deployment. Each milestone lists its status, the requirement IDs it delivers, and its exit criteria. Section 9.1 summarizes each milestone's requirements.
 
 | Milestone | Week | Status | Focus | Requirements Covered | Exit Criteria |
 |---|---|---|---|---|---|
 | M1 | Week 1 | ✅ Complete | FastAPI Core Engine & World Data | FR-RTE-FAST-01, 02, 03, 05, 11, 12; FR-NAV-01–04 | FastAPI serves status, the landmark catalog, single-landmark lookup, validated movement, and item/enemy catalogs, all loaded dynamically from JSON at startup. |
-| M2 | Week 2 | 🔄 In Progress | Combat & Session Bootstrap (FastAPI) | FR-RTE-FAST-06, 07, 09, 10; FR-CMB-01, 02; FR-INV-01; FR-PROG-01 | A new player session can be started at Bison Hill; combat can be triggered and resolved turn-by-turn; item pickup and chapel-credit tracking work end-to-end against the in-memory session store. |
-| M3 | Week 3 | ⬜ Not Started | FastAPI Completion | FR-RTE-FAST-04, 08; FR-CMB-03, 04; FR-INV-02, 03; FR-PROG-02 | Every FastAPI route in Section 5.6.2 is implemented and tested; combat locking, defeat/reset, item use/drop, and the graduation win condition all function without a frontend. |
+| M2 | Week 2 | 🔄 In Progress | Combat & Session Bootstrap (FastAPI) | FR-RTE-FAST-06, 07, 09, 10; FR-CMB-01, 02, 05; FR-INV-01, 04; FR-PROG-01, 03 | A new player session can be started at Bison Hill; combat can be triggered and resolved turn-by-turn; item pickup and chapel-credit tracking work end-to-end against the in-memory session store. |
+| M3 | Week 3 | ⬜ Not Started | FastAPI Completion | FR-RTE-FAST-04, 08; FR-CMB-03, 04; FR-PROG-04 | Every FastAPI route in Section 5.6.2 except FR-RTE-FAST-13–15 (due in M5–M6) is implemented and tested; combat locking, defeat/reset and per-player room state function without a frontend. |
 | M4 | Week 4 | ⬜ Not Started | AI-Generated Static UI Scaffold | FR-UI-01, 02, 03 | A fully static (no JS logic), AI-authored HTML/CSS scaffold exists for every screen (map, inventory, combat, win/game-over), meeting the Section 6.1 layout and accessibility standards against mock data. |
-| M5 | Week 5 | ⬜ Not Started | Vanilla JS ↔ FastAPI Integration | FR-INT-01, 02, 03 | Static mock data is fully replaced by live `fetch()` calls to FastAPI over HTTPS; navigation, inventory, and combat all reflect real backend state in the DOM. |
-| M6 | Week 6 | ⬜ Not Started | Gameplay Hardening & Vanilla Sign-off | Polish of FR-PROG-02, FR-CMB-04, FR-UI-03 | Win/graduate and game-over flows are live-data-driven; API failure states are handled gracefully; the vanilla app is feature-complete against the Section 10 grading rubric's vanilla column. |
+| M5 | Week 5 | ⬜ Not Started | Vanilla JS ↔ FastAPI Integration + Item Use/Drop Routes | FR-RTE-FAST-13, 14; FR-INV-02, 03; FR-INT-01, 02, 03 | The FastAPI drop and use routes are implemented and tested; static mock data is fully replaced by live `fetch()` calls to FastAPI over HTTPS; navigation, inventory (including use and drop), and combat all reflect real backend state in the DOM. |
+| M6 | Week 6 | ⬜ Not Started | Graduation Route, Gameplay Hardening & Vanilla Sign-off | FR-RTE-FAST-15; FR-PROG-02; polish of FR-CMB-04, FR-UI-03 | The FastAPI graduate route is implemented and tested; win/graduate and game-over flows are live-data-driven; API failure states are handled gracefully; the vanilla app is feature-complete against the Section 10 grading rubric's vanilla column. |
 | M7 | Week 7 | ⬜ Not Started | Node.js Auth & Session Service | FR-RTE-NODE-01, 02, 03, 04; FR-AUTH-01, 02 | The Node.js service (Express, local HTTPS) supports registration and login, issuing/verifying JWTs; `users.json` persists hashed credentials. |
 | M8 | Week 8 | ⬜ Not Started | Session Persistence & Frontend↔Node Integration | FR-RTE-NODE-05, 06, 07; FR-AUTH-03, 04; FR-INT-04, 05 | Login/registration UI is wired to Node; the JWT is stored client-side; `gameState` round-trips between the client, FastAPI (live play), and Node (persisted save/load) on login and at save checkpoints. |
 | M9 | Week 9 | ⬜ Not Started | React Refactor I — Components & State | Section 6.2 standard | The vanilla app is decomposed into React components (`GameDashboard`, `MapPanel`, `InventoryList`, `CombatConsole`, `AuthForm`) using `useState`/`useEffect` and a custom `useGameAction` hook for all FastAPI/Node calls. |
 | M10 | Week 10 | ⬜ Not Started | React Refactor II — Context, Styling & Final QA | Section 6.2 standard | `GameContext` distributes auth/session/game state app-wide; styling is refactored into CSS Modules; the full app is graded against both columns of the Section 10 rubric. |
 | M11 (Ext.) | Post-Week 10 | ⬜ Not Started | AWS Deployment Foundations | FR-AWS-01, 02, 03, 04 | Both services run as Docker containers on AWS compute, the React build is served from S3/CloudFront, and user/session storage runs on a managed AWS data store instead of local JSON files. |
 | M12 (Ext.) | Post-Week 10 | ⬜ Not Started | AWS Production Hardening | FR-AWS-05, 06, 07, 08 | Custom-domain TLS via ACM/Route 53, least-privilege IAM roles per service, CloudWatch alarms on latency/error rate, and an automated CI/CD pipeline are all in place. |
+
+### 9.1. Requirements by Milestone
+Each milestone's requirements are listed below with a short summary, so you don't have to look them up in Section 5. The summaries are shortened versions of the Section 5 text. If a summary and Section 5 ever disagree, Section 5 is correct.
+
+#### M1 (Week 1): FastAPI Core Engine & World Data
+| ID | Requirement |
+|---|---|
+| FR-NAV-01 | At startup, load `landmarks.json` to build the campus map graph. Enemy stats in `landmarks.json` must match `enemies.json`, which combat uses. |
+| FR-NAV-02 | Return the current room's name, description, image URL, adjacent rooms, items and enemy, all from the map data. |
+| FR-NAV-03 | Only allow moves to rooms adjacent to the player's current room. |
+| FR-NAV-04 | Show the available directions and rooms dynamically in the UI. |
+| FR-RTE-FAST-01 | `GET /`: return a status message showing the game engine is running. |
+| FR-RTE-FAST-02 | `GET /api/map/landmarks`: return every landmark from `landmarks.json`. |
+| FR-RTE-FAST-03 | `GET /api/map/landmark/{landmark_id}`: return one landmark, or 404 if it doesn't exist. |
+| FR-RTE-FAST-05 | `POST /api/map/move/{username}`: move the player to an adjacent room and return that room's details. Return 404 for an unknown room and 400 for a non-adjacent room. |
+| FR-RTE-FAST-11 | `GET /api/items`: return the item catalog from `items.json`. |
+| FR-RTE-FAST-12 | `GET /api/enemies`: return the enemy catalog from `enemies.json`. |
+
+#### M2 (Week 2): Combat & Session Bootstrap (FastAPI)
+| ID | Requirement |
+|---|---|
+| FR-CMB-01 | Entering certain rooms can start a turn-based fight with that room's enemy. |
+| FR-CMB-02 | In combat, the player can attack, use an item or flee. Fleeing returns the player to the previous room and costs the enemy's `fleeCost` in HP. |
+| FR-CMB-05 | After an attack or item use, a surviving enemy counterattacks for max(1, enemy `attack` − defensive gear `effectValue`). The Bison Pass counts only against the Parking Ticket Enforcer. Fleeing always works and the enemy doesn't counterattack. HP stays between 0 and `maxHp` (100). |
+| FR-INV-01 | Picking up an item adds it to the player's inventory and removes it from the room. |
+| FR-INV-04 | Items can't be picked up while an enemy is in the room (400). Winning a fight collects the room's items and removes the enemy; fleeing leaves it. |
+| FR-PROG-01 | Track the player's Chapel Credits (0 to 8). |
+| FR-PROG-03 | The map has 8 Chapel Credit Vouchers: Raley Chapel 2, Geiger Center 1, Mabee 1, Woodward Hall 2, Parking Lot 2. Each voucher collected adds 1 credit and isn't kept in the inventory. |
+| FR-RTE-FAST-06 | `POST /api/combat/start/{username}`: start a fight with the enemy in the current room. Return 400 if already in combat or there is no enemy. |
+| FR-RTE-FAST-07 | `POST /api/combat/turn/{username}`: process one `attack`, `use_item` or `flee` action and give rewards on victory. Return 400 for an invalid action, an item the player doesn't have, or no active combat. |
+| FR-RTE-FAST-09 | `POST /api/game/start/{username}`: create a new session at Bison Hill, with a fresh copy of the rooms, and return a welcome message and the starting room. |
+| FR-RTE-FAST-10 | `POST /api/items/collect/{username}`: add items to the inventory (no duplicates) and remove them from the room. Each `chapel_voucher` adds 1 Chapel Credit instead of going into the inventory. Return 400 if an enemy is in the room. |
+
+#### M3 (Week 3): FastAPI Completion
+| ID | Requirement |
+|---|---|
+| FR-CMB-03 | The player can't move to another room during combat until the enemy is defeated or the player flees. |
+| FR-CMB-04 | At 0 HP the game is over and a new game starts: Bison Hill, full HP, 0 Chapel Credits, empty inventory, rooms restored. |
+| FR-PROG-04 | Each player has their own copy of the rooms' items and enemies, reset on game start and game over. The landmark routes return the starting map. |
+| FR-RTE-FAST-04 | `GET /api/game/session/{username}`: return the player's inventory (with item details), HP, max HP, Chapel Credits and location, creating a default session if none exists. |
+| FR-RTE-FAST-08 | `POST /api/combat/end/{username}`: end the player's fight. Return 400 if there is no active combat. |
+
+#### M4 (Week 4): AI-Generated Static UI Scaffold
+| ID | Requirement |
+|---|---|
+| FR-UI-01 | Use AI to generate a static HTML/CSS page with `<header>`, `<main>`, `<nav>`, `<aside>` and `<footer>`. Use CSS Grid for the page layout and Flexbox for components, with mock data and no JavaScript. |
+| FR-UI-02 | Use CSS variables for colors and support dark mode. Meet the accessibility standards: keyboard focus order, visible focus rings and WCAG AA 4.5:1 contrast. |
+| FR-UI-03 | Include static screens for combat, winning ("Graduate") and game over. |
+
+#### M5 (Week 5): Vanilla JS ↔ FastAPI Integration + Item Use/Drop Routes
+| ID | Requirement |
+|---|---|
+| FR-INV-02 | Using an item changes the player's stats (for example, coffee restores HP). Consumable items are removed from the inventory after use. |
+| FR-INV-03 | The player can drop an item into the current room. |
+| FR-RTE-FAST-13 | `POST /api/items/drop/{username}`: move an item from the inventory to the current room. Return 400 if the player doesn't have it or is in combat. |
+| FR-RTE-FAST-14 | `POST /api/items/use/{username}`: apply the item's effect (HP can't go above `maxHp`) and remove consumables. Return 400 if the player doesn't have the item or it can't be used. |
+| FR-INT-01 | Replace mock room data with `fetch()` calls (`async/await`) to FastAPI's map and session routes over HTTPS, updating the page without reloading. |
+| FR-INT-02 | Connect the inventory and combat controls to FastAPI's item and combat routes so HP, inventory and Chapel Credits on the page show live data. |
+| FR-INT-03 | Set up the frontend to trust FastAPI's self-signed SSL certificate so calls work without certificate errors. |
+
+#### M6 (Week 6): Graduation Route, Gameplay Hardening & Vanilla Sign-off
+| ID | Requirement |
+|---|---|
+| FR-PROG-02 | The player wins by reaching the Registrar's Office with 8 Chapel Credits and choosing "Graduate". |
+| FR-RTE-FAST-15 | `POST /api/game/graduate/{username}`: end the game with a win if the player is at Thurmond Hall with 8 Chapel Credits and the Diploma Application. Otherwise return 400. |
+| FR-CMB-04 (polish) | Show the game-over screen using live data from FastAPI. |
+| FR-UI-03 (polish) | Show the win and game-over screens using live data instead of mock data. |
+
+#### M7 (Week 7): Node.js Auth & Session Service
+| ID | Requirement |
+|---|---|
+| FR-AUTH-01 | Users register with a username, password and email, which are saved in a local JSON file. |
+| FR-AUTH-02 | Users log in and receive a JWT. |
+| FR-RTE-NODE-01 | `GET /`: return the service status and a list of the auth and session routes. |
+| FR-RTE-NODE-02 | `POST /api/auth/register`: create a user with a hashed password. Return 400 for missing fields and 409 for a duplicate username. |
+| FR-RTE-NODE-03 | `POST /api/auth/login`: check the credentials and return a signed JWT. Return 401 for bad credentials or missing fields. |
+| FR-RTE-NODE-04 | `GET /api/auth/verify/:token`: check the JWT's signature and expiry and return the username. Return 401 on failure, with a separate message for an expired token. |
+
+#### M8 (Week 8): Session Persistence & Frontend↔Node Integration
+| ID | Requirement |
+|---|---|
+| FR-AUTH-03 | Save the player's progress (HP, room, inventory, Chapel Credits) to the backend. |
+| FR-AUTH-04 | After logging in, load the player's latest save and continue playing. |
+| FR-RTE-NODE-05 | `GET /api/sessions/:username`: with a valid JWT for that user, return the saved `gameState` (or the default starting state). Otherwise return 401. |
+| FR-RTE-NODE-06 | `POST /api/sessions/:username`: save a full `gameState`. Return 400 if `gameState` is missing and 401 without a valid token. |
+| FR-RTE-NODE-07 | `PUT /api/sessions/:username`: merge a partial `gameState` into the saved one. Return 401 without a valid token. |
+| FR-INT-04 | Connect the register and login screens to Node, store the JWT in `localStorage` or `sessionStorage`, and send it with later session requests. |
+| FR-INT-05 | On login, load the saved `gameState` from Node to start the FastAPI session, and save gameplay state back to Node regularly so progress survives a page reload. |
+
+#### M9 (Week 9): React Refactor I — Components & State
+From the Section 6.2 standard:
+
+| Item | Requirement |
+|---|---|
+| Components | Split the vanilla app into React components such as `<GameDashboard>`, `<MapPanel>`, `<InventoryList>`, `<CombatConsole>` and `<AuthForm>`. |
+| `useState` | Use `useState` for component UI state, such as opening and closing the inventory panel. |
+| `useEffect` | Use `useEffect` to load API data, such as fetching room details after the player moves. |
+| `useGameAction` | Write a custom hook, `useGameAction`, that makes the backend calls for movement, item use and combat. |
+
+#### M10 (Week 10): React Refactor II — Context, Styling & Final QA
+From the Section 6.2 standard:
+
+| Item | Requirement |
+|---|---|
+| `GameContext` | Use the React Context API (`GameContext`) to share the user profile, auth token and game state across components without passing props through every level. |
+| Styling | Move the CSS into CSS Modules or utility classes so styles don't leak between components. |
+| Final QA | The full app is graded against both columns of the Section 10 rubric. |
+
+#### M11 (Extension): AWS Deployment Foundations
+| ID | Requirement |
+|---|---|
+| FR-AWS-01 | Package the FastAPI and Node services as Docker images. |
+| FR-AWS-02 | Deploy the containers to an AWS compute service, such as ECS/Fargate or Elastic Beanstalk. |
+| FR-AWS-03 | Host the production React build on S3 + CloudFront or AWS Amplify Hosting. |
+| FR-AWS-04 | Replace the local `users.json`/`sessions.json` files with DynamoDB or RDS. |
+
+#### M12 (Extension): AWS Production Hardening
+| ID | Requirement |
+|---|---|
+| FR-AWS-05 | Replace the self-signed certificates with AWS Certificate Manager certificates on a custom Route 53 domain. |
+| FR-AWS-06 | Give each service an IAM role that can reach only the AWS resources it needs. |
+| FR-AWS-07 | Set up CloudWatch logs and alarms for API error rates and latency (target under 150 ms, from Section 8). |
+| FR-AWS-08 | Set up a CI/CD pipeline (for example, GitHub Actions) that builds, tests and deploys both services and the frontend on every merge to `main`. |
 
 ## 10. Grading Rubric (For Instructors)
 | Category | Vanilla (Milestones 4–6) | React (Milestones 9–10) |
@@ -347,6 +724,17 @@ Assistant contributions (Gemini):
 Assistant contributions (Claude Sonnet 5):
 - Restructured the PRD into the Section 9 milestone schedule.
 - Authored new requirement IDs (FR-UI, FR-INT, FR-AWS) covering the AI-generated static UI, frontend/backend integration, and AWS deployment.
+
+Assistant contributions (Claude Opus 5.5):
+- Authored FR-CMB-05 defining enemy counterattack damage, defensive gear, guaranteed flee, and HP limits, and added `maxHp` to the session data model.
+- Added the Revision History table to Section 1.
+- Added routes FR-RTE-FAST-13–15 (drop item, use item, graduate) and scheduled them in M5 and M6.
+- Added Section 9.1, a per-milestone summary of requirements.
+- Added Section 7.6, example play-through scenarios for testing, and its list of open questions.
+- Authored FR-PROG-03 and FR-PROG-04 and revised FR-CMB-04 so that graduation is reachable, with Professor Darr choosing the voucher-placement approach.
+- Authored FR-INV-04 (guarded items) at Professor Darr's direction, moved the Bison Pass to Thurmond Hall, and updated `landmarks.json` to match.
+- Made route parameters consistent with REST style and added the §5.6 parameter conventions, at Professor Darr's direction.
+- Defined the remaining FastAPI response formats (§7.5) and the combat `outcome` field, placed the Graduation Gown in Woodward Hall, and made `enemies.json` authoritative for enemy stats.
 
 Note:
 - Final ownership, approval, and instructional use of this PRD remain with Professor Darr ([timothy.darr@okbu.edu](mailto:timothy.darr@okbu.edu)).
