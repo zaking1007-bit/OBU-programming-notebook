@@ -242,7 +242,8 @@ async def move_player(payload: dict): # payload is the data package being sent i
     player = get_user_session(username) # the player name will be in the user_session as the username 
     current_location = player.get("current_location") 
     current_room = landmarks_data.get(current_location)
-    
+
+# if the player is not in current room 
     if not current_room: 
         raise HTTPException(status_code=400, detail= "Player is not in valid location")
 
