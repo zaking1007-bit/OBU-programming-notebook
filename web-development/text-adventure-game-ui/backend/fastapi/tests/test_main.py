@@ -169,6 +169,7 @@ class TestMoveEndpoint:
         assert data["status"] == 200
         assert data["current_location"] == destination
         assert data["room"]["id"] == destination
+        assert get_user_session(username)["previous_location"] == "bison_hill"
         return
 
 
@@ -215,6 +216,30 @@ class TestCombatEndpoints:
         assert data["combat_active"] is True
         assert data["location"] == "raley_chapel"
         assert data["enemy"]["enemyId"] == "procrastination_monster"
+
+    def test_start_combat_copies_landmark_enemy(self):
+        """Combat damage must not mutate the shared landmark spawn data."""
+        username = "combat_enemy_copy_user"
+        combats.pop(username, None)
+        player = get_user_session(username)
+        player["current_location"] = "raley_chapel"
+        player["player_attack_damage"] = 1
+        landmark_enemy = landmarks_data["raley_chapel"]["spawns"]["enemy"]
+        original_hp = landmark_enemy["hp"]
+
+        response = client.post("/api/combat/start", json={"username": username})
+
+        assert response.status_code == 200
+        assert combats[username]["enemy"] is not landmark_enemy
+        attack_response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "attack"},
+        )
+
+        assert attack_response.status_code == 200
+        assert combats[username]["enemy"]["hp"] == original_hp - 1
+        assert landmark_enemy["hp"] == original_hp
+        combats.pop(username, None)
 
     def test_attack_processes_damage(self):
         """Test that an attack damages both combatants."""
@@ -311,11 +336,16 @@ class TestCombatEndpoints:
             combats.pop(username, None)
 
     def test_flee_ends_combat(self):
-        """Test that fleeing removes the active combat."""
+        """Fleeing costs HP, returns to the previous room, and ends combat."""
         username = "combat_player_07_flee"
+        player = get_user_session(username)
+        player["current_location"] = "raley_chapel"
+        player["previous_location"] = "bison_hill"
+        player["player_health"] = 40
         combats[username] = {
-            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5},
-            "location": "raley_chapel"
+            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5, "fleeCost": 10},
+            "location": "raley_chapel",
+            "previous_location": player["previous_location"],
         }
 
         response = client.post(
@@ -325,6 +355,34 @@ class TestCombatEndpoints:
 
         assert response.status_code == 200
         assert response.json()["combat_active"] is False
+        assert response.json()["player_health"] == 30
+        assert response.json()["current_location"] == "bison_hill"
+        assert player["current_location"] == "bison_hill"
+        assert username not in combats
+
+    def test_fleeing_at_zero_hp_resets_player(self):
+        """Flee damage can defeat the player and applies the normal defeat reset."""
+        username = "combat_player_07_flee_defeat"
+        player = get_user_session(username)
+        player["current_location"] = "raley_chapel"
+        player["previous_location"] = "bison_hill"
+        player["player_health"] = 10
+        player["inventory"] = ["study_guide"]
+        combats[username] = {
+            "enemy": {"enemyId": "test_enemy", "hp": 30, "attack": 5, "fleeCost": 10},
+            "location": "raley_chapel",
+            "previous_location": "bison_hill",
+        }
+
+        response = client.post(
+            "/api/combat/turn",
+            json={"username": username, "action": "flee"},
+        )
+
+        assert response.status_code == 200
+        assert player["player_health"] == player["max_health_points"]
+        assert player["current_location"] == "bison_hill"
+        assert player["inventory"] == []
         assert username not in combats
 
     def test_invalid_combat_action_returns_400(self):

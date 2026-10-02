@@ -15,6 +15,7 @@ def create_user_state(username):
     return{
         "username" : username,
         "current_location" : "bison_hill",
+        "previous_location" : "bison_hill",
         "inventory" : [], 
         "player_health": 100,
         "max_health_points": 100,

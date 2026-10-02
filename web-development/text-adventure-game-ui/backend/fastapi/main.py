@@ -15,6 +15,7 @@ from user_session import start_new_game, get_user_session
 from combat_engine import combats
 import json
 import os
+from copy import deepcopy
 
 # Import local modules
 # from user_session import get_user_session, start_new_game, user_sessions
@@ -250,6 +251,7 @@ async def move_player(payload: dict): # payload is the data package being sent i
     if destination_node not in current_room.get("adjacentNodes", []): # Look at current room, get adjacent rooms, check if the requested room is in that list 
         raise HTTPException(status_code=400, detail= "Destination is not adjacent to players current location")
 
+    player["previous_location"] = current_location
     player["current_location"] = destination_node # if the place the user selects is valid, than the player moves 
 
     destination_room = landmarks_data[destination_node] # Because the move is valid, return the details about the location
@@ -279,9 +281,11 @@ async def start_combat(payload:dict): #get the information from the json body (p
     enemy = current_room.get("spawns", {}).get("enemy")
     if not enemy:
         raise HTTPException(status_code=400, detail="No enemy is present at this location")
+    enemy = deepcopy(enemy)
     combats[username] = {
         "enemy": enemy,
-        "location": current_location
+        "location": current_location,
+        "previous_location": player.get("previous_location", "bison_hill")
     }
     return{
         "status":200,
@@ -387,11 +391,30 @@ async def combat_action(payload:dict):
         }
 
     if action == "flee":
+        player = get_user_session(username)
+        flee_cost = combat.get("enemy", {}).get("fleeCost", 10)
+        player["player_health"] = max(0, player.get("player_health", 0) - flee_cost)
+        player["current_location"] = combat.get("previous_location", "bison_hill")
         combats.pop(username)
+        if player["player_health"] <= 0:
+            player["current_location"] = "bison_hill"
+            player["inventory"] = []
+            player["player_health"] = player.get("max_health_points", 100)
+            return {
+                "status": 200,
+                "username": username,
+                "action": action,
+                "player_health": player["player_health"],
+                "current_location": player["current_location"],
+                "combat_active": False,
+                "message": "Player defeated. State reset to Bison Hill."
+            }
         return{
             "status": 200,
             "username": username,
             "action": action,
+            "player_health": player["player_health"],
+            "current_location": player["current_location"],
             "combat_active": False,
             "message": "Fleeing fight"
         }
