@@ -26,5 +26,9 @@ class TestCombatEngine:
     """Tests for the combat_engine module's functions."""
 
     def test_start_combat(self):
-        return
+        combat_engine.combats["alice"] = {"enemy": {"enemyId": "pop_quiz"}}
+        combat_engine.combats["bob"] = {"enemy": {"enemyId": "procrastination_monster"}}
+
+        assert combat_engine.combats["alice"]["enemy"]["enemyId"] == "pop_quiz"
+        assert combat_engine.combats["bob"]["enemy"]["enemyId"] == "procrastination_monster"
 

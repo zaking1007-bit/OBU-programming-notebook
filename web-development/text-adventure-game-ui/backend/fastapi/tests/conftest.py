@@ -32,8 +32,7 @@ def sample_username():
 def start_game_session(test_client, sample_username):
     """Fixture to start a new game session and return the username."""
     response = test_client.post(
-        "/api/game/start",
-        json={"username": sample_username}
+        f"/api/game/start/{sample_username}"
     )
     assert response.status_code == 200
     return sample_username

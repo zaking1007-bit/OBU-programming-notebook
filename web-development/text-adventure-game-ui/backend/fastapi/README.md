@@ -13,6 +13,18 @@ This FastAPI application provides REST API endpoints for:
 
 The backend serves as a critical component of the OBU Campus Adventure game system, handling all game logic while maintaining clean separation from authentication (handled by the Node.js backend).
 
+## PRD v2.5 Implementation Notes
+
+- `main.py` loads and validates the JSON catalogs, exposes the REST routes, and applies navigation, inventory, combat, and graduation rules.
+- `user_session.py` creates player state. Each session receives a deep copy of every room, so a pickup, dropped item, or defeated enemy affects only that player.
+- `combat_engine.py` stores active encounters by username. Combat snapshots use enemy stats from `enemies.json`; room enemy definitions identify which catalog entry to use.
+- `landmarks.json` defines starting room connections and contents. It now has eight Chapel Vouchers, the Bison Pass in Thurmond Hall, and the Graduation Gown in Woodward Hall. Enemy HP and attack values are checked against `enemies.json` on startup.
+- `items.json` and `enemies.json` are the item and enemy catalogs returned by their GET routes.
+- `tests/` covers route contracts, data consistency, player-world isolation, combat outcomes, and end-to-end game flows.
+- `ui/index.html` and `ui/game.css` form the M4 static scaffold. Screens use mock data and do not load `app.js`; `game.css` provides Grid/Flexbox layout, theme variables, dark mode, and focus styles.
+
+Compared with the earlier API, player-specific routes now take `{username}` in the URL instead of a body/query field. Response keys follow the PRD casing (`currentLocation`, `chapelCredits`, `playerHp`, `combatActive`), combat reports an `outcome`, and collect converts each voucher into a credit instead of storing it in inventory. Room mutations now target the player's private room copy; the public map/catalog routes continue to return starting data.
+
 ## Prerequisites
 
 - Python 3.8+
@@ -90,6 +102,8 @@ uvicorn main:app --host 0.0.0.0 --port 8000 \
 - `GET /api/map/landmarks` - Get all landmarks in the game world
 - `GET /api/map/landmark/{landmark_id}` - Get specific landmark details
 
+Both routes return the original landmark JSON shape; the list route returns an array.
+
 **Example Response:**
 ```json
 {
@@ -106,12 +120,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000 \
 ```
 
 ### Game Sessions
-- `POST /api/game/start` - Start a new game session
-
-**Request:**
-```json
-{"username": "player_name"}
-```
+- `POST /api/game/start/{username}` - Start a new game session. The username is in the path; there is no request body.
 
 **Response:**
 ```json
@@ -139,7 +148,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000 \
 ```
 
 ### Navigation
-- `POST /api/map/move?username={username}` - Move to a different location
+- `POST /api/map/move/{username}` - Move to an adjacent location
 
 **Request:**
 ```json
@@ -153,7 +162,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000 \
   "description": "The tall spire...",
   "imageUrl": "/assets/raley_chapel.jpg",
   "adjacentRooms": ["bison_hill"],
-  "items": ["chapel_voucher"],
+  "items": ["chapel_voucher", "chapel_voucher"],
   "activeEnemy": {
     "enemyId": "procrastination_monster",
     "name": "Procrastination Monster",
@@ -164,7 +173,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000 \
 ```
 
 ### Combat
-- `POST /api/combat/start?username={username}` - Start combat with enemy at current location
+- `POST /api/combat/start/{username}` - Start combat with the enemy at the current location
 
 **Response:**
 ```json
@@ -174,15 +183,16 @@ uvicorn main:app --host 0.0.0.0 --port 8000 \
   "enemyDamageDealt": 0,
   "playerHp": 100,
   "enemyHp": 40,
+  "outcome": "ongoing",
   "log": "Combat started with Procrastination Monster!"
 }
 ```
 
-- `POST /api/combat/turn?username={username}` - Process a combat turn
+- `POST /api/combat/turn/{username}` - Process a combat turn
 
 **Request:**
 ```json
-{"action": "attack|use_item|flee", "targetItemId": "optional_item_id"}
+{"action": "attack|use_item|flee", "itemId": "optional_item_id"}
 ```
 
 **Response:**
@@ -193,22 +203,29 @@ uvicorn main:app --host 0.0.0.0 --port 8000 \
   "enemyDamageDealt": 8,
   "playerHp": 92,
   "enemyHp": 25,
+  "outcome": "ongoing",
   "log": "You attacked! You dealt 15 damage. The enemy counters, dealing 8 damage."
 }
 ```
 
-- `POST /api/combat/end?username={username}` - End current combat session
+- `POST /api/combat/end/{username}` - End current combat session
 
 **Response:**
 ```json
 {
-  "message": "Combat ended successfully"
+  "message": "Combat ended."
 }
 ```
 
 ### Items & Enemies
 - `GET /api/items` - Get all available items in the game
 - `GET /api/enemies` - Get all available enemies in the game
+- `POST /api/items/collect/{username}` - Collect `{"itemIds": ["item_id"]}` from the current unguarded room
+- `POST /api/items/use/{username}` - Use a consumable with `{"itemId": "item_id"}`
+- `POST /api/items/drop/{username}` - Drop an owned item with `{"itemId": "item_id"}`
+- `POST /api/game/graduate/{username}` - Graduate when at Thurmond Hall with 8 credits and the Diploma Application
+
+Successful combat turn outcomes are `ongoing`, `victory`, `fled`, and `defeat`. Victory collects the player's room items and removes its enemy. Fleeing returns to the prior room, charges that enemy's `fleeCost`, and leaves the enemy in place. Defeat returns `playerHp: 0` in the combat response, then replaces the player's session with a fresh game.
 
 ## Data Files
 
