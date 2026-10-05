@@ -205,14 +205,16 @@ def round_and_format(value, decimals):
         str: Multi-line summary of the original value, rounded value,
         floor value, and ceiling value.
     """
-    decimals = decimals.int
-    value = value.float
-
     rounded = round(value, decimals)
     floor_value = math.floor(value)
     ceiling_value = math.ceil(value)
 
-    return (f"Original Value: {value}\nRounded: {rounded}\n")
+    return (
+        f"Original Value: {value}\n"
+        f"Rounded ({decimals} decimals): {rounded}\n"
+        f"Floor Value: {floor_value}\n"
+        f"Ceiling Value: {ceiling_value}"
+    )
 
 # ---------------------------------------------------------------------------
 # Level 4: Advanced Numeric Problems
