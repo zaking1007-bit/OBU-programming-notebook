@@ -192,6 +192,14 @@ def search_sections(criteria: dict):
 
     400 if "days" is missing or is not a list.
     """
+    # criteria is just the incoming JSON data 
+
+    if "days" not in criteria or not isinstance(criteria["days"], list): # If "days" is not in the incoming JSON Data (criteria). Then checks if the "days" (from the incoming JSON) is a List
+        raise HTTPException(status_code=400, detail="Days must be a list.")
+
+    
+
+
     # TODO 1: validate criteria["days"]  (isinstance(x, list) is handy)
     # TODO 2: read the optional keys with criteria.get(key, default)
     # TODO 3: nested loops over departments -> courses -> sections
