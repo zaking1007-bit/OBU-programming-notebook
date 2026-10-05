@@ -175,9 +175,24 @@ def analyze_divisibility(num, divisor):
         is evenly divisible by divisor, or an error message if divisor
         is 0.
     """
-    # TODO: implement per PRD Feature 3.1
-    raise NotImplementedError
+    if divisor == 0:
+        return ("Error: Cannot divide by zero.")
+    
+    quotient = num // divisor
+    remainder = num % divisor
+    evenly_divisible = bool(remainder == 0)
 
+    return (f"Quotient: {quotient}\nRemainder: {remainder}\nEvenly Divisible: {evenly_divisible}")
+
+def divisibility_remainder_analyzer():
+    print("\n--- Divisibility & Remainder Analyzer ---")
+
+    num = int(input("Enter a number: "))
+    divisor = int(input("Enter a divisor: "))
+    results = analyze_divisibility(num, divisor)
+
+    print("\n[Analysis Results]")
+    print (results)
 
 def round_and_format(value, decimals):
     """Report a value rounded, floored, and ceiled.
@@ -190,9 +205,14 @@ def round_and_format(value, decimals):
         str: Multi-line summary of the original value, rounded value,
         floor value, and ceiling value.
     """
-    # TODO: implement per PRD Feature 3.2
-    raise NotImplementedError
+    decimals = decimals.int
+    value = value.float
 
+    rounded = round(value, decimals)
+    floor_value = math.floor(value)
+    ceiling_value = math.ceil(value)
+
+    return (f"Original Value: {value}\nRounded (2 decimals): {rounded}\nFloor Value: {floor_value}\nCeiling Value: {ceiling_value}")
 
 # ---------------------------------------------------------------------------
 # Level 4: Advanced Numeric Problems
@@ -327,9 +347,24 @@ def level_2_menu():
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 3)
-    pass
+    print("\n----------------------------------------")
+    print("   LEVEL 3: Divisibility, Modulus & Rounding")
+    print("----------------------------------------")
 
+    print("1. Divisibility & Remainder Analyzer")
+    print("2. Rounding & Precision Formatter")
+    print("3. Return to Main Menu")
+    print("----------------------------------------")
+
+    menu_choice = input("Enter choice (1-3): ")
+
+    if menu_choice == "1":
+        divisibility_remainder_analyzer()
+    if menu_choice == "2":
+        pass
+    if menu_choice == "3":
+        print("Returning to Main Menu")
+        return 
 
 def level_4_menu():
     """Display and drive the Level 4 submenu until the user returns."""
