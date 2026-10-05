@@ -2,8 +2,8 @@
 
 ## 1. Document Control
 - **Title**: OBU Campus Odyssey: Road to Graduation (Text-Adventure Game UI)
-- **Version**: 2.5.0
-- **Last Updated**: 2026-09-30
+- **Version**: 2.6.0
+- **Last Updated**: 2026-10-05
 - **Author**: Lead Product Manager & Course Coordinator
 - **Status**: Active — Milestone-Based Schedule
 - **Target Audience**: Sophomore Undergraduate Web Development Students
@@ -13,6 +13,7 @@ Newest version first. If a change affects a milestone you have already started, 
 
 | Version | Date | What Changed | What You Need to Do |
 |---|---|---|---|
+| 2.6.0 | 2026-10-05 | Filled in rules the reference backend and the mock UI already follow. New **FR-CMB-06** defines player attack damage (10–20 per hit, which answers the §7.6 open question) and what `use_item` does in combat: a consumable heals, the enemy's weakness item adds its `effectValue` to the attack, and any other item returns 400. FR-CMB-05 now names the defensive gear. FR-RTE-FAST-10 returns 400 if any requested item isn't in the room, and collects nothing in that case. FR-RTE-FAST-14 also works during combat, without a counterattack. In §7.5, the use message reports the HP actually restored, and the collect message says "1 item" for a single item. | If you are working on M2, make `use_item` in a combat turn follow FR-CMB-06, and make collect return 400 for an item that isn't in the room. In M5, let the use route work during combat. |
 | 2.5.0 | 2026-09-30 | Defined every FastAPI response: new §7.5 covers player state, start game, collect, use, drop, start/end combat, graduate and the error format. The combat turn response (§7.4) has a new `outcome` field: `ongoing`, `victory`, `fled` or `defeat` (game over). Collect now also returns `chapelCredits`. Placed the Graduation Gown in Woodward Hall, guarded by the Pop Quiz. Made `enemies.json` the authoritative source of enemy stats (FR-NAV-01) and corrected Geiger Center's Procrastination Monster in `landmarks.json` from HP 35/attack 6 to 40/8. The scenarios are now §7.6 and check the new response fields. | Add `outcome` to your combat start and turn responses and `chapelCredits` to your collect response. Match the §7.5 formats for routes you build from now on. Pull the updated `landmarks.json`. |
 | 2.4.0 | 2026-09-30 | Made route parameters consistent with REST style (new conventions in §5.6). Every FastAPI route that acts on one player now takes the username as a path parameter at the end of the URL, matching `GET /api/game/session/{username}`, instead of a `?username=` query parameter or a body field. `POST /api/game/start/{username}` no longer has a body, and `POST /api/items/collect/{username}` takes `{"itemIds": [...]}` instead of a bare list. The combat turn body's `targetItemId` is renamed `itemId`, matching the use and drop routes. Updated the route tables, §7.3/§7.4, the §7.6 scenarios and §9.1. | Change your routes to the new paths: `/api/map/move/{username}`, `/api/combat/start/{username}`, `/api/combat/turn/{username}`, `/api/combat/end/{username}`, `/api/game/start/{username}`, `/api/items/collect/{username}`, and later `/api/items/drop/{username}`, `/api/items/use/{username}` and `/api/game/graduate/{username}`. This includes the M1 move route. In `POST /api/combat/turn/{username}`, send `itemId` instead of `targetItemId`. |
 | 2.3.0 | 2026-09-30 | Added **FR-INV-04**: players can't pick up items while an enemy is in the room. Defeating the enemy collects the room's items and removes the enemy; fleeing leaves it. FR-RTE-FAST-10 now returns 400 in that case. Moved the Bison Pass from the Parking Lot to Thurmond Hall, so players can get it before fighting the Enforcer it protects against. Updated `landmarks.json` with the 8-voucher placement from FR-PROG-03 and the Bison Pass move. Updated Scenarios A, D, E and H. FR-INV-04 is part of M2. | If you are working on M2, `POST /api/items/collect` must return 400 when an enemy is in the room, and a defeated enemy must be removed from the room. Pull the updated `landmarks.json`. |
@@ -120,7 +121,8 @@ graph TD
 - **FR-CMB-02 (Turn-based Actions)**: During combat, players can "Study/Attack", "Use Item" (from inventory), or "Flee" (retreat to the previous room, costing the enemy's `fleeCost` in HP; 10 for every enemy in `enemies.json`).
 - **FR-CMB-03 (State Locking)**: Navigation must be locked while in an active combat encounter until the enemy is defeated or the player flees.
 - **FR-CMB-04 (Defeat Condition)**: If player HP drops to 0, the game is over and the player starts a new game: location resets to Bison Hill, HP to `maxHp`, Chapel Credits to 0, the inventory is cleared, and the player's rooms are restored to their starting contents (FR-PROG-04).
-- **FR-CMB-05 (Enemy Counterattack & Player HP)**: After each player "attack" or "use_item" action, if the enemy is still alive it counterattacks. Damage taken = max(1, enemy `attack` − total `effectValue` of defensive gear in the player's inventory), where the Bison Pass counts only against the Parking Ticket Enforcer. Fleeing always works, costs the enemy's `fleeCost` HP, and the enemy doesn't counterattack. HP is limited to the range 0 to `maxHp` (100).
+- **FR-CMB-05 (Enemy Counterattack & Player HP)**: After each player "attack" or "use_item" action, if the enemy is still alive it counterattacks. Damage taken = max(1, enemy `attack` − total `effectValue` of defensive gear in the player's inventory), where the Bison Pass counts only against the Parking Ticket Enforcer. Fleeing always works, costs the enemy's `fleeCost` HP, and the enemy doesn't counterattack. HP is limited to the range 0 to `maxHp` (100). The defensive gear is the Bison Pass (only against the Parking Ticket Enforcer) and the Graduation Gown (against every enemy). The Study Guide is not defensive gear.
+- **FR-CMB-06 (Player Attack & Item Use in Combat)**: An "attack" deals a random 10–20 damage. A "use_item" action depends on the item: a consumable restores its `effectValue` HP (up to `maxHp`), is removed from the inventory and deals no damage; the enemy's weakness item (the enemy's `weakness` in `enemies.json`, e.g. the Study Guide against the Pop Quiz) attacks for 10–20 plus the item's `effectValue` and stays in the inventory; any other item returns 400 and the turn doesn't happen. After either kind of `use_item`, a surviving enemy counterattacks (FR-CMB-05).
 
 ### 5.5. Game Progression & Goal Tracking (FastAPI)
 - **FR-PROG-01 (Chapel Tracker)**: The system must track the player's chapel credit count (0 to 8).
@@ -167,14 +169,14 @@ Every route exposed by the two backend services must satisfy a discrete, testabl
 | `/api/game/session/{username}` | GET | FR-RTE-FAST-04 | Must return the player's current inventory (with full item details), HP, max HP, chapel credits, and current location, creating a default session if one does not yet exist. |
 | `/api/map/move/{username}` | POST | FR-RTE-FAST-05 | Must validate that `destinationNode` is adjacent to the player's current location, update the player's location on success, and return the destination's room details, items, and active enemy; must return 404 for an unknown destination and 400 for a non-adjacent destination. |
 | `/api/combat/start/{username}` | POST | FR-RTE-FAST-06 | Must start a combat session against the enemy at the player's current location, returning 400 if combat is already active or no enemy is present. |
-| `/api/combat/turn/{username}` | POST | FR-RTE-FAST-07 | Must process one combat action (`attack`, `use_item`, or `flee`) against the active combat, applying item-collection/chapel-credit rewards on victory, and return 400 for an invalid action, a missing/unowned item, or no active combat. |
+| `/api/combat/turn/{username}` | POST | FR-RTE-FAST-07 | Must process one combat action (`attack`, `use_item`, or `flee`) against the active combat, applying item-collection/chapel-credit rewards on victory, and return 400 for an invalid action, a missing/unowned item, an item with no effect in this fight (FR-CMB-06), or no active combat. |
 | `/api/combat/end/{username}` | POST | FR-RTE-FAST-08 | Must terminate the player's active combat session, returning a 400 error if no combat is active. |
 | `/api/game/start/{username}` | POST | FR-RTE-FAST-09 | Must initialize a new player session at Bison Hill for `{username}`, including a fresh copy of the room contents (FR-PROG-04), and return a welcome message plus the starting location's details. |
-| `/api/items/collect/{username}` | POST | FR-RTE-FAST-10 | Must add each item id in the `itemIds` body field to the player's inventory (skipping items already held) and remove it from the room. Each `chapel_voucher` adds 1 Chapel Credit instead of going into the inventory, so a body of `{"itemIds": ["chapel_voucher", "chapel_voucher"]}` adds 2 credits (FR-PROG-03). Returns 400 if an enemy is in the room (FR-INV-04). |
+| `/api/items/collect/{username}` | POST | FR-RTE-FAST-10 | Must add each item id in the `itemIds` body field to the player's inventory and remove it from the room. An item the player already holds is skipped and stays in the room. Each `chapel_voucher` adds 1 Chapel Credit instead of going into the inventory, so a body of `{"itemIds": ["chapel_voucher", "chapel_voucher"]}` adds 2 credits (FR-PROG-03). Returns 400 if an enemy is in the room (FR-INV-04), or if any requested item isn't in the room (each `chapel_voucher` entry needs its own voucher in the room); nothing is collected in either case. |
 | `/api/items` | GET | FR-RTE-FAST-11 | Must return the full catalog of items loaded from `items.json`. |
 | `/api/enemies` | GET | FR-RTE-FAST-12 | Must return the full catalog of enemies loaded from `enemies.json`. |
 | `/api/items/drop/{username}` | POST | FR-RTE-FAST-13 | Must remove the body's `itemId` from the player's inventory and add it to the current room's items. Returns 400 if the player doesn't have the item or is in combat. |
-| `/api/items/use/{username}` | POST | FR-RTE-FAST-14 | Must apply the effect of the body's `itemId` (for example, a consumable restores `effectValue` HP, up to `maxHp`) and remove consumables from the inventory. Returns 400 if the player doesn't have the item or the item can't be used. |
+| `/api/items/use/{username}` | POST | FR-RTE-FAST-14 | Must apply the effect of the body's `itemId` (for example, a consumable restores `effectValue` HP, up to `maxHp`) and remove consumables from the inventory. Only consumables can be used. This route also works during combat; it isn't a combat turn, so the enemy doesn't counterattack. Returns 400 if the player doesn't have the item or the item can't be used. |
 | `/api/game/graduate/{username}` | POST | FR-RTE-FAST-15 | Must end the game with a win when the player is at the Registrar's Office (Thurmond Hall) with 8 Chapel Credits and the Diploma Application. Returns 400 otherwise. |
 
 ### 5.7. Static UI Scaffold Requirements (AI-Generated)
@@ -376,12 +378,12 @@ These are the success (`200`) responses for the remaining FastAPI routes. The ca
 }
 ```
 
-**Collect items**: `POST /api/items/collect/{username}`. `inventoryCount` and `chapelCredits` are the totals after collecting.
+**Collect items**: `POST /api/items/collect/{username}`. `inventoryCount` and `chapelCredits` are the totals after collecting. The message counts the items collected, including vouchers, and says "1 item" for a single item.
 ```json
 { "message": "Collected 2 items", "inventoryCount": 1, "chapelCredits": 1 }
 ```
 
-**Use item**: `POST /api/items/use/{username}`. `hp` is after the item's effect.
+**Use item**: `POST /api/items/use/{username}`. `hp` is after the item's effect. "HP +N" is the HP actually restored, so using a Mug of Coffee at 95 HP says "HP +5".
 ```json
 { "message": "You used Mug of Coffee. HP +20.", "hp": 100, "inventoryCount": 1 }
 ```
@@ -425,7 +427,7 @@ These scenarios are step-by-step play-throughs of the FastAPI game engine. They 
 - **Fresh game:** each scenario begins with `POST /api/game/start/{username}`, which gives the player a fresh copy of every room (FR-PROG-04), so scenarios don't affect each other.
 - **Room contents:** `GET /api/map/landmark/...` returns the starting map, not the player's copy. To check what's in a room now, move into it and read `items` from the move response.
 - **Expected results:** the Expected column lists the status code and the fields to check, not the full response. Response formats are in §7.3–§7.5.
-- **Player attack damage** is random. The PRD doesn't define it; the reference backend uses 10–20 per hit. Steps that depend on it say so. Enemy damage (FR-CMB-05) and flee cost (FR-CMB-02) are fixed, so those numbers are exact.
+- **Player attack damage** is random, 10–20 per hit (FR-CMB-06). Steps that depend on it say so. In pytest, replace `random.randint` with a fixed value (for example, with `monkeypatch`) when a test needs exact numbers. Enemy damage (FR-CMB-05) and flee cost (FR-CMB-02) are fixed, so those numbers are exact.
 - **Milestone:** each scenario lists the earliest milestone in which all of its steps should pass.
 
 #### Scenario A: Explore, pick up items and win a fight (M3)
@@ -529,7 +531,7 @@ These scenarios are step-by-step play-throughs of the FastAPI game engine. They 
 Step 6 sets up the session in code so the test doesn't need a full play-through. Scenario H graduates through normal play.
 
 #### Scenario H: Full play-through to graduation (M6)
-This route collects all 8 vouchers. Fights take a random number of turns, so HP and turn counts vary; Chapel Credit totals don't. With the reference backend's player damage of 10–20 per hit, the player survives this route even if every hit is the minimum.
+This route collects all 8 vouchers. Fights take a random number of turns, so HP and turn counts vary; Chapel Credit totals don't. With player damage of 10–20 per hit (FR-CMB-06), the player survives this route even if every hit is the minimum.
 
 | # | Request | Expected |
 |---|---|---|
@@ -547,8 +549,7 @@ This route collects all 8 vouchers. Fights take a random number of turns, so HP 
 | 12 | `POST /api/game/graduate/alice` | `200`. `graduated` `true`. |
 
 #### Open Questions Found While Writing These Scenarios
-The PRD doesn't answer these yet. Some scenario steps above depend on them.
-1. **Player attack damage:** undefined. Exact tests need a defined range, or a way to make it predictable (for example, a fixed random seed).
+1. ~~**Player attack damage:** undefined.~~ Resolved in 2.6.0: FR-CMB-06 defines it as 10–20 per hit.
 
 ## 8. Non-Functional Requirements
 - **Local HTTPS/SSL Security**: Both backends (Node.js and FastAPI) must be configured to run over local HTTPS. Students must generate local self-signed SSL certificates (e.g., using `openssl` or `mkcert`) and configure their servers to trust them. Frontend calls must trust/bypass or run under identical certificate parameters.
@@ -562,7 +563,7 @@ The project runs as 10 weekly milestones, followed by two extension milestones c
 | Milestone | Week | Status | Focus | Requirements Covered | Exit Criteria |
 |---|---|---|---|---|---|
 | M1 | Week 1 | ✅ Complete | FastAPI Core Engine & World Data | FR-RTE-FAST-01, 02, 03, 05, 11, 12; FR-NAV-01–04 | FastAPI serves status, the landmark catalog, single-landmark lookup, validated movement, and item/enemy catalogs, all loaded dynamically from JSON at startup. |
-| M2 | Week 2 | 🔄 In Progress | Combat & Session Bootstrap (FastAPI) | FR-RTE-FAST-06, 07, 09, 10; FR-CMB-01, 02, 05; FR-INV-01, 04; FR-PROG-01, 03 | A new player session can be started at Bison Hill; combat can be triggered and resolved turn-by-turn; item pickup and chapel-credit tracking work end-to-end against the in-memory session store. |
+| M2 | Week 2 | 🔄 In Progress | Combat & Session Bootstrap (FastAPI) | FR-RTE-FAST-06, 07, 09, 10; FR-CMB-01, 02, 05, 06; FR-INV-01, 04; FR-PROG-01, 03 | A new player session can be started at Bison Hill; combat can be triggered and resolved turn-by-turn; item pickup and chapel-credit tracking work end-to-end against the in-memory session store. |
 | M3 | Week 3 | ⬜ Not Started | FastAPI Completion | FR-RTE-FAST-04, 08; FR-CMB-03, 04; FR-PROG-04 | Every FastAPI route in Section 5.6.2 except FR-RTE-FAST-13–15 (due in M5–M6) is implemented and tested; combat locking, defeat/reset and per-player room state function without a frontend. |
 | M4 | Week 4 | ⬜ Not Started | AI-Generated Static UI Scaffold | FR-UI-01, 02, 03 | A fully static (no JS logic), AI-authored HTML/CSS scaffold exists for every screen (map, inventory, combat, win/game-over), meeting the Section 6.1 layout and accessibility standards against mock data. |
 | M5 | Week 5 | ⬜ Not Started | Vanilla JS ↔ FastAPI Integration + Item Use/Drop Routes | FR-RTE-FAST-13, 14; FR-INV-02, 03; FR-INT-01, 02, 03 | The FastAPI drop and use routes are implemented and tested; static mock data is fully replaced by live `fetch()` calls to FastAPI over HTTPS; navigation, inventory (including use and drop), and combat all reflect real backend state in the DOM. |
@@ -596,15 +597,16 @@ Each milestone's requirements are listed below with a short summary, so you don'
 |---|---|
 | FR-CMB-01 | Entering certain rooms can start a turn-based fight with that room's enemy. |
 | FR-CMB-02 | In combat, the player can attack, use an item or flee. Fleeing returns the player to the previous room and costs the enemy's `fleeCost` in HP. |
-| FR-CMB-05 | After an attack or item use, a surviving enemy counterattacks for max(1, enemy `attack` − defensive gear `effectValue`). The Bison Pass counts only against the Parking Ticket Enforcer. Fleeing always works and the enemy doesn't counterattack. HP stays between 0 and `maxHp` (100). |
+| FR-CMB-05 | After an attack or item use, a surviving enemy counterattacks for max(1, enemy `attack` − defensive gear `effectValue`). The Bison Pass counts only against the Parking Ticket Enforcer. Fleeing always works and the enemy doesn't counterattack. HP stays between 0 and `maxHp` (100). The defensive gear is the Bison Pass (Enforcer only) and the Graduation Gown (all enemies). |
+| FR-CMB-06 | An attack deals 10–20 damage. In combat, `use_item` with a consumable heals and uses it up; with the enemy's weakness item it attacks for 10–20 plus the item's `effectValue`; any other item returns 400. |
 | FR-INV-01 | Picking up an item adds it to the player's inventory and removes it from the room. |
 | FR-INV-04 | Items can't be picked up while an enemy is in the room (400). Winning a fight collects the room's items and removes the enemy; fleeing leaves it. |
 | FR-PROG-01 | Track the player's Chapel Credits (0 to 8). |
 | FR-PROG-03 | The map has 8 Chapel Credit Vouchers: Raley Chapel 2, Geiger Center 1, Mabee 1, Woodward Hall 2, Parking Lot 2. Each voucher collected adds 1 credit and isn't kept in the inventory. |
 | FR-RTE-FAST-06 | `POST /api/combat/start/{username}`: start a fight with the enemy in the current room. Return 400 if already in combat or there is no enemy. |
-| FR-RTE-FAST-07 | `POST /api/combat/turn/{username}`: process one `attack`, `use_item` or `flee` action and give rewards on victory. Return 400 for an invalid action, an item the player doesn't have, or no active combat. |
+| FR-RTE-FAST-07 | `POST /api/combat/turn/{username}`: process one `attack`, `use_item` or `flee` action and give rewards on victory. Return 400 for an invalid action, an item the player doesn't have or that has no effect in this fight, or no active combat. |
 | FR-RTE-FAST-09 | `POST /api/game/start/{username}`: create a new session at Bison Hill, with a fresh copy of the rooms, and return a welcome message and the starting room. |
-| FR-RTE-FAST-10 | `POST /api/items/collect/{username}`: add items to the inventory (no duplicates) and remove them from the room. Each `chapel_voucher` adds 1 Chapel Credit instead of going into the inventory. Return 400 if an enemy is in the room. |
+| FR-RTE-FAST-10 | `POST /api/items/collect/{username}`: add items to the inventory (no duplicates) and remove them from the room. Each `chapel_voucher` adds 1 Chapel Credit instead of going into the inventory. Return 400 if an enemy is in the room or any item isn't in the room. |
 
 #### M3 (Week 3): FastAPI Completion
 | ID | Requirement |
@@ -628,7 +630,7 @@ Each milestone's requirements are listed below with a short summary, so you don'
 | FR-INV-02 | Using an item changes the player's stats (for example, coffee restores HP). Consumable items are removed from the inventory after use. |
 | FR-INV-03 | The player can drop an item into the current room. |
 | FR-RTE-FAST-13 | `POST /api/items/drop/{username}`: move an item from the inventory to the current room. Return 400 if the player doesn't have it or is in combat. |
-| FR-RTE-FAST-14 | `POST /api/items/use/{username}`: apply the item's effect (HP can't go above `maxHp`) and remove consumables. Return 400 if the player doesn't have the item or it can't be used. |
+| FR-RTE-FAST-14 | `POST /api/items/use/{username}`: apply the item's effect (HP can't go above `maxHp`) and remove consumables. Works during combat, with no counterattack. Return 400 if the player doesn't have the item or it can't be used. |
 | FR-INT-01 | Replace mock room data with `fetch()` calls (`async/await`) to FastAPI's map and session routes over HTTPS, updating the page without reloading. |
 | FR-INT-02 | Connect the inventory and combat controls to FastAPI's item and combat routes so HP, inventory and Chapel Credits on the page show live data. |
 | FR-INT-03 | Set up the frontend to trust FastAPI's self-signed SSL certificate so calls work without certificate errors. |
@@ -735,6 +737,7 @@ Assistant contributions (Claude Opus 5.5):
 - Authored FR-INV-04 (guarded items) at Professor Darr's direction, moved the Bison Pass to Thurmond Hall, and updated `landmarks.json` to match.
 - Made route parameters consistent with REST style and added the §5.6 parameter conventions, at Professor Darr's direction.
 - Defined the remaining FastAPI response formats (§7.5) and the combat `outcome` field, placed the Graduation Gown in Woodward Hall, and made `enemies.json` authoritative for enemy stats.
+- Authored FR-CMB-06 (player attack damage and combat item use), named the defensive gear in FR-CMB-05, and defined the collect and use edge cases in FR-RTE-FAST-10 and 14, matching the reference FastAPI backend and the UI mock.
 
 Note:
 - Final ownership, approval, and instructional use of this PRD remain with Professor Darr ([timothy.darr@okbu.edu](mailto:timothy.darr@okbu.edu)).
