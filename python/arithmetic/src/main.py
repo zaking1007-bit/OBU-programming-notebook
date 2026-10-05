@@ -216,6 +216,15 @@ def round_and_format(value, decimals):
         f"Ceiling Value: {ceiling_value}"
     )
 
+def rounding_precision_formatter():
+    print("--- Rounding & Precision Formatter ---")
+
+    decimal_value = float(input("Enter a decimal value: "))
+    decimal_places = int(input("Enter number of decimal places: "))
+
+    print("\n[Formatting Results]")
+    print(round_and_format(decimal_value,decimal_places))
+
 # ---------------------------------------------------------------------------
 # Level 4: Advanced Numeric Problems
 # ---------------------------------------------------------------------------
@@ -230,8 +239,18 @@ def calculate_gcd(a, b):
     Returns:
         int: The greatest common divisor of a and b.
     """
-    # TODO: implement per PRD Feature 4.1
-    raise NotImplementedError
+    while b != 0:
+        a, b = b, a % b 
+
+    return int(a)
+
+def gcd_calculator():
+    print("\n--- GCD Calculator ---")
+    a = int(input("Enter the first integer: "))
+    b = int(input("Enter the second integer: "))
+
+    print("\n[Result]")
+    print(f"GCD of {a} and {b} is {calculate_gcd(a,b)}")
 
 
 def calculate_lcm(a, b):
@@ -363,15 +382,37 @@ def level_3_menu():
     if menu_choice == "1":
         divisibility_remainder_analyzer()
     if menu_choice == "2":
-        pass
+        rounding_precision_formatter()
     if menu_choice == "3":
         print("Returning to Main Menu")
         return 
 
 def level_4_menu():
     """Display and drive the Level 4 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 4)
-    pass
+    print("\n----------------------------------------")
+    print("   LEVEL 4: Advanced Numeric Problems")
+    print("----------------------------------------")
+
+    print("1. GCD Calculator")
+    print("2. LCM Calculator")
+    print("3. Quadratic Equation Solver")
+    print("4. Kepler's Third Law: Planetary Motion Calculator")
+    print("5. Return to Main Menu")
+    print("----------------------------------------")
+
+    menu_choice = input("Enter choice (1-5): ")
+
+    if menu_choice == "1":
+        gcd_calculator()
+    if menu_choice == "2":
+        pass
+    if menu_choice == "3":
+        pass
+    if menu_choice == "4":
+        pass
+    if menu_choice == "5":
+        print("Returning to Main Menu")
+        return 
 
 
 def main_menu():
