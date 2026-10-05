@@ -175,9 +175,24 @@ def analyze_divisibility(num, divisor):
         is evenly divisible by divisor, or an error message if divisor
         is 0.
     """
-    # TODO: implement per PRD Feature 3.1
-    raise NotImplementedError
+    if divisor == 0:
+        return ("Error: Cannot divide by zero.")
+    
+    quotient = num // divisor
+    remainder = num % divisor
+    evenly_divisible = bool(remainder == 0)
 
+    return (f"Quotient: {quotient}\nRemainder: {remainder}\nEvenly Divisible: {evenly_divisible}")
+
+def divisibility_remainder_analyzer():
+    print("\n--- Divisibility & Remainder Analyzer ---")
+
+    num = int(input("Enter a number: "))
+    divisor = int(input("Enter a divisor: "))
+    results = analyze_divisibility(num, divisor)
+
+    print("\n[Analysis Results]")
+    print (results)
 
 def round_and_format(value, decimals):
     """Report a value rounded, floored, and ceiled.
@@ -190,9 +205,25 @@ def round_and_format(value, decimals):
         str: Multi-line summary of the original value, rounded value,
         floor value, and ceiling value.
     """
-    # TODO: implement per PRD Feature 3.2
-    raise NotImplementedError
+    rounded = round(value, decimals)
+    floor_value = math.floor(value)
+    ceiling_value = math.ceil(value)
 
+    return (
+        f"Original Value: {value}\n"
+        f"Rounded ({decimals} decimals): {rounded}\n"
+        f"Floor Value: {floor_value}\n"
+        f"Ceiling Value: {ceiling_value}"
+    )
+
+def rounding_precision_formatter():
+    print("--- Rounding & Precision Formatter ---")
+
+    decimal_value = float(input("Enter a decimal value: "))
+    decimal_places = int(input("Enter number of decimal places: "))
+
+    print("\n[Formatting Results]")
+    print(round_and_format(decimal_value,decimal_places))
 
 # ---------------------------------------------------------------------------
 # Level 4: Advanced Numeric Problems
@@ -208,8 +239,18 @@ def calculate_gcd(a, b):
     Returns:
         int: The greatest common divisor of a and b.
     """
-    # TODO: implement per PRD Feature 4.1
-    raise NotImplementedError
+    while b != 0:
+        a, b = b, a % b 
+
+    return int(a)
+
+def gcd_calculator():
+    print("\n--- GCD Calculator ---")
+    a = int(input("Enter the first integer: "))
+    b = int(input("Enter the second integer: "))
+
+    print("\n[Result]")
+    print(f"GCD of {a} and {b} is {calculate_gcd(a,b)}")
 
 
 def calculate_lcm(a, b):
@@ -298,41 +339,80 @@ def level_1_menu():
             number_inspector()
         elif menu_choice == "3":
             print("Returning to Main Menu...")
-            break  # Exits the loop and returns to main_menu()
+            return  # Exits the loop and returns to main_menu()
         else:
             print("Invalid choice. Please enter 1, 2, or 3.")
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
+    while True:
+        print("----------------------------------------")
+        print("   LEVEL 2: Expressions & Precedence")
+        print("----------------------------------------")
 
-    print("----------------------------------------")
-    print("   LEVEL 2: Expressions & Precedence")
-    print("----------------------------------------")
+        print("1. Order of Operations Evaluator")
+        print("2. Temperature Converter")
+        print("3. Return to Main Menu")
 
-    print("1. Order of Operations Evaluator")
-    print("2. Temperature Converter")
-    print("3. Return to Main Menu")
+        print("----------------------------------------")
+        menu_choice = input("Enter choice (1-3): ")
 
-    print("----------------------------------------")
-    menu_choice = input("Enter choice (1-3): ")
-
-    if menu_choice == "1":
-        order_of_operations_evaluator()
-    if menu_choice == "2":
-        temperature_converter()
-    if menu_choice == "3":
-        return
+        if menu_choice == "1":
+            order_of_operations_evaluator()
+        elif menu_choice == "2":
+            temperature_converter()
+        if menu_choice == "3":
+            return
+        else:
+            print("Invalid selection. Please select a number 1-3.")
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 3)
-    pass
+    print("\n----------------------------------------")
+    print("   LEVEL 3: Divisibility, Modulus & Rounding")
+    print("----------------------------------------")
 
+    print("1. Divisibility & Remainder Analyzer")
+    print("2. Rounding & Precision Formatter")
+    print("3. Return to Main Menu")
+    print("----------------------------------------")
+
+    menu_choice = input("Enter choice (1-3): ")
+
+    if menu_choice == "1":
+        divisibility_remainder_analyzer()
+    if menu_choice == "2":
+        rounding_precision_formatter()
+    if menu_choice == "3":
+        print("Returning to Main Menu")
+        return 
 
 def level_4_menu():
     """Display and drive the Level 4 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 4)
-    pass
+    print("\n----------------------------------------")
+    print("   LEVEL 4: Advanced Numeric Problems")
+    print("----------------------------------------")
+
+    print("1. GCD Calculator")
+    print("2. LCM Calculator")
+    print("3. Quadratic Equation Solver")
+    print("4. Kepler's Third Law: Planetary Motion Calculator")
+    print("5. Return to Main Menu")
+    print("----------------------------------------")
+
+    menu_choice = input("Enter choice (1-5): ")
+
+    if menu_choice == "1":
+        gcd_calculator()
+    if menu_choice == "2":
+        pass
+    if menu_choice == "3":
+        pass
+    if menu_choice == "4":
+        pass
+    if menu_choice == "5":
+        print("Returning to Main Menu")
+        return 
 
 
 def main_menu():

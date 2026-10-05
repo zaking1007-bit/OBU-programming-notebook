@@ -17,7 +17,7 @@
     "imageUrl": "/assets/raley_chapel.jpg",
     "adjacentNodes": ["bison_hill"],
     "spawns": {
-      "items": ["chapel_voucher"],
+      "items": ["chapel_voucher", "chapel_voucher"],
       "enemy": {
         "enemyId": "procrastination_monster",
         "name": "Procrastination Monster",
@@ -33,12 +33,12 @@
     "imageUrl": "/assets/geiger_center.jpg",
     "adjacentNodes": ["bison_hill", "woodward_hall"],
     "spawns": {
-      "items": ["mug_of_coffee", "gc_burger"],
+      "items": ["mug_of_coffee", "gc_burger", "chapel_voucher"],
       "enemy": {
         "enemyId": "procrastination_monster",
         "name": "Procrastination Monster",
-        "hp": 35,
-        "attack": 6
+        "hp": 40,
+        "attack": 8
       }
     }
   },
@@ -49,7 +49,7 @@
     "imageUrl": "/assets/mabee_library.jpg",
     "adjacentNodes": ["bison_hill", "thurmond_hall"],
     "spawns": {
-      "items": ["study_guide", "library_card"],
+      "items": ["study_guide", "library_card", "chapel_voucher"],
       "enemy": null
     }
   },
@@ -60,7 +60,7 @@
     "imageUrl": "/assets/woodward_hall.jpg",
     "adjacentNodes": ["geiger_center", "parking_lot"],
     "spawns": {
-      "items": [],
+      "items": ["chapel_voucher", "chapel_voucher", "graduation_gown"],
       "enemy": {
         "enemyId": "pop_quiz",
         "name": "Pop Quiz",
@@ -76,7 +76,7 @@
     "imageUrl": "/assets/parking_lot.jpg",
     "adjacentNodes": ["woodward_hall", "thurmond_hall"],
     "spawns": {
-      "items": ["bison_pass"],
+      "items": ["chapel_voucher", "chapel_voucher"],
       "enemy": {
         "enemyId": "parking_ticket_enforcer",
         "name": "Parking Ticket Enforcer",
@@ -92,7 +92,7 @@
     "imageUrl": "/assets/thurmond_hall.jpg",
     "adjacentNodes": ["mabee_library", "parking_lot"],
     "spawns": {
-      "items": ["diploma_application"],
+      "items": ["diploma_application", "bison_pass"],
       "enemy": null
     }
   }

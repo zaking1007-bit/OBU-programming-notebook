@@ -46,12 +46,12 @@ class TestLandmarksList:
 
         assert response.status_code == 200
         data = response.json()
-        assert data["status"] == 200
-        assert set(data["landmarks"].keys()) == set(landmarks_data.keys())
+        assert isinstance(data, list)
+        assert {landmark["id"] for landmark in data} == set(landmarks_data.keys())
 
     def test_landmark_entries_include_required_fields(self):
         response = client.get("/api/map/landmarks")
-        landmark = response.json()["landmarks"]["bison_hill"]
+        landmark = next(item for item in response.json() if item["id"] == "bison_hill")
 
         for field in ("id", "name", "description", "imageUrl", "adjacentNodes", "spawns"):
             assert field in landmark
@@ -68,9 +68,8 @@ class TestLandmarkById:
 
         assert response.status_code == 200
         data = response.json()
-        assert data["status"] == 200
-        assert data["landmark"]["id"] == "raley_chapel"
-        assert data["landmark"]["name"] == "Raley Chapel"
+        assert data["id"] == "raley_chapel"
+        assert data["name"] == "Raley Chapel"
 
     def test_get_unknown_landmark_returns_404(self):
         response = client.get("/api/map/landmark/not_a_real_place")
@@ -88,17 +87,15 @@ class TestMovePlayer:
         player["current_location"] = "bison_hill"
 
         response = client.post(
-            "/api/map/move",
-            json={"username": username, "destinationNode": "raley_chapel"},
+            f"/api/map/move/{username}",
+            json={"destinationNode": "raley_chapel"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert data["status"] == 200
-        assert data["current_location"] == "raley_chapel"
-        assert data["room"]["id"] == "raley_chapel"
-        assert data["items"] == ["chapel_voucher"]
-        assert data["active_enemy"]["enemyId"] == "procrastination_monster"
+        assert data["roomName"] == "Raley Chapel"
+        assert data["items"] == ["chapel_voucher", "chapel_voucher"]
+        assert data["activeEnemy"]["enemyId"] == "procrastination_monster"
         assert player["current_location"] == "raley_chapel"
 
     def test_move_to_unknown_destination_returns_404(self):
@@ -107,8 +104,8 @@ class TestMovePlayer:
         player["current_location"] = "bison_hill"
 
         response = client.post(
-            "/api/map/move",
-            json={"username": username, "destinationNode": "not_a_real_place"},
+            f"/api/map/move/{username}",
+            json={"destinationNode": "not_a_real_place"},
         )
 
         assert response.status_code == 404
@@ -121,12 +118,12 @@ class TestMovePlayer:
         player["current_location"] = "bison_hill"
 
         response = client.post(
-            "/api/map/move",
-            json={"username": username, "destinationNode": "woodward_hall"},
+            f"/api/map/move/{username}",
+            json={"destinationNode": "woodward_hall"},
         )
 
         assert response.status_code == 400
-        assert response.json()["detail"] == "Destination is not adjacent to players current location"
+        assert response.json()["detail"] == "Cannot move directly from bison_hill to woodward_hall"
         assert player["current_location"] == "bison_hill"
 
 
@@ -138,9 +135,8 @@ class TestItemsCatalog:
 
         assert response.status_code == 200
         data = response.json()
-        assert data["status"] == 200
-        assert data["items"] == items_data
-        item_ids = {item["itemId"] for item in data["items"]}
+        assert data == items_data
+        item_ids = {item["itemId"] for item in data}
         assert "chapel_voucher" in item_ids
         assert "mug_of_coffee" in item_ids
 
@@ -153,8 +149,7 @@ class TestEnemiesCatalog:
 
         assert response.status_code == 200
         data = response.json()
-        assert data["status"] == 200
-        assert data["enemies"] == enemies_data
-        enemy_ids = {enemy["enemyId"] for enemy in data["enemies"]}
+        assert data == enemies_data
+        enemy_ids = {enemy["enemyId"] for enemy in data}
         assert "procrastination_monster" in enemy_ids
         assert "pop_quiz" in enemy_ids
