@@ -44,9 +44,9 @@ def calculate(num1, num2, operator):
 def four_function_calculator_menu():
     print("--- Simple Four-Function Calculator ---")
 
-    num1 = int(input("Enter the first number: "))
+    num1 = float(input("Enter the first number: "))
     operator = input("Enter an operator (+, -, *, /): ")
-    num2 = int(input("Enter the second number: "))
+    num2 = float(input("Enter the second number: "))
 
     print("[Result]")
     print (calculate(num1, num2, operator))
@@ -82,7 +82,7 @@ def inspect_number(num):
 def number_inspector():
     print("--- Number Inspector ---")
 
-    number = int(input("Enter a number: "))
+    number = float(input("Enter a number: "))
     result = inspect_number(number)
 
     print("[Inspection Results]")
@@ -108,14 +108,20 @@ def evaluate_expression(a, b, c):
     step2 = b * step1
     step3 = a + step2
 
-    return(f"Expression: {a} + {b} * {c} ** 2\nStep 1: (Exponent {c}**2)  {step1}\nStep 2: (Multiply {b}*{step1})  {step2}\nStep 3: (Add {a}+{step2})  {step3}\nFinal Result: {step3}")
+    return (
+        f"Expression: {a} + {b} * {c} ** 2\n"
+        f"Step 1 (Exponent {c}**2): {step1}\n"
+        f"Step 2 (Multiply {b}*{step1}): {step2}\n"
+        f"Step 3 (Add {a}+{step2}): {step3}\n"
+        f"Final Result: {step3}"
+    )
 
 def order_of_operations_evaluator():
     print("--- Order of Operations Evaluator ---")
 
-    a = int(input("Enter value for a: "))
-    b = int(input("Enter value for b: "))
-    c = int(input("Enter value for c: "))
+    a = float(input("Enter value for a: "))
+    b = float(input("Enter value for b: "))
+    c = float(input("Enter value for c: "))
 
     print("[Evaluation Breakdown]")
     print (evaluate_expression(a,b,c))
@@ -147,16 +153,26 @@ def temperature_converter():
     print("--- Temperature Converter ---")
 
     degree_type = input("Convert (F)ahrenheit to Celsius or (C)elsius to Fahrenheit? ")
+    degree_type = degree_type.upper()
+
     if degree_type == "F":
-        temp = float(input("Enter the temperature in Fahrenheit: "))
-        fahrenheit_to_celsius_result = fahrenheit_to_celsius(temp)
-        print("[Conversion Result]")
-        print(f"{temp}°F = {fahrenheit_to_celsius_result}°C")
+        try: 
+            temp = float(input("Enter the temperature in Fahrenheit: "))
+            fahrenheit_to_celsius_result = fahrenheit_to_celsius(temp)
+            print("[Conversion Result]")
+            print(f"{temp}°F = {fahrenheit_to_celsius_result}°C")
+        except ValueError:
+            print("Invalid temperature. Please type a numeric value.")
     elif degree_type == "C":
-        temp = float(input("Enter the temperature in Celsius: "))
-        celsius_to_fahrenheit_result = celsius_to_fahrenheit(temp)
-        print("[Conversion Result]")
-        print(f"{temp}°C = {celsius_to_fahrenheit_result}°F")
+        try:
+            temp = float(input("Enter the temperature in Celsius: "))
+            celsius_to_fahrenheit_result = celsius_to_fahrenheit(temp)
+            print("[Conversion Result]")
+            print(f"{temp}°C = {celsius_to_fahrenheit_result}°F")
+        except ValueError:
+            print("Invalid temperature. Please type a numeric value.")   
+    else:
+        print ("Invalid Degree Type. Please choose Farenheit or Celsius.")
   
 
 # ---------------------------------------------------------------------------
@@ -263,9 +279,24 @@ def calculate_lcm(a, b):
     Returns:
         int: The least common multiple of a and b.
     """
-    # TODO: implement per PRD Feature 4.2
-    raise NotImplementedError
+    gcd = calculate_gcd(a,b)
+    lcm = abs(a*b) // gcd
 
+    return lcm
+
+def lcm_calculator():
+    print("\n--- LCM Calculator ---")
+    try:    
+        a = int(input("Enter the first integer: "))
+        b = int(input("Enter the second integer: "))
+    except ValueError:
+        print("Invalid input. Please input a number.")
+        return
+    
+    lcm = calculate_lcm(a,b)
+
+    print("\n[Result]")
+    print(f"LCM of {a} and {b} is {lcm}")
 
 def solve_quadratic(a, b, c):
     """Solve the quadratic equation a*x**2 + b*x + c = 0.
@@ -279,9 +310,36 @@ def solve_quadratic(a, b, c):
         str: The discriminant and the resulting root(s), or a message
         stating that no real roots exist.
     """
-    # TODO: implement per PRD Feature 4.3
-    raise NotImplementedError
+    discriminant = b ** 2 - 4 * a * c
 
+    if discriminant > 0:
+        root_1 = round((-b + math.sqrt(discriminant)) / (2 * a),2)
+        root_2 = round((-b - math.sqrt(discriminant)) / (2 * a),2)
+        return (f"Discriminant: {discriminant}\nRoot 1: {root_1}\nRoot 2: {root_2}")
+    elif discriminant == 0:
+        root = round((-b / (2 * a)),2)
+        return (f"Discriminant: {discriminant}\nRoot: {root} (one repeated real root)")
+    elif discriminant < 0:
+        return (f"Discriminant: {discriminant}\nNo real roots exist.")
+
+def quadratic_equation_solver():
+    print("\n--- Quadratic Equation Solver ---")
+
+    try:
+        coefficient_a = float(input("Enter coefficient a: "))
+        if coefficient_a == 0:
+            print("[ERROR] Coefficient 'a' cannot be zero (that would not be a quadratic equation).")
+            return
+        coefficient_b = float(input("Enter coefficient b: "))
+        coefficient_c = float(input("Enter coefficient c: "))
+    except ValueError:
+        print("[ERROR] Invalid number. Please enter a numeric value.")
+        return
+
+    result = solve_quadratic(coefficient_a, coefficient_b, coefficient_c)
+
+    print("\n[Solution]")
+    print(result)
 
 def orbital_period_from_distance(semi_major_axis_au):
     """Compute a planet's orbital period from its distance using Kepler's Third Law.
@@ -295,8 +353,14 @@ def orbital_period_from_distance(semi_major_axis_au):
         orbital period in Earth years, or an error message if the
         distance is not positive.
     """
-    # TODO: implement per PRD Feature 4.4
-    raise NotImplementedError
+
+    if semi_major_axis_au <= 0:
+        return ("Error: Semi-major axis must be a positive number of AU.")
+
+    a_cubed = semi_major_axis_au ** 3
+    orbital_period = round(math.sqrt(a_cubed), 2)
+
+    return (f"Semi-Major Axis: {semi_major_axis_au} AU\nStep 1 (Cube the Distance): {semi_major_axis_au} ** 3 = {a_cubed}\nStep 2 (Square Root): sqrt({a_cubed}) = {round(math.sqrt(a_cubed),2)}\nOrbital Period: {orbital_period} years")
 
 
 def distance_from_orbital_period(orbital_period_years):
@@ -311,9 +375,36 @@ def distance_from_orbital_period(orbital_period_years):
         semi-major axis in AU, or an error message if the period is not
         positive.
     """
-    # TODO: implement per PRD Feature 4.4
-    raise NotImplementedError
+    if orbital_period_years <= 0:
+        return "Error: Orbital period must be a positive number of years."
 
+    period_squared = orbital_period_years ** 2
+    semi_major_axis_au = round((period_squared ** (1 / 3)), 2)
+
+    return (f"Orbital Period: {orbital_period_years} years\nStep 1 (Square the Period): {orbital_period_years} ** 2 = {period_squared}\nStep 2 (Cube Root): {period_squared} ** (1/3) = {semi_major_axis_au}\nSemi-Major Axis: {semi_major_axis_au} AU")
+
+
+def planetary_motion_calculator():
+    print("--- Kepler's Third Law: Planetary Motion Calculator ---")
+
+    calculation = input("Find (P)eriod from distance, or (D)istance from period? ").strip().upper()
+
+    try:
+        if calculation == "P":
+            semi_major_axis_au = float(input("Enter the semi-major axis in AU: "))
+            result = orbital_period_from_distance(semi_major_axis_au)
+        elif calculation == "D":
+            orbital_period_years = float(input("Enter the orbital period in years: "))
+            result = distance_from_orbital_period(orbital_period_years)
+        else:
+            print("Invalid choice. Please choose P or D.")
+            return
+    except ValueError:
+        print("Invalid input. Please enter a numeric value.")
+        return
+
+    print("\n[Result]")
+    print(result)
 
 # ---------------------------------------------------------------------------
 # Interactive Menu Functions (console I/O; not unit tested directly)
@@ -361,7 +452,7 @@ def level_2_menu():
             order_of_operations_evaluator()
         elif menu_choice == "2":
             temperature_converter()
-        if menu_choice == "3":
+        elif menu_choice == "3":
             return
         else:
             print("Invalid selection. Please select a number 1-3.")
@@ -405,11 +496,11 @@ def level_4_menu():
     if menu_choice == "1":
         gcd_calculator()
     if menu_choice == "2":
-        pass
+        lcm_calculator()
     if menu_choice == "3":
-        pass
+        quadratic_equation_solver()
     if menu_choice == "4":
-        pass
+        planetary_motion_calculator()
     if menu_choice == "5":
         print("Returning to Main Menu")
         return 
