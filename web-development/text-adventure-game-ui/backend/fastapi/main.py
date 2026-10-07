@@ -11,7 +11,12 @@ as plain Python dictionaries and lists, loaded straight from JSON files.
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from user_session import configure_landmarks, get_user_session, start_new_game
+from user_session import (
+    configure_landmarks,
+    get_user_session,
+    start_new_game,
+    user_sessions,
+)
 from combat_engine import combats
 import json
 import os

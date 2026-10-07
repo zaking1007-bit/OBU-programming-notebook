@@ -22,6 +22,30 @@ def test_client():
 
 
 @pytest.fixture
+def player_damage(monkeypatch):
+    """Set the default player attack damage for new and existing sessions."""
+    import user_session
+
+    current_damage = 15
+
+    def _set_damage(value):
+        nonlocal current_damage
+        current_damage = int(value)
+        for session in user_session.user_sessions.values():
+            session["player_attack_damage"] = current_damage
+
+    original_factory = user_session.create_user_state
+
+    def patched_create_user_state(username):
+        state = original_factory(username)
+        state["player_attack_damage"] = current_damage
+        return state
+
+    monkeypatch.setattr(user_session, "create_user_state", patched_create_user_state)
+    return _set_damage
+
+
+@pytest.fixture
 def sample_username():
     """Generate a sample username for testing."""
     import uuid
