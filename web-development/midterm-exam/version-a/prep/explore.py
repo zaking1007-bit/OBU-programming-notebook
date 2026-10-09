@@ -26,7 +26,7 @@ def load_data():
 
 def academy_name(data):
     """Return the name of the academy, e.g. "Redbud Classical Academy"."""
-    return data["academy"]
+    return data["academy"] # get the academy from the data (line 17)
 
 
 def campus_names(data):
@@ -36,7 +36,7 @@ def campus_names(data):
 
     for campus in data["campuses"]:
         names.append(campus["name"])
-    return 
+    return names
 
 
 def find_campus(data, code):
@@ -130,7 +130,7 @@ def section_days(data, subject_id, section_id):
 
 def seats_left(cls):
     """Given ONE section dict, return how many open spots it has."""
-    open_spots = cls["capacity"] - len(cls["enrolled"])
+    open_spots = cls["capacity"] - len(cls["enrolled"]) # Class capacity vs the amount(len) of people already enrolled 
     return open_spots
     
 
@@ -144,24 +144,60 @@ def pupil_mark(data, pupil_id, subject_id):
 
     None if the pupil does not exist or has no mark for that subject.
     """
-    return None
+    pupil = data["pupils"].get(pupil_id) # getting a specifc pupil_id as the main pupil
+
+    if pupil is None: # if it does not exist, return None
+        return None 
+
+    for record in pupil["history"]: # gets the history from the pupil dictionary  
+        if record["subject"] == subject_id: # Checks whether this history item's subject matches the subject we are searching for
+            return record["mark"] #if it matched, return the mark stored in that history item.
 
 
 def total_capacity(data, code):
     """Return the total capacity of every section at one campus (0 if the campus does not exist)."""
     # Hint: two nested loops: subjects -> sections.
-    return None
+
+    total = 0
+
+    for campus in data["campuses"]: 
+        if campus["code"] == code: # again, make sure that the code matches the desired campus code
+            for subject in campus["subjects"]:
+                for section in subject["sections"]:
+                    total += section["capacity"] # add the capacity of the section to "total"
+
+    if code is None:
+        return 0 
+    
+    return total
 
 
 def pupil_section_count(data, pupil_id):
     """Return how many sections (at any campus) a pupil is enrolled for."""
     # Hint: three nested loops: campuses -> subjects -> sections.
-    return None
 
+    total = 0 # gives a variable to add the number of enrolled students in to 
+
+    for campus in data["campuses"]: 
+        for subject in campus["subjects"]:
+            for section in subject["sections"]:
+                if pupil_id in section["enrolled"]: # if the pupil_id is the correct one, then see if it is enrolled in this section 
+                     total += 1 # if it is, add this count to the total 
+    return total 
 
 def tutor_names(data):
     """Return every tutor's name, each name once, sorted alphabetically."""
-    return None
+
+    names = set() # sets are like lists that remove duplicates 
+    # this is useful because we only want each name once (line 189)
+
+    for campus in data["campuses"]: 
+            for subject in campus["subjects"]:
+                for section in subject["sections"]:
+                    names.add(section["tutor"])
+
+    alphabetic_names = sorted(names) # this must go after the function because "names" is empty until after the loop 
+    return alphabetic_names # sorted just sorts alphabetically through a set 
 
 
 def sections_on_day(data, day):
@@ -169,7 +205,15 @@ def sections_on_day(data, day):
 
     Keep the order they appear in the data.
     """
-    return None
+
+    meetings_on_day = []
+
+    for campus in data["campuses"]:
+        for subject in campus["subjects"]:
+            for section in subject["sections"]:
+                    if day in section["schedule"]["days"]:
+                        meetings_on_day.append(f"{campus['code']} {subject['number']} {section['section']}")      
+    return meetings_on_day
 
 
 def average_mark(data, subject_id):
@@ -178,8 +222,19 @@ def average_mark(data, subject_id):
     Marks live in each pupil's "history". Return None if nobody has a mark for it.
     """
     # Hint: loop over data["pupils"].values().
-    return None
+    total = 0
+    count = 0
 
+    for pupil in data["pupils"].values():
+        for record in pupil["history"]:
+            if record["subject"] == subject_id:
+                total += record["mark"]
+                count += 1
+
+    if count == 0:
+        return None
+
+    return round(total / count, 1)
 
 if __name__ == "__main__":
     data = load_data()
