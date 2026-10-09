@@ -1,0 +1,185 @@
+{
+  "school": "Magnificat Choir School",
+  "season": "Fall 2026",
+  "chapels": [
+    {
+      "code": "CAT",
+      "name": "Cathedral",
+      "choirmaster": {
+        "name": "Rex Holloway",
+        "email": "rex@magnificat.example.org",
+        "office": { "building": "Song School", "door": 4 }
+      },
+      "courses": [
+        {
+          "number": 100,
+          "title": "Treble Foundations",
+          "price": 90,
+          "requires": [],
+          "slots": [
+            {
+              "slot": "AM",
+              "director": "Rex Holloway",
+              "schedule": { "days": ["S"], "time": "09:00" },
+              "spots": 3,
+              "choristers": ["C501", "C502", "C503"]
+            },
+            {
+              "slot": "PM",
+              "director": "Tina Marsh",
+              "schedule": { "days": ["T", "R"], "time": "17:30" },
+              "spots": 4,
+              "choristers": ["C504"]
+            }
+          ]
+        },
+        {
+          "number": 200,
+          "title": "Sight-Singing",
+          "price": 110,
+          "requires": ["CAT 100"],
+          "slots": [
+            {
+              "slot": "AM",
+              "director": "Rex Holloway",
+              "schedule": { "days": ["M", "W"], "time": "08:00" },
+              "spots": 3,
+              "choristers": ["C505"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MRK",
+      "name": "St. Mark's",
+      "choirmaster": {
+        "name": "Jada Price",
+        "email": "jada@magnificat.example.org",
+        "office": { "building": "Parish Hall", "door": 1 }
+      },
+      "courses": [
+        {
+          "number": 150,
+          "title": "Plainchant",
+          "price": 130,
+          "requires": [],
+          "slots": [
+            {
+              "slot": "PM",
+              "director": "Jada Price",
+              "schedule": { "days": ["T", "R"], "time": "18:00" },
+              "spots": 2,
+              "choristers": ["C502", "C506"]
+            },
+            {
+              "slot": "SAT",
+              "director": "Rex Holloway",
+              "schedule": { "days": ["S"], "time": "11:00" },
+              "spots": 2,
+              "choristers": []
+            }
+          ]
+        },
+        {
+          "number": 250,
+          "title": "Renaissance Polyphony",
+          "price": 160,
+          "requires": ["MRK 150"],
+          "slots": [
+            {
+              "slot": "PM",
+              "director": "Jada Price",
+              "schedule": { "days": ["M", "W"], "time": "18:30" },
+              "spots": 2,
+              "choristers": ["C505"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TRI",
+      "name": "Trinity",
+      "choirmaster": {
+        "name": "Owen Cruz",
+        "email": "owen@magnificat.example.org",
+        "office": { "building": "Cloister", "door": 7 }
+      },
+      "courses": [
+        {
+          "number": 120,
+          "title": "Hymnody",
+          "price": 150,
+          "requires": [],
+          "slots": [
+            {
+              "slot": "AM",
+              "director": "Owen Cruz",
+              "schedule": { "days": ["M", "W", "F"], "time": "10:00" },
+              "spots": 4,
+              "choristers": ["C503"]
+            },
+            {
+              "slot": "PM",
+              "director": "Leah Banks",
+              "schedule": { "days": ["W"], "time": "19:00" },
+              "spots": 4,
+              "choristers": ["C501", "C505"]
+            }
+          ]
+        },
+        {
+          "number": 220,
+          "title": "Choral Evensong",
+          "price": 180,
+          "requires": ["TRI 120"],
+          "slots": [
+            {
+              "slot": "AM",
+              "director": "Owen Cruz",
+              "schedule": { "days": ["T", "R"], "time": "10:00" },
+              "spots": 2,
+              "choristers": ["C506"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choristers": {
+    "C501": { "name": "Lucy", "guardian": "Kim Lee", "home_chapel": "CAT", "voice": "treble", "history": [] },
+    "C502": {
+      "name": "Peter",
+      "guardian": "Raj Patel",
+      "home_chapel": "CAT",
+      "voice": "alto",
+      "history": [{ "course": "TRI 120", "score": 7 }]
+    },
+    "C503": {
+      "name": "Mara",
+      "guardian": "Ana Silva",
+      "home_chapel": "MRK",
+      "voice": "treble",
+      "history": [{ "course": "MRK 150", "score": 9 }]
+    },
+    "C504": { "name": "David", "guardian": "Tom Baker", "home_chapel": "CAT", "voice": "alto", "history": [] },
+    "C505": {
+      "name": "Clara",
+      "guardian": "Sara Cohen",
+      "home_chapel": "TRI",
+      "voice": "treble",
+      "history": [
+        { "course": "CAT 100", "score": 8 },
+        { "course": "MRK 150", "score": 6 }
+      ]
+    },
+    "C506": {
+      "name": "Simon",
+      "guardian": "Ben Ford",
+      "home_chapel": "MRK",
+      "voice": "alto",
+      "history": [{ "course": "TRI 120", "score": 9 }]
+    }
+  }
+}

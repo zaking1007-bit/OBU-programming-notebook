@@ -1,0 +1,186 @@
+{
+  "college": "Kingsfield College Great Books Program",
+  "term": "Fall 2026",
+  "houses": [
+    {
+      "code": "AUG",
+      "name": "Augustine House",
+      "dean": {
+        "name": "Rosa Delgado",
+        "email": "rdelgado@kingsfield.example.edu",
+        "study": { "wing": "East", "room": 104 }
+      },
+      "seminars": [
+        {
+          "number": 201,
+          "title": "Confessions Reading Group",
+          "cost": 0,
+          "requires": [],
+          "tables": [
+            {
+              "table": "T1",
+              "leader": "Omar Haddad",
+              "meets": { "days": ["M", "W"], "time": "16:00" },
+              "seats": 3,
+              "registered": ["S301", "S302", "S303"]
+            },
+            {
+              "table": "T2",
+              "leader": "Rosa Delgado",
+              "meets": { "days": ["T", "R"], "time": "18:00" },
+              "seats": 4,
+              "registered": ["S306"]
+            }
+          ]
+        },
+        {
+          "number": 301,
+          "title": "City of God",
+          "cost": 15,
+          "requires": ["AUG 201"],
+          "tables": [
+            {
+              "table": "T1",
+              "leader": "Omar Haddad",
+              "meets": { "days": ["M", "W", "F"], "time": "17:30" },
+              "seats": 3,
+              "registered": ["S305"]
+            }
+          ]
+        },
+        {
+          "number": 220,
+          "title": "Plato's Republic",
+          "cost": 10,
+          "requires": [],
+          "tables": [
+            {
+              "table": "T1",
+              "leader": "Hana Sato",
+              "meets": { "days": ["T", "R"], "time": "15:00" },
+              "seats": 2,
+              "registered": ["S302", "S306"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BEN",
+      "name": "Benedict House",
+      "dean": {
+        "name": "Marcus Bell",
+        "email": "mbell@kingsfield.example.edu",
+        "study": { "wing": "North", "room": 12 }
+      },
+      "seminars": [
+        {
+          "number": 210,
+          "title": "Homer's Odyssey",
+          "cost": 20,
+          "requires": [],
+          "tables": [
+            {
+              "table": "T1",
+              "leader": "Ivy Chen",
+              "meets": { "days": ["M", "W"], "time": "18:00" },
+              "seats": 3,
+              "registered": ["S301"]
+            },
+            {
+              "table": "T2",
+              "leader": "Marcus Bell",
+              "meets": { "days": ["F"], "time": "10:00" },
+              "seats": 3,
+              "registered": ["S304"]
+            }
+          ]
+        },
+        {
+          "number": 310,
+          "title": "Virgil's Aeneid",
+          "cost": 25,
+          "requires": ["BEN 210"],
+          "tables": [
+            {
+              "table": "T1",
+              "leader": "Ivy Chen",
+              "meets": { "days": ["T", "R"], "time": "18:30" },
+              "seats": 2,
+              "registered": ["S306"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MAC",
+      "name": "Macrina House",
+      "dean": {
+        "name": "Grace Kim",
+        "email": "gkim@kingsfield.example.edu",
+        "study": { "wing": "West", "room": 7 }
+      },
+      "seminars": [
+        {
+          "number": 230,
+          "title": "Dante's Inferno",
+          "cost": 5,
+          "requires": [],
+          "tables": [
+            {
+              "table": "T1",
+              "leader": "Grace Kim",
+              "meets": { "days": ["W"], "time": "13:00" },
+              "seats": 5,
+              "registered": ["S303", "S305"]
+            },
+            {
+              "table": "T2",
+              "leader": "Hana Sato",
+              "meets": { "days": ["M", "F"], "time": "09:30" },
+              "seats": 5,
+              "registered": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "students": {
+    "S301": { "name": "Ava Thompson", "home_house": "AUG", "track": "degree", "history": [] },
+    "S302": {
+      "name": "Ben Ortiz",
+      "home_house": "AUG",
+      "track": "auditor",
+      "history": [{ "seminar": "MAC 230", "stars": 3 }]
+    },
+    "S303": {
+      "name": "Chloe Nguyen",
+      "home_house": "MAC",
+      "track": "degree",
+      "history": [{ "seminar": "BEN 210", "stars": 5 }]
+    },
+    "S304": {
+      "name": "Diego Ruiz",
+      "home_house": "BEN",
+      "track": "auditor",
+      "history": [{ "seminar": "AUG 201", "stars": 2 }]
+    },
+    "S305": {
+      "name": "Emma Walsh",
+      "home_house": "AUG",
+      "track": "degree",
+      "history": [
+        { "seminar": "AUG 201", "stars": 5 },
+        { "seminar": "BEN 210", "stars": 4 }
+      ]
+    },
+    "S306": {
+      "name": "Farah Ali",
+      "home_house": "BEN",
+      "track": "degree",
+      "history": [{ "seminar": "BEN 210", "stars": 3 }]
+    }
+  }
+}

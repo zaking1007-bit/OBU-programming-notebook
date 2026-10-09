@@ -1,0 +1,182 @@
+{
+  "academy": "Redbud Classical Academy",
+  "season": "Fall 2026",
+  "campuses": [
+    {
+      "code": "NOR",
+      "name": "Norman",
+      "headmaster": {
+        "name": "Dana Whitfield",
+        "phone": "405-555-0141",
+        "office": { "floor": 2, "suite": "B" }
+      },
+      "subjects": [
+        {
+          "number": 110,
+          "title": "Latin I",
+          "fee": 20,
+          "requires": [],
+          "sections": [
+            {
+              "section": "A",
+              "tutor": "Kai Morales",
+              "schedule": { "days": ["M", "W"], "time": "08:00" },
+              "capacity": 3,
+              "enrolled": ["P101", "P102", "P104"]
+            },
+            {
+              "section": "B",
+              "tutor": "Dana Whitfield",
+              "schedule": { "days": ["T", "R"], "time": "13:30" },
+              "capacity": 4,
+              "enrolled": ["P103"]
+            }
+          ]
+        },
+        {
+          "number": 210,
+          "title": "Latin II",
+          "fee": 30,
+          "requires": ["NOR 110"],
+          "sections": [
+            {
+              "section": "A",
+              "tutor": "Kai Morales",
+              "schedule": { "days": ["M", "W", "F"], "time": "10:00" },
+              "capacity": 3,
+              "enrolled": ["P105"]
+            }
+          ]
+        },
+        {
+          "number": 150,
+          "title": "Formal Logic",
+          "fee": 15,
+          "requires": [],
+          "sections": [
+            {
+              "section": "A",
+              "tutor": "Priya Shah",
+              "schedule": { "days": ["T", "R"], "time": "08:30" },
+              "capacity": 5,
+              "enrolled": ["P102"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "EDM",
+      "name": "Edmond",
+      "headmaster": {
+        "name": "Luis Herrera",
+        "phone": "405-555-0177",
+        "office": { "floor": 1, "suite": "A" }
+      },
+      "subjects": [
+        {
+          "number": 120,
+          "title": "Euclid's Elements",
+          "fee": 25,
+          "requires": [],
+          "sections": [
+            {
+              "section": "A",
+              "tutor": "Jo Bennett",
+              "schedule": { "days": ["M", "W", "F"], "time": "12:00" },
+              "capacity": 4,
+              "enrolled": ["P101", "P106"]
+            },
+            {
+              "section": "B",
+              "tutor": "Luis Herrera",
+              "schedule": { "days": ["T", "R"], "time": "14:00" },
+              "capacity": 2,
+              "enrolled": ["P104", "P105"]
+            }
+          ]
+        },
+        {
+          "number": 320,
+          "title": "Classical Astronomy",
+          "fee": 40,
+          "requires": ["EDM 120"],
+          "sections": [
+            {
+              "section": "A",
+              "tutor": "Jo Bennett",
+              "schedule": { "days": ["T", "R"], "time": "10:00" },
+              "capacity": 2,
+              "enrolled": ["P106"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "SHW",
+      "name": "Shawnee",
+      "headmaster": {
+        "name": "Grace Okafor",
+        "phone": "405-555-0123",
+        "office": { "floor": 3, "suite": "C" }
+      },
+      "subjects": [
+        {
+          "number": 130,
+          "title": "Rhetoric",
+          "fee": 18,
+          "requires": [],
+          "sections": [
+            {
+              "section": "A",
+              "tutor": "Grace Okafor",
+              "schedule": { "days": ["M", "W", "F"], "time": "09:00" },
+              "capacity": 6,
+              "enrolled": ["P103", "P105"]
+            },
+            {
+              "section": "B",
+              "tutor": "Priya Shah",
+              "schedule": { "days": ["W"], "time": "15:00" },
+              "capacity": 6,
+              "enrolled": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pupils": {
+    "P101": { "name": "Alex Rivera", "home_campus": "NOR", "status": "full-time", "history": [] },
+    "P102": {
+      "name": "Bailey Kim",
+      "home_campus": "NOR",
+      "status": "part-time",
+      "history": [{ "subject": "NOR 150", "mark": 5 }]
+    },
+    "P103": {
+      "name": "Cameron Ellis",
+      "home_campus": "SHW",
+      "status": "full-time",
+      "history": [{ "subject": "NOR 110", "mark": 4 }]
+    },
+    "P104": { "name": "Drew Patel", "home_campus": "EDM", "status": "full-time", "history": [] },
+    "P105": {
+      "name": "Emerson Lee",
+      "home_campus": "NOR",
+      "status": "full-time",
+      "history": [
+        { "subject": "NOR 110", "mark": 5 },
+        { "subject": "EDM 120", "mark": 3 },
+        { "subject": "SHW 130", "mark": 4 }
+      ]
+    },
+    "P106": {
+      "name": "Finley Ortiz",
+      "home_campus": "EDM",
+      "status": "part-time",
+      "history": [{ "subject": "EDM 120", "mark": 4 }]
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "institute": "St. Jerome Institute of Ancient Languages",
+  "session": "Fall 2026",
+  "departments": [
+    {
+      "code": "LAT",
+      "name": "Latin",
+      "chair": {
+        "name": "Paul Mendes",
+        "phone": "918-555-0110",
+        "office": { "building": "Old Library", "room": 3 }
+      },
+      "courses": [
+        {
+          "number": 140,
+          "title": "Latin Grammar I",
+          "tuition": 85,
+          "prerequisites": [],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Lena Park",
+              "meets": { "days": ["T", "R"], "time": "18:00" },
+              "max": 4,
+              "enrolled": ["S201", "S202", "S203", "S204"]
+            },
+            {
+              "section": "02",
+              "instructor": "Paul Mendes",
+              "meets": { "days": ["M"], "time": "10:00" },
+              "max": 4,
+              "enrolled": []
+            }
+          ]
+        },
+        {
+          "number": 240,
+          "title": "Latin Grammar II",
+          "tuition": 95,
+          "prerequisites": ["LAT 140"],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Lena Park",
+              "meets": { "days": ["M", "W"], "time": "18:00" },
+              "max": 3,
+              "enrolled": ["S205"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "GRK",
+      "name": "Greek",
+      "chair": {
+        "name": "Nora Quinn",
+        "phone": "918-555-0144",
+        "office": { "building": "Chapel Hall", "room": 21 }
+      },
+      "courses": [
+        {
+          "number": 110,
+          "title": "Koine Greek I",
+          "tuition": 60,
+          "prerequisites": [],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Sam Ito",
+              "meets": { "days": ["W"], "time": "13:00" },
+              "max": 6,
+              "enrolled": ["S201"]
+            },
+            {
+              "section": "02",
+              "instructor": "Nora Quinn",
+              "meets": { "days": ["F"], "time": "09:00" },
+              "max": 6,
+              "enrolled": ["S202"]
+            }
+          ]
+        },
+        {
+          "number": 210,
+          "title": "The Greek New Testament",
+          "tuition": 120,
+          "prerequisites": ["GRK 110"],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Sam Ito",
+              "meets": { "days": ["T", "R"], "time": "10:00" },
+              "max": 2,
+              "enrolled": ["S203", "S205"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "HEB",
+      "name": "Hebrew",
+      "chair": {
+        "name": "Victor Hale",
+        "phone": "918-555-0182",
+        "office": { "building": "Scriptorium", "room": 2 }
+      },
+      "courses": [
+        {
+          "number": 150,
+          "title": "Biblical Hebrew I",
+          "tuition": 110,
+          "prerequisites": [],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Victor Hale",
+              "meets": { "days": ["M", "W", "F"], "time": "14:00" },
+              "max": 3,
+              "enrolled": ["S206"]
+            },
+            {
+              "section": "02",
+              "instructor": "Lena Park",
+              "meets": { "days": ["F"], "time": "17:00" },
+              "max": 3,
+              "enrolled": ["S205"]
+            }
+          ]
+        },
+        {
+          "number": 250,
+          "title": "Reading the Psalms",
+          "tuition": 130,
+          "prerequisites": ["HEB 150"],
+          "sections": [
+            {
+              "section": "01",
+              "instructor": "Victor Hale",
+              "meets": { "days": ["T", "R"], "time": "14:00" },
+              "max": 2,
+              "enrolled": ["S202"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scholars": {
+    "S201": { "name": "Mia Torres", "home_department": "LAT", "level": "college", "transcript": [] },
+    "S202": {
+      "name": "Jonah Reed",
+      "home_department": "HEB",
+      "level": "college",
+      "transcript": [{ "course": "HEB 150", "score": 82 }]
+    },
+    "S203": {
+      "name": "Priya Raman",
+      "home_department": "GRK",
+      "level": "college",
+      "transcript": [{ "course": "GRK 110", "score": 91 }]
+    },
+    "S204": { "name": "Leo Martin", "home_department": "LAT", "level": "secondary", "transcript": [] },
+    "S205": {
+      "name": "Sofia Bianchi",
+      "home_department": "GRK",
+      "level": "college",
+      "transcript": [
+        { "course": "LAT 140", "score": 88 },
+        { "course": "GRK 110", "score": 76 }
+      ]
+    },
+    "S206": {
+      "name": "Eli Brooks",
+      "home_department": "HEB",
+      "level": "secondary",
+      "transcript": [{ "course": "LAT 140", "score": 70 }]
+    }
+  }
+}
