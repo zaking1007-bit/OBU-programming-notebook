@@ -26,18 +26,25 @@ def load_data():
 
 def academy_name(data):
     """Return the name of the academy, e.g. "Redbud Classical Academy"."""
-    return None
+    return data["academy"]
 
 
 def campus_names(data):
     """Return a list of every campus's name, in the order they appear."""
-    return None
+
+    names = []
+
+    for campus in data["campuses"]:
+        names.append(campus["name"])
+    return 
 
 
 def find_campus(data, code):
     """Return the campus dict with this code (case-insensitive: "nor" works), or None."""
-    # Hint: "campuses" is a LIST, so you have to loop to find one.
-    return None
+    # Hint: "campuses" is a LIST, so you have to loop to find one
+    for campus in data["campuses"]:
+        if campus["code"].lower() == code.lower():
+            return campus
 
 
 def headmaster_office(data, code):
@@ -46,15 +53,25 @@ def headmaster_office(data, code):
     Return None if the campus does not exist.
     """
     # Hint: reuse find_campus(). The office is inside the headmaster.
-    return None
+    
+    for campus in data["campuses"]:
+            if campus["code"].lower() == code.lower():
+                office = campus["headmaster"]["office"]
+                return (f"Floor {office['floor']}, Suite {office['suite']}")
 
 
 def pupil_name(data, pupil_id):
     """Return the pupil's name, or None if there is no such pupil."""
     # Hint: "pupils" is a DICT keyed by id, so no loop is needed.
     #       dict.get(key) returns None instead of raising KeyError.
-    return None
+    pupil = data["pupils"].get(pupil_id)
 
+    if pupil is None:
+        return None 
+    
+    else: 
+        return pupil["name"]
+   
 
 # ---------------------------------------------------------------------------
 # Level 2: building and parsing ids
@@ -66,7 +83,15 @@ def subject_ids(data, code):
     Return an empty list if the campus does not exist.
     """
     # Hint: an id is not stored anywhere. Build it: campus code + " " + subject number.
-    return None
+
+    ids = [] # empty box to collect all the answers
+
+    for campus in data["campuses"]: # campus is an temporary value  that lets us pick one campus from the list of campuses 
+        if campus["code"] == code: # if the code of our specified campus matches the specified "code"
+            for subject in campus["subjects"]: # get one specific subject from "subjects" (which are within the campus)
+                ids.append(f"{campus['code']} {subject['number']}") # add the campus Code and subject numnber to the "ids" variable to collect the right things 
+        
+    return ids
 
 
 def find_subject(data, subject_id):
@@ -75,20 +100,39 @@ def find_subject(data, subject_id):
     Careful: "number" is an int in the data, but the id is a string.
     Return None for ids that aren't two words, like "EDM320".
     """
-    return None
+    parts = subject_id.split() # splits the subject id in two so then we can check if the ID and Number match 
+
+    if len(parts) != 2: # checks if the subject_id is in the correct format (line 101)
+        return None
+
+    for campus in data["campuses"]: # find one camput in the list of campuses. "campus" stores the one campus that we are in 
+        if campus["code"] == parts[0]: # if the code in split sunject idea (first "part") is the same as the code we are looking for:
+            for subject in campus["subjects"]: # find the subject in the desired campus 
+                if subject["number"] == int(parts[1]): # make sure that the subject numbner is not a string because it is a number in the JSON 
+                    return subject # subject is storing the value 
 
 
 def section_days(data, subject_id, section_id):
     """Return the list of days a section meets, e.g. section_days(data, "NOR 110", "B") -> ["T", "R"].
-
     Return None if the subject or section does not exist.
     """
+    subject = find_subject(data, subject_id) # calls the previous function so that I do not have to write all the code to split the subject_id again
+
+    if subject is None: # if subject does not exist, return none 
+        return None
+
+    # we have already found the correct subject through the use of "find_subject"
+    for section in subject["sections"]: # "section" is now one section dictionary
+        if section["section"] == section_id: # if the one section matches the prompted section: 
+            return section["schedule"]["days"] # days is within schedule in the JSON 
     return None
 
 
 def seats_left(cls):
     """Given ONE section dict, return how many open spots it has."""
-    return None
+    open_spots = cls["capacity"] - len(cls["enrolled"])
+    return open_spots
+    
 
 
 # ---------------------------------------------------------------------------
