@@ -1,0 +1,211 @@
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "school.json"
+
+
+def load_school():
+    """Read data/school.json and return it as a Python dict."""
+    with open(DATA_FILE) as f:
+        return json.load(f)
+
+
+app = FastAPI()
+
+# All of the academy's data lives in this one nested dict. Always read and write
+# through `school` directly -- don't copy pieces of it into other globals.
+school = load_school()
+
+
+# ===========================================================================
+# Helpers (provided)
+# ===========================================================================
+
+def find_campus(code):
+    """Return the campus dict whose "code" matches (case-insensitive), or None.
+
+    Also None when code isn't a string (for example, null in a JSON body).
+    """
+    if not isinstance(code, str):
+        return None
+    for campus in school["campuses"]:
+        if campus["code"] == code.upper():
+            return campus
+    return None
+
+
+def subject_id(campus, subject):
+    """Build the id string for a subject, e.g. "NOR 110"."""
+    return f"{campus['code']} {subject['number']}"
+
+
+def seats_left(cls):
+    """Return how many open spots one section has."""
+    return cls["capacity"] - len(cls["enrolled"])
+
+
+def is_whole_number(value, low, high=None):
+    """True when value is a whole number from low to high (no upper limit if high is None).
+
+    JSON true and false arrive as Python True and False, which Python also counts
+    as ints. This returns False for them.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        return False
+    return value >= low and (high is None or value <= high)
+
+# ===========================================================================
+# Examples (provided)
+# ===========================================================================
+
+@app.get("/")
+def read_root():
+    return {"academy": school["academy"], "season": school["season"]}
+
+
+@app.get("/campuses")
+def list_campuses():
+    campuses = []
+    for campus in school["campuses"]:
+        campuses.append({"code": campus["code"], "name": campus["name"]})
+    return {"count": len(campuses), "campuses": campuses}
+
+
+@app.post("/echo")
+def echo(body: dict):
+    """Returns whatever JSON body you send. Use it to experiment with curl."""
+    return {"you_sent": body, "keys": list(body.keys())}
+
+
+# ===========================================================================
+# PART 1 -- IN CLASS (50 minutes, 40 points)
+#
+# Upload this file to Canvas before you leave class. Part 1 is graded from
+# that upload.
+# ===========================================================================
+
+# ---- A1 (8 points) --------------------------------------------------------
+@app.get("/campuses/{code}")
+def get_campus(code: str):
+    """Summarize one campus.
+
+    GET /campuses/NOR ->
+        {"code": "NOR", "name": "Norman", "headmaster": "Dana Whitfield",
+         "phone": "405-555-0141", "office": "Floor 2, Suite B",
+         "subjects": 3, "sections": 4}
+
+    "subjects" is how many subjects the campus has.
+    "sections" is how many sections there are across ALL of its subjects.
+    404 if the campus does not exist.
+    """
+    raise HTTPException(status_code=501, detail="Not implemented yet")
+
+
+# ---- A2 (8 points) --------------------------------------------------------
+@app.get("/campuses/{code}/subjects/{number}")
+def get_subject(code: str, number: int):
+    """Show one subject and its sections.
+
+    GET /campuses/NOR/subjects/110 ->
+        {"id": "NOR 110", "title": "Latin I", "fee": 20, "requires": [],
+         "sections": [
+            {"section": "A", "tutor": "Kai Morales", "days": ["M", "W"],
+             "time": "08:00", "seats_left": 0},
+            ...
+         ]}
+
+    404 if the campus does not exist, or the campus has no subject with that number.
+    (Notice that `number` is typed as int. What does FastAPI do with /subjects/latin?)
+    """
+    raise HTTPException(status_code=501, detail="Not implemented yet")
+
+
+# ---- A3 (12 points) -------------------------------------------------------
+@app.get("/pupils/{pupil_id}/sections")
+def get_pupil_sections(pupil_id: str):
+    """Find every section a pupil is enrolled for, at any campus.
+
+    GET /pupils/P105/sections ->
+        {"pupil_id": "P105", "name": "Emerson Lee", "total_fees": 73,
+         "sections": [
+            {"subject": "NOR 210", "title": "Latin II", "section": "A",
+             "days": ["M", "W", "F"], "time": "10:00"},
+            ...
+         ]}
+
+    "total_fees" is the sum of the subject fee for each section.
+    404 if the pupil does not exist.
+    """
+    raise HTTPException(status_code=501, detail="Not implemented yet")
+
+
+# ---- A4 (12 points) -------------------------------------------------------
+@app.post("/sections/search")
+def search_sections(criteria: dict):
+    """Search every section using filters sent in the JSON body.
+
+    Body:
+        {"day": "T",            # required: one of "M", "T", "W", "R", "F"
+         "max_fee": 25,         # optional: skip subjects whose fee is higher
+         "open_only": true,     # optional, default false: skip full sections
+         "campus": "NOR"}          # optional, default: all campuses
+
+    A section matches when it meets on "day" (and passes every optional filter).
+    Keep the results in the order they appear in the data.
+
+    Response:
+        {"count": 1,
+         "results": [
+            {"subject": "SHW 130", "title": "Rhetoric", "section": "B",
+             "tutor": "Priya Shah", "time": "15:00", "fee": 18, "seats_left": 6}
+         ]}
+
+    400 if "day" is missing or is not one of the five day letters.
+    """
+    raise HTTPException(status_code=501, detail="Not implemented yet")
+
+
+# ===========================================================================
+# PART 2 -- TAKE-HOME (60 points). See the README for every spec.
+# ===========================================================================
+
+# ---- B1 (10 points) -------------------------------------------------------
+def find_subject(pid):
+    """Given an id like "EDM 320", return that subject's dict, or None.
+
+    The campus code part is case-insensitive ("edm 320" works).
+    Return None for ids that aren't strings, or aren't two words, like "EDM320".
+    """
+    return None
+
+
+@app.post("/enrollments", status_code=201)
+def enroll(request: dict):
+    """Enroll a pupil in a section.
+
+    Body:     {"pupil_id": "P103", "subject": "NOR 150", "section": "A"}
+    Response: {"pupil_id": "P103", "subject": "NOR 150", "section": "A",
+               "seats_left": 3}
+
+    Check in this order:
+        400  any of the three fields is missing
+        404  pupil, subject, or section not found
+        403  the pupil's status is "part-time" and the subject is not at their home_campus
+        409  pupil is already enrolled for that section
+        409  section is full
+    Otherwise append the pupil id to the section's "enrolled" list.
+    """
+    raise HTTPException(status_code=501, detail="Not implemented yet")
+
+
+# ---- Write these at the bottom of this file (specs in the README) ----------
+#
+#   B2  POST /pupils                                     (10 points)
+#   B3  GET  /tutors                                    ( 8 points)
+#   B4  POST /reports/subjects                            ( 8 points)
+#   C1  GET  /sections           query parameters + find_sections()   ( 8 points)
+#   C2  waitlist in /enrollments + DELETE .../enrollments/{pupil_id}       (10 points)
+#   C3  your own tests in tests/test_mine.py                        ( 6 points)
+# ===========================================================================

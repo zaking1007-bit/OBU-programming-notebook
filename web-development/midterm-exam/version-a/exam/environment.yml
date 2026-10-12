@@ -1,0 +1,11 @@
+name: web-midterm
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - fastapi
+      - uvicorn[standard]
+      - pytest
+      - httpx
