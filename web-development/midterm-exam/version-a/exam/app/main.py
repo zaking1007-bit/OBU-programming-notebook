@@ -100,18 +100,25 @@ def get_campus(code: str):
     "sections" is how many sections there are across ALL of its subjects.
     404 if the campus does not exist.
     """
-    total_sections = 0 
-
     for campus in school["campuses"]:
-        if campus["code"] == code:
+        if campus["code"].lower() == code.lower():
+
             total_subjects = len(campus["subjects"])
+            total_sections = 0
+
             for subject in campus["subjects"]:
-                 total_sections += len(subject["sections"])
+                total_sections += len(subject["sections"])
+
             return {
-                    "code": code, "name": campus["name"], "headmaster": campus["headmaster"]["name"],
-                    "phone": campus["headmaster"]["phone"], "office": f"Floor {campus['headmaster']['office']['floor']}, Suite {campus['headmaster']['office']['suite']}",
-                    "subjects": total_subjects, "sections": total_sections
-                    } 
+                "code": campus["code"],
+                "name": campus["name"],
+                "headmaster": campus["headmaster"]["name"],
+                "phone": campus["headmaster"]["phone"],
+                "office": f"Floor {campus['headmaster']['office']['floor']}, Suite {campus['headmaster']['office']['suite']}",
+                "subjects": total_subjects,
+                "sections": total_sections
+            }
+
     raise HTTPException(status_code=404, detail="Campus does not exist")
     
 
@@ -131,7 +138,37 @@ def get_subject(code: str, number: int):
     404 if the campus does not exist, or the campus has no subject with that number.
     (Notice that `number` is typed as int. What does FastAPI do with /subjects/latin?)
     """
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    for campus in school["campuses"]:
+        if campus["code"].lower() == code.lower():
+            for subject in campus["subjects"]:
+                if subject["number"] == number:
+                    section_list = []
+                    for section in subject["sections"]:
+                        capacity = section["capacity"]
+                        enrolled = section["enrolled"]
+                        seats_left = capacity - len(enrolled)
+
+                        section_info = {
+                            "section": section["section"],
+                            "tutor": section["tutor"],
+                            "days": section["schedule"]["days"],
+                            "time": section["schedule"]["time"],
+                            "seats_left": seats_left
+                        }
+                        section_list.append(section_info)
+
+                    return {
+                        "id": campus["code"] + " " + str(subject["number"]),
+                        "title": subject["title"],
+                        "fee": subject["fee"],
+                        "requires": subject["requires"],
+                        "sections": section_list
+                    }
+
+            raise HTTPException(status_code=404, detail="Subject not found")
+
+    raise HTTPException(status_code=404, detail="Campus not found")
+
 
 
 # ---- A3 (12 points) -------------------------------------------------------
@@ -150,7 +187,37 @@ def get_pupil_sections(pupil_id: str):
     "total_fees" is the sum of the subject fee for each section.
     404 if the pupil does not exist.
     """
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    if pupil_id not in school["pupils"]:
+        raise HTTPException(status_code=404, detail="Pupil does not exist")
+
+    pupil = school["pupils"][pupil_id]
+
+    total_fees = 0
+    section_list = []
+
+    for campus in school["campuses"]:
+        for subject in campus["subjects"]:
+            for section in subject["sections"]:
+
+                if pupil_id in section["enrolled"]:
+                    total_fees += subject["fee"]
+
+                    section_info = {
+                        "subject": campus["code"] + " " + str(subject["number"]),
+                        "title": subject["title"],
+                        "section": section["section"],
+                        "days": section["schedule"]["days"],
+                        "time": section["schedule"]["time"]
+                    }
+
+                    section_list.append(section_info)
+
+    return {
+        "pupil_id": pupil_id,
+        "name": pupil["name"],
+        "total_fees": total_fees,
+        "sections": section_list
+    }
 
 
 # ---- A4 (12 points) -------------------------------------------------------
@@ -176,7 +243,59 @@ def search_sections(criteria: dict):
 
     400 if "day" is missing or is not one of the five day letters.
     """
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    if "day" not in criteria:
+        raise HTTPException(status_code=400, detail="Invalid day")
+
+    day = criteria["day"]
+
+    if day not in ["M", "T", "W", "R", "F"]:
+        raise HTTPException(status_code=400, detail="Invalid day")
+
+    max_fee = criteria.get("max_fee")
+    open_only = criteria.get("open_only", False)
+    campus_filter = criteria.get("campus")
+
+    results = []
+
+    for campus in school["campuses"]:
+
+        if campus_filter is not None:
+            if campus["code"].lower() != campus_filter.lower():
+                continue
+
+        for subject in campus["subjects"]:
+
+            if max_fee is not None:
+                if subject["fee"] > max_fee:
+                    continue
+
+            for section in subject["sections"]:
+
+                if day not in section["schedule"]["days"]:
+                    continue
+
+                seats_left = section["capacity"] - len(section["enrolled"])
+
+                if open_only == True:
+                    if seats_left <= 0:
+                        continue
+
+                section_info = {
+                    "subject": campus["code"] + " " + str(subject["number"]),
+                    "title": subject["title"],
+                    "section": section["section"],
+                    "tutor": section["tutor"],
+                    "time": section["schedule"]["time"],
+                    "fee": subject["fee"],
+                    "seats_left": seats_left
+                }
+
+                results.append(section_info)
+
+    return {
+        "count": len(results),
+        "results": results
+    }
 
 
 # ===========================================================================
