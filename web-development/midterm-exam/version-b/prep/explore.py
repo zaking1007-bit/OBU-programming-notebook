@@ -26,17 +26,23 @@ def load_data():
 
 def college_name(data):
     """Return the name of the college, e.g. "Kingsfield College Great Books Program"."""
-    return None
+    # Top-level JSON key: "college" stores the school name as a string.
+    return data["college"]
 
 
 def house_names(data):
     """Return a list of every house's name, in the order they appear."""
-    return None
+    # "houses" is a list of house dictionaries, so we pull the "name" field from each one.
+    return [house["name"] for house in data["houses"]]
 
 
 def find_house(data, code):
     """Return the house dict with this code (case-insensitive: "aug" works), or None."""
     # Hint: "houses" is a LIST, so you have to loop to find one.
+    # Check each house's code against the requested code, ignoring case differences.
+    for house in data["houses"]:
+        if house["code"].lower() == code.lower():
+            return house
     return None
 
 
@@ -46,14 +52,25 @@ def dean_study(data, code):
     Return None if the house does not exist.
     """
     # Hint: reuse find_house(). The study is inside the dean.
-    return None
+    # Find the matching house first; if it is missing, return None immediately.
+    house = find_house(data, code)
+    if house is None:
+        return None
+
+    # The dean's office location is nested under: house -> dean -> study.
+    study = house["dean"]["study"]
+    return f"{study['wing']} Wing, Room {study['room']}"
 
 
 def student_name(data, student_id):
     """Return the student's name, or None if there is no such student."""
     # Hint: "students" is a DICT keyed by id, so no loop is needed.
     #       dict.get(key) returns None instead of raising KeyError.
-    return None
+    # Access the student dict by its unique ID; if it is not there, return None.
+    student = data["students"].get(student_id)
+    if student is None:
+        return None
+    return student["name"]
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +83,16 @@ def seminar_ids(data, code):
     Return an empty list if the house does not exist.
     """
     # Hint: an id is not stored anywhere. Build it: house code + " " + seminar number.
-    return None
+    # Find the house first; if it does not exist, return an empty list.
+    house = find_house(data, code)
+    if house is None:
+        return []
+
+    # Each seminar ID is built from the house code and the seminar number.
+    ids = []
+    for seminar in house["seminars"]:
+        ids.append(f"{house['code']} {seminar['number']}")
+    return ids
 
 
 def find_seminar(data, seminar_id):
@@ -75,6 +101,17 @@ def find_seminar(data, seminar_id):
     Careful: "number" is an int in the data, but the id is a string.
     Return None for ids that aren't two words, like "NWS310".
     """
+    # Split the seminar ID into the house code and seminar number.
+    parts = seminar_id.split()
+    if len(parts) != 2:
+        return None
+
+    # Look through every house and every seminar to match the requested course ID.
+    for house in data["houses"]:
+        if house["code"] == parts[0]:
+            for seminar in house["seminars"]:
+                if seminar["number"] == int(parts[1]):
+                    return seminar
     return None
 
 
@@ -83,12 +120,22 @@ def table_days(data, seminar_id, table_id):
 
     Return None if the seminar or table does not exist.
     """
+    # Get the seminar by its ID, then scan its tables for the right table label.
+    seminar = find_seminar(data, seminar_id)
+    if seminar is None:
+        return None
+
+    for table in seminar["tables"]:
+        if table["table"] == table_id:
+            # The schedule is nested under: table -> meets -> days.
+            return table["meets"]["days"]
     return None
 
 
 def seats_left(table):
     """Given ONE table dict, return how many open seats it has."""
-    return None
+    # The number of open seats is total seat capacity minus the number of registered students.
+    return table["seats"] - len(table["registered"])
 
 
 # ---------------------------------------------------------------------------
@@ -100,24 +147,55 @@ def student_stars(data, student_id, seminar_id):
 
     None if the student does not exist or never rated that seminar.
     """
+    # Look up the student and then scan their history for the requested seminar.
+    student = data["students"].get(student_id)
+    if student is None:
+        return None
+
+    for record in student["history"]:
+        if record["seminar"] == seminar_id:
+            return record["stars"]
+
     return None
 
 
 def total_seats(data, code):
     """Return the total seats in every table at one house (0 if the house does not exist)."""
     # Hint: two nested loops: seminars -> tables.
-    return None
+    # Find the house first, then add the seat count for every table in every seminar.
+    house = find_house(data, code)
+    if house is None:
+        return 0
+
+    total = 0
+    for seminar in house["seminars"]:
+        for table in seminar["tables"]:
+            total += table["seats"]
+    return total
 
 
 def student_table_count(data, student_id):
     """Return how many tables (at any house) a student is registered for."""
     # Hint: three nested loops: houses -> seminars -> tables.
-    return None
+    # Walk the full dataset and count each table where the student appears in "registered".
+    count = 0
+    for house in data["houses"]:
+        for seminar in house["seminars"]:
+            for table in seminar["tables"]:
+                if student_id in table["registered"]:
+                    count += 1
+    return count
 
 
 def leader_names(data):
     """Return every table leader's name, each name once, sorted alphabetically."""
-    return None
+    # Use a set to deduplicate names, then sort the final unique list.
+    names = set()
+    for house in data["houses"]:
+        for seminar in house["seminars"]:
+            for table in seminar["tables"]:
+                names.add(table["leader"])
+    return sorted(names)
 
 
 def tables_on_day(data, day):
@@ -125,7 +203,14 @@ def tables_on_day(data, day):
 
     Keep the order they appear in the data.
     """
-    return None
+    # Search every table and keep the ones whose days include the requested day.
+    tables = []
+    for house in data["houses"]:
+        for seminar in house["seminars"]:
+            for table in seminar["tables"]:
+                if day in table["meets"]["days"]:
+                    tables.append(f'{house["code"]} {seminar["number"]} {table["table"]}')
+    return tables
 
 
 def average_stars(data, seminar_id):
@@ -134,7 +219,20 @@ def average_stars(data, seminar_id):
     Stars live in each student's "history". Return None if nobody rated it.
     """
     # Hint: loop over data["students"].values().
-    return None
+    # Sum all star ratings for the requested seminar, then divide by the number of ratings.
+    total = 0
+    count = 0
+
+    for student in data["students"].values():
+        for record in student.get("history", []):
+            if record.get("seminar") == seminar_id:
+                total += record["stars"]
+                count += 1
+
+    if count == 0:
+        return None
+
+    return round(total / count, 1)
 
 
 if __name__ == "__main__":

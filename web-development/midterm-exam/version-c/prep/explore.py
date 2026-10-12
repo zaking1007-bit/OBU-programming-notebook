@@ -26,17 +26,23 @@ def load_data():
 
 def institute_name(data):
     """Return the name of the institute, e.g. "St. Jerome Institute of Ancient Languages"."""
-    return None
+    # The institute name is stored directly at the top level of the JSON dict.
+    return data["institute"]
 
 
 def department_names(data):
     """Return a list of every department's name, in the order they appear."""
-    return None
+    # "departments" is a list, so we gather each department's "name" in order.
+    return [department["name"] for department in data["departments"]]
 
 
 def find_department(data, code):
     """Return the department dict with this code (case-insensitive: "lat" works), or None."""
     # Hint: "departments" is a LIST, so you have to loop to find one.
+    # Compare case-insensitively so both "LAT" and "lat" work.
+    for department in data["departments"]:
+        if department["code"].lower() == code.lower():
+            return department
     return None
 
 
@@ -46,14 +52,22 @@ def chair_office(data, code):
     Return None if the department does not exist.
     """
     # Hint: reuse find_department(). The office is inside the chair.
-    return None
+    department = find_department(data, code)
+    if department is None:
+        return None
+
+    office = department["chair"]["office"]
+    return f"{office['building']}, Room {office['room']}"
 
 
 def scholar_name(data, scholar_id):
     """Return the scholar's name, or None if there is no such scholar."""
     # Hint: "scholars" is a DICT keyed by id, so no loop is needed.
     #       dict.get(key) returns None instead of raising KeyError.
-    return None
+    scholar = data["scholars"].get(scholar_id)
+    if scholar is None:
+        return None
+    return scholar["name"]
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +80,14 @@ def course_ids(data, code):
     Return an empty list if the department does not exist.
     """
     # Hint: an id is not stored anywhere. Build it: department code + " " + course number.
-    return None
+    department = find_department(data, code)
+    if department is None:
+        return []
+
+    ids = []
+    for course in department["courses"]:
+        ids.append(f"{department['code']} {course['number']}")
+    return ids
 
 
 def find_course(data, course_id):
@@ -75,6 +96,16 @@ def find_course(data, course_id):
     Careful: "number" is an int in the data, but the id is a string.
     Return None for ids that aren't two words, like "GLS250".
     """
+    # Split the id into its department code and number, then compare to the JSON data.
+    parts = course_id.split()
+    if len(parts) != 2:
+        return None
+
+    for department in data["departments"]:
+        if department["code"] == parts[0]:
+            for course in department["courses"]:
+                if course["number"] == int(parts[1]):
+                    return course
     return None
 
 
@@ -83,12 +114,21 @@ def section_days(data, course_id, section_id):
 
     Return None if the course or section does not exist.
     """
+    # Find the course first, then look through that course's sections for the matching ID.
+    course = find_course(data, course_id)
+    if course is None:
+        return None
+
+    for section in course["sections"]:
+        if section["section"] == section_id:
+            return section["meets"]["days"]
     return None
 
 
 def openings(section):
     """Given ONE section dict, return how many open spots it has."""
-    return None
+    # Open seats = total seats "max" minus the number currently enrolled.
+    return section["max"] - len(section["enrolled"])
 
 
 # ---------------------------------------------------------------------------
@@ -100,24 +140,52 @@ def scholar_score(data, scholar_id, course_id):
 
     None if the scholar does not exist or has no score for that course.
     """
+    # Look up the scholar, then scan their transcript for the matching course.
+    scholar = data["scholars"].get(scholar_id)
+    if scholar is None:
+        return None
+
+    for record in scholar["transcript"]:
+        if record["course"] == course_id:
+            return record["score"]
     return None
 
 
 def department_capacity(data, code):
     """Return the total "max" of every section at one department (0 if the department does not exist)."""
     # Hint: two nested loops: courses -> sections.
-    return None
+    department = find_department(data, code)
+    if department is None:
+        return 0
+
+    total = 0
+    for course in department["courses"]:
+        for section in course["sections"]:
+            total += section["max"]
+    return total
 
 
 def scholar_section_count(data, scholar_id):
     """Return how many sections (at any department) a scholar is enrolled in."""
     # Hint: three nested loops: departments -> courses -> sections.
-    return None
+    count = 0
+    for department in data["departments"]:
+        for course in department["courses"]:
+            for section in course["sections"]:
+                if scholar_id in section["enrolled"]:
+                    count += 1
+    return count
 
 
 def instructor_names(data):
     """Return every instructor's name, each name once, sorted alphabetically."""
-    return None
+    # Collect names in a set to avoid duplicates, then sort the final list.
+    names = set()
+    for department in data["departments"]:
+        for course in department["courses"]:
+            for section in course["sections"]:
+                names.add(section["instructor"])
+    return sorted(names)
 
 
 def sections_on_day(data, day):
@@ -125,7 +193,13 @@ def sections_on_day(data, day):
 
     Keep the order they appear in the data.
     """
-    return None
+    sections = []
+    for department in data["departments"]:
+        for course in department["courses"]:
+            for section in course["sections"]:
+                if day in section["meets"]["days"]:
+                    sections.append(f'{department["code"]} {course["number"]} {section["section"]}')
+    return sections
 
 
 def average_score(data, course_id):
@@ -134,7 +208,18 @@ def average_score(data, course_id):
     Scores live in each scholar's "transcript". Return None if nobody has a score for it.
     """
     # Hint: loop over data["scholars"].values().
-    return None
+    total = 0
+    count = 0
+
+    for scholar in data["scholars"].values():
+        for record in scholar.get("transcript", []):
+            if record.get("course") == course_id:
+                total += record["score"]
+                count += 1
+
+    if count == 0:
+        return None
+    return round(total / count, 1)
 
 
 if __name__ == "__main__":
