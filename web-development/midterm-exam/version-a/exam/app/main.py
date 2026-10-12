@@ -100,8 +100,20 @@ def get_campus(code: str):
     "sections" is how many sections there are across ALL of its subjects.
     404 if the campus does not exist.
     """
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    total_sections = 0 
 
+    for campus in school["campuses"]:
+        if campus["code"] == code:
+            total_subjects = len(campus["subjects"])
+            for subject in campus["subjects"]:
+                 total_sections += len(subject["sections"])
+            return {
+                    "code": code, "name": campus["name"], "headmaster": campus["headmaster"]["name"],
+                    "phone": campus["headmaster"]["phone"], "office": f"Floor {campus['headmaster']['office']['floor']}, Suite {campus['headmaster']['office']['suite']}",
+                    "subjects": total_subjects, "sections": total_sections
+                    } 
+    raise HTTPException(status_code=404, detail="Campus does not exist")
+    
 
 # ---- A2 (8 points) --------------------------------------------------------
 @app.get("/campuses/{code}/subjects/{number}")
