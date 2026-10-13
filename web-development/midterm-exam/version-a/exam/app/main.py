@@ -392,3 +392,173 @@ def enroll(request: dict):
 #   C2  waitlist in /enrollments + DELETE .../enrollments/{pupil_id}       (10 points)
 #   C3  your own tests in tests/test_mine.py                        ( 6 points)
 # ===========================================================================
+
+
+# B2
+@app.post("/pupils", status_code=201)
+def add_pupil(body: dict):
+
+    # --- 400: required fields ---
+    for field in ["pupil_id", "name", "home_campus", "status"]:
+        if field not in body or body[field] is None or body[field] == "":
+            raise HTTPException(status_code=400, detail="missing " + field)
+
+    pupil_id = body["pupil_id"]
+    name = body["name"]
+    home_campus = str(body["home_campus"]).upper()
+    status = body["status"]
+
+    # --- 400: home_campus must be a real campus ---
+    found_campus = False
+    for campus in school["campuses"]:
+        if campus["code"] == home_campus:
+            found_campus = True
+
+    if found_campus == False:
+        raise HTTPException(status_code=400, detail="invalid home_campus")
+
+    # --- 400: status ---
+    if status != "part-time" and status != "full-time":
+        raise HTTPException(status_code=400, detail="invalid status")
+
+    # --- 400: history ---
+    if "history" in body and body["history"] is not None:
+        history = body["history"]
+    else:
+        history = []
+
+    if type(history) != list:
+        raise HTTPException(status_code=400, detail="history must be a list")
+
+    for item in history:
+        if type(item) != dict:
+            raise HTTPException(status_code=400, detail="invalid history item")
+        if "subject" not in item or "mark" not in item:
+            raise HTTPException(status_code=400, detail="invalid history item")
+
+        mark = item["mark"]
+        if is_whole_number(mark, 1, 5) == False:
+            raise HTTPException(status_code=400, detail="invalid mark")
+
+    # --- 409: already exists ---
+    if pupil_id in school["pupils"]:
+        raise HTTPException(status_code=409, detail="pupil_id already exists")
+
+    # --- all checks passed, now save ---
+    pupil = {
+        "name": name,
+        "home_campus": home_campus,
+        "status": status,
+        "history": history
+    }
+    school["pupils"][pupil_id] = pupil
+
+    return {"pupil_id": pupil_id, "pupil": pupil}
+# B3 
+@app.get("/tutors")
+def get_tutors():
+    tutors = []
+
+    for campus in school["campuses"]:
+        for subject in campus["subjects"]:
+            for section in subject["sections"]:
+                name = section["tutor"]
+
+                # look for this tutor in our list
+                tutor = None
+                for t in tutors:
+                    if t["name"] == name:
+                        tutor = t
+
+                # not there yet? make a new one
+                if tutor == None:
+                    tutor = {
+                        "name": name,
+                        "campuses": [],
+                        "sections": [],
+                        "total_enrolled": 0
+                    }
+                    tutors.append(tutor)
+
+                if campus["code"] not in tutor["campuses"]:
+                    tutor["campuses"].append(campus["code"])
+
+                subject_id = campus["code"] + " " + str(subject["number"])
+                tutor["sections"].append({
+                    "subject": subject_id,
+                    "section": section["section"]
+                })
+
+                tutor["total_enrolled"] = tutor["total_enrolled"] + len(section["enrolled"])
+
+    for tutor in tutors:
+        tutor["campuses"].sort()
+
+    tutors.sort(key=lambda t: t["name"])
+
+    return {"count": len(tutors), "tutors": tutors}
+
+# B4
+@app.post("/reports/subjects")
+def subject_report(body: dict):
+
+    # --- 400: subjects must be there and be a list ---
+    if "subjects" not in body:
+        raise HTTPException(status_code=400, detail="missing subjects")
+    if type(body["subjects"]) != list:
+        raise HTTPException(status_code=400, detail="subjects must be a list")
+
+    wanted = body["subjects"]
+    report = {}
+    unknown = []
+
+    for subject_id in wanted:
+
+        # find the subject
+        found = None
+        for campus in school["campuses"]:
+            for subject in campus["subjects"]:
+                full_id = campus["code"] + " " + str(subject["number"])
+                if full_id == subject_id:
+                    found = subject
+
+        if found == None:
+            unknown.append(subject_id)
+            continue
+
+        sections = 0
+        capacity = 0
+        enrolled = 0
+
+        for section in found["sections"]:
+            sections = sections + 1
+            capacity = capacity + section["capacity"]
+            enrolled = enrolled + len(section["enrolled"])
+
+        revenue = enrolled * found["fee"]
+
+        # average mark across all pupil histories
+        total_marks = 0
+        how_many = 0
+
+        for pupil_id in school["pupils"]:
+            pupil = school["pupils"][pupil_id]
+            for item in pupil["history"]:
+                if item["subject"] == subject_id:
+                    total_marks = total_marks + item["mark"]
+                    how_many = how_many + 1
+
+        if how_many == 0:
+            average_mark = None
+        else:
+            average_mark = round(total_marks / how_many, 1)
+
+        report[subject_id] = {
+            "sections": sections,
+            "capacity": capacity,
+            "enrolled": enrolled,
+            "revenue": revenue,
+            "average_mark": average_mark
+        }
+
+    return {"report": report, "unknown": unknown}
