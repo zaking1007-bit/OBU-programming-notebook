@@ -309,6 +309,27 @@ def find_subject(pid):
     The campus code part is case-insensitive ("edm 320" works).
     Return None for ids that aren't strings, or aren't two words, like "EDM320".
     """
+    if not isinstance(pid, str):
+        return None
+
+    parts = pid.split()
+
+    if len(parts) != 2:
+        return None
+
+    campus_code = parts[0]
+    number_text = parts[1]
+
+    try:
+        subject_number = int(number_text)
+    except ValueError:
+        return None
+
+    for campus in school["campuses"]:
+         if campus["code"].lower() == campus_code.lower():
+             for subject in campus["subjects"]:
+                 if subject["number"] == subject_number:
+                     return subject
     return None
 
 
@@ -328,7 +349,38 @@ def enroll(request: dict):
         409  section is full
     Otherwise append the pupil id to the section's "enrolled" list.
     """
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    for field in ("pupil_id", "subject", "section"):
+        if field not in request:
+            raise HTTPException(status_code=400, detail="Missing field")
+
+    pupil = school["pupils"].get(request["pupil_id"])
+    subject = find_subject(request["subject"])
+    if pupil is None or subject is None:
+        raise HTTPException(status_code=404, detail="Pupil or subject not found")
+
+    section = None
+    for s in subject["sections"]:
+        if s["section"] == request["section"]:
+            section = s
+    if section is None:
+        raise HTTPException(status_code=404, detail="Section not found")
+
+    campus_code = request["subject"].split()[0].upper()
+    if pupil["status"] == "part-time" and campus_code != pupil["home_campus"]:
+        raise HTTPException(status_code=403, detail="Not at home campus")
+
+    if request["pupil_id"] in section["enrolled"]:
+        raise HTTPException(status_code=409, detail="Already enrolled")
+    if seats_left(section) <= 0:
+        raise HTTPException(status_code=409, detail="Section is full")
+
+    section["enrolled"].append(request["pupil_id"])
+    return {
+        "pupil_id": request["pupil_id"],
+        "subject": f"{campus_code} {subject['number']}",
+        "section": section["section"],
+        "seats_left": seats_left(section),
+    }
 
 
 # ---- Write these at the bottom of this file (specs in the README) ----------
