@@ -34,8 +34,19 @@ def format_name_tag(first, last, role):
         str: A one-line name tag, or an error message if the first or last
         name is blank.
     """
-    # TODO: implement per PRD Problem 1
-    raise NotImplementedError
+    first = first.strip().capitalize()
+    last = last.strip().capitalize()
+    role = role.strip().title()
+
+    if first == "":
+        return "Error: First and last name are required."
+    if last == "":
+        return "Error: First and last name are required."
+
+    first_initial = first[0]
+    last_initial = last[0]
+
+    return f"Name Tag: {first} {last} | Role: {role} | Initials: {first_initial}.{last_initial}."
 
 
 def inspect_integer(num):
@@ -48,8 +59,28 @@ def inspect_integer(num):
         str: Multi-line string reporting value, sign, parity, last digit,
         whether it is a multiple of 3, and its cube.
     """
-    # TODO: implement per PRD Problem 2
-    raise NotImplementedError
+    last_digit = abs(num) % 10
+    cube = num * num * num
+
+    if num < 0:
+        sign = "Negative"
+    elif num > 0:
+        sign = "Positive"
+    else:
+        sign = "Zero"
+
+    if num % 3 == 0:
+        mult_3 = True 
+    else:
+        mult_3 = False
+
+    if num % 2 == 0:
+        parity = "Even"
+    else: 
+        parity = "Odd"
+
+    return f"Value: {num}\nSign: {sign}\nParity: {parity}\nLast Digit: {last_digit}\nMultiple of 3: {mult_3}\nCubed: {cube}"
+
 
 
 def search_report(text, target):
@@ -64,8 +95,21 @@ def search_report(text, target):
         whether text starts with target, and text with every occurrence of
         target uppercased; or an error message if target is empty.
     """
-    # TODO: implement per PRD Problem 3
-    raise NotImplementedError
+
+    if target == "":
+        return "Error: Search target cannot be empty."
+
+    char_count = len(text)
+    occurrences = text.count(target)
+    last_index = text.rfind(target)
+    highlighted = text.replace(target, target.upper())
+    start_target = text.startswith(target)
+
+    return (f"Character Count: {char_count}\n"
+        f"Occurrences: {occurrences}\n"
+        f"Last Index: {last_index}\n"
+        f"Starts With Target: {start_target}\n"
+        f"Highlighted: {highlighted}")
 
 
 def miles_to_kilometers(miles):
@@ -77,8 +121,8 @@ def miles_to_kilometers(miles):
     Returns:
         float: Distance in kilometers, rounded to 2 decimals.
     """
-    # TODO: implement per PRD Problem 4
-    raise NotImplementedError
+
+    return (round(miles * 1.609344, 2))
 
 
 def kilometers_to_miles(km):
@@ -90,8 +134,8 @@ def kilometers_to_miles(km):
     Returns:
         float: Distance in miles, rounded to 2 decimals.
     """
-    # TODO: implement per PRD Problem 4
-    raise NotImplementedError
+
+    return round(km / 1.609344, 2)
 
 
 # ---------------------------------------------------------------------------
@@ -110,10 +154,31 @@ def is_anagram(text1, text2):
         form those of text2; False otherwise (including when either phrase
         has no letters or digits).
     """
-    # TODO: implement per PRD Problem 5
-    raise NotImplementedError
+    text1 = text1.lower()
+    text2 = text2.lower()
 
+    cleaned_1 = ""
+    cleaned_2 = ""
 
+    for char in text1:
+        if char.isalnum():
+            cleaned_1 = cleaned_1 + char
+
+    for char in text2:
+        if char.isalnum():
+            cleaned_2 = cleaned_2 + char
+
+    if cleaned_1 == "":
+        return False
+    elif len(cleaned_1) != len(cleaned_2):
+        return False
+
+    for char in cleaned_1:
+        if cleaned_1.count(char) != cleaned_2.count(char):
+            return False
+    return True
+
+        
 def split_bill(subtotal, tip_percent, people):
     """Compute tip, total, and each person's share of a restaurant bill.
 
@@ -127,10 +192,17 @@ def split_bill(subtotal, tip_percent, people):
         per-person share rounded up to a whole dollar, or an error message
         if people is less than 1.
     """
-    # TODO: implement per PRD Problem 6
-    raise NotImplementedError
+    if people < 1:
+        return "Error: Number of people must be at least 1."
 
+    tip = subtotal * tip_percent / 100
+    total = subtotal + tip
+    per_person = total / people
+    per_person_rounded_up = math.ceil(per_person)
 
+    return f"Subtotal: ${subtotal:.2f}\nTip ({tip_percent}%): ${tip:.2f}\nTotal: ${total:.2f}\nPer Person: ${per_person:.2f}\nPer Person (rounded up): ${per_person_rounded_up}"
+
+    
 def encode_multitap(text):
     """Encode text as phone-keypad multi-tap presses.
 
@@ -143,7 +215,7 @@ def encode_multitap(text):
         "44 444 0 8 44 33 777 33").
     """
     # TODO: implement per PRD Problem 7
-    raise NotImplementedError
+    raise NotImplementedError   
 
 
 def decode_multitap(code):
