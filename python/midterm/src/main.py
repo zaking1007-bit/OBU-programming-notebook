@@ -214,8 +214,30 @@ def encode_multitap(text):
         a "0" group between words (e.g. "Hi there" ->
         "44 444 0 8 44 33 777 33").
     """
-    # TODO: implement per PRD Problem 7
-    raise NotImplementedError   
+    words = text.split()
+
+    if words == []:
+        return ""
+
+    result = []
+
+    for word_num in range(len(words)):
+        word = words[word_num].lower()
+
+        for letter in word:
+            keys = ("abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz")
+
+            for i in range(len(keys)):
+                if letter in keys[i]:
+                    digit = str(i + 2)
+                    presses = keys[i].find(letter) + 1
+                    result.append(digit * presses)
+                    break
+
+        if word_num != len(words) - 1:
+            result.append("0")
+
+    return " ".join(result)
 
 
 def decode_multitap(code):
@@ -229,8 +251,39 @@ def decode_multitap(code):
         str: The decoded lowercase words separated by single spaces, or an
         error message if any group is not a valid run of key presses.
     """
-    # TODO: implement per PRD Problem 7
-    raise NotImplementedError
+    groups = code.split()
+
+    if groups == []:
+        return ""
+
+    answer = ""
+
+    for group in groups:
+        if group == "0":
+            answer += " "
+        else:
+            if not group.isdigit():
+                return "Error: Invalid code."
+
+            first_digit = group[0]
+
+            if first_digit < "2" or first_digit > "9":
+                return "Error: Invalid code."
+
+            for digit in group:
+                if digit != first_digit:
+                    return "Error: Invalid code."
+
+            keys = ("abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz")
+            key_index = int(first_digit) - 2
+            letters = keys[key_index]
+
+            if len(group) > len(letters):
+                return "Error: Invalid code."
+
+            answer += letters[len(group) - 1]
+
+    return answer
 
 
 def triangle_report(a, b, c):
@@ -247,5 +300,32 @@ def triangle_report(a, b, c):
         Scalene), and whether it is a right triangle; or an error message
         if a side is not positive or the sides cannot form a triangle.
     """
-    # TODO: implement per PRD Problem 8
-    raise NotImplementedError
+    if a <= 0 or b <= 0 or c <= 0:
+        return "Error: Sides must be positive."
+
+    if a + b <= c or a + c <= b or b + c <= a:
+        return "Error: These sides cannot form a triangle."
+
+    perimeter = a + b + c
+
+    s = perimeter / 2
+    area = math.sqrt(s * (s - a) * (s - b) * (s - c))
+
+    if a == b and b == c:
+        triangle_type = "Equilateral"
+    elif a == b or a == c or b == c:
+        triangle_type = "Isosceles"
+    else:
+        triangle_type = "Scalene"
+
+    longest = max(a, b, c)
+    total = a + b + c
+    shortest = min(a, b, c)
+    middle = total - longest - shortest
+
+    if shortest ** 2 + middle ** 2 == longest ** 2:
+        right_triangle = "Yes"
+    else:
+        right_triangle = "No"
+
+    return f"Sides: {a}, {b}, {c}\nPerimeter: {perimeter}\nArea: {area:.2f}\nType: {triangle_type}\nRight Triangle: {right_triangle}"
