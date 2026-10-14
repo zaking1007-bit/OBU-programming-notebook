@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "school.json"
 
@@ -221,8 +221,7 @@ def get_pupil_sections(pupil_id: str):
 
 
 # ---- A4 (12 points) -------------------------------------------------------
-@app.post("/sections/search")
-def search_sections(criteria: dict):
+def find_sections(criteria: dict):
     """Search every section using filters sent in the JSON body.
 
     Body:
@@ -333,56 +332,6 @@ def find_subject(pid):
     return None
 
 
-@app.post("/enrollments", status_code=201)
-def enroll(request: dict):
-    """Enroll a pupil in a section.
-
-    Body:     {"pupil_id": "P103", "subject": "NOR 150", "section": "A"}
-    Response: {"pupil_id": "P103", "subject": "NOR 150", "section": "A",
-               "seats_left": 3}
-
-    Check in this order:
-        400  any of the three fields is missing
-        404  pupil, subject, or section not found
-        403  the pupil's status is "part-time" and the subject is not at their home_campus
-        409  pupil is already enrolled for that section
-        409  section is full
-    Otherwise append the pupil id to the section's "enrolled" list.
-    """
-    for field in ("pupil_id", "subject", "section"):
-        if field not in request:
-            raise HTTPException(status_code=400, detail="Missing field")
-
-    pupil = school["pupils"].get(request["pupil_id"])
-    subject = find_subject(request["subject"])
-    if pupil is None or subject is None:
-        raise HTTPException(status_code=404, detail="Pupil or subject not found")
-
-    section = None
-    for s in subject["sections"]:
-        if s["section"] == request["section"]:
-            section = s
-    if section is None:
-        raise HTTPException(status_code=404, detail="Section not found")
-
-    campus_code = request["subject"].split()[0].upper()
-    if pupil["status"] == "part-time" and campus_code != pupil["home_campus"]:
-        raise HTTPException(status_code=403, detail="Not at home campus")
-
-    if request["pupil_id"] in section["enrolled"]:
-        raise HTTPException(status_code=409, detail="Already enrolled")
-    if seats_left(section) <= 0:
-        raise HTTPException(status_code=409, detail="Section is full")
-
-    section["enrolled"].append(request["pupil_id"])
-    return {
-        "pupil_id": request["pupil_id"],
-        "subject": f"{campus_code} {subject['number']}",
-        "section": section["section"],
-        "seats_left": seats_left(section),
-    }
-
-
 # ---- Write these at the bottom of this file (specs in the README) ----------
 #
 #   B2  POST /pupils                                     (10 points)
@@ -398,7 +347,6 @@ def enroll(request: dict):
 @app.post("/pupils", status_code=201)
 def add_pupil(body: dict):
 
-    # --- 400: required fields ---
     for field in ["pupil_id", "name", "home_campus", "status"]:
         if field not in body or body[field] is None or body[field] == "":
             raise HTTPException(status_code=400, detail="missing " + field)
@@ -408,7 +356,6 @@ def add_pupil(body: dict):
     home_campus = str(body["home_campus"]).upper()
     status = body["status"]
 
-    # --- 400: home_campus must be a real campus ---
     found_campus = False
     for campus in school["campuses"]:
         if campus["code"] == home_campus:
@@ -417,11 +364,9 @@ def add_pupil(body: dict):
     if found_campus == False:
         raise HTTPException(status_code=400, detail="invalid home_campus")
 
-    # --- 400: status ---
     if status != "part-time" and status != "full-time":
         raise HTTPException(status_code=400, detail="invalid status")
 
-    # --- 400: history ---
     if "history" in body and body["history"] is not None:
         history = body["history"]
     else:
@@ -439,12 +384,10 @@ def add_pupil(body: dict):
         mark = item["mark"]
         if is_whole_number(mark, 1, 5) == False:
             raise HTTPException(status_code=400, detail="invalid mark")
-
-    # --- 409: already exists ---
+        
     if pupil_id in school["pupils"]:
         raise HTTPException(status_code=409, detail="pupil_id already exists")
 
-    # --- all checks passed, now save ---
     pupil = {
         "name": name,
         "home_campus": home_campus,
@@ -454,6 +397,7 @@ def add_pupil(body: dict):
     school["pupils"][pupil_id] = pupil
 
     return {"pupil_id": pupil_id, "pupil": pupil}
+
 # B3 
 @app.get("/tutors")
 def get_tutors():
@@ -464,13 +408,11 @@ def get_tutors():
             for section in subject["sections"]:
                 name = section["tutor"]
 
-                # look for this tutor in our list
                 tutor = None
                 for t in tutors:
                     if t["name"] == name:
                         tutor = t
 
-                # not there yet? make a new one
                 if tutor == None:
                     tutor = {
                         "name": name,
@@ -502,7 +444,6 @@ def get_tutors():
 @app.post("/reports/subjects")
 def subject_report(body: dict):
 
-    # --- 400: subjects must be there and be a list ---
     if "subjects" not in body:
         raise HTTPException(status_code=400, detail="missing subjects")
     if type(body["subjects"]) != list:
@@ -513,8 +454,6 @@ def subject_report(body: dict):
     unknown = []
 
     for subject_id in wanted:
-
-        # find the subject
         found = None
         for campus in school["campuses"]:
             for subject in campus["subjects"]:
@@ -537,7 +476,6 @@ def subject_report(body: dict):
 
         revenue = enrolled * found["fee"]
 
-        # average mark across all pupil histories
         total_marks = 0
         how_many = 0
 
@@ -562,3 +500,136 @@ def subject_report(body: dict):
         }
 
     return {"report": report, "unknown": unknown}
+
+# C1
+@app.post("/sections/search")
+def search_sections(criteria: dict):
+    """Search every section using filters sent in the JSON body."""
+
+    return find_sections(criteria)
+
+
+@app.get("/sections")
+def list_sections(
+    day: str,
+    max_fee: int | None = None,
+    open_only: bool = False,
+    campus: str | None = None,
+):
+    """Search every section using filters sent as query parameters."""
+
+    return find_sections({
+        "day": day,
+        "max_fee": max_fee,
+        "open_only": open_only,
+        "campus": campus,
+    })
+
+#C2
+@app.post("/enrollments", status_code=201)
+def add_enrollment(request: dict, response: Response):
+
+    for field in ("pupil_id", "subject", "section"):
+        if field not in request:
+            raise HTTPException(status_code=400, detail="Missing field")
+
+    want_waitlist = request.get("waitlist", False)
+    pupil_id = request["pupil_id"]
+    
+    pupil = school["pupils"].get(request["pupil_id"])
+    subject = find_subject(request["subject"])
+    if pupil is None or subject is None:
+        raise HTTPException(status_code=404, detail="Pupil or subject not found")
+    
+    section = None
+    for s in subject["sections"]:
+        if s["section"] == request["section"]:
+            section = s
+    if section is None:
+        raise HTTPException(status_code=404, detail="Section not found")
+    
+    campus_code = request["subject"].split()[0].upper()
+
+    if pupil["status"] == "part-time" and campus_code != pupil["home_campus"]:
+        raise HTTPException(status_code=403, detail="Not at home campus")
+    
+    if pupil_id in section["enrolled"]:
+        raise HTTPException(status_code=409, detail="Already enrolled")
+    
+    waitlist = section.get("waitlist", [])
+    if request["pupil_id"] in waitlist:
+        raise HTTPException(status_code=409, detail="Already on the waitlist")
+
+    missing = []
+    for required in subject["requires"]:
+        passed = False
+        for item in pupil["history"]:
+            if item["subject"] == required:
+                passed = True
+
+        if passed is False:
+            missing.append(required)
+        
+    if len(missing) > 0:
+        raise HTTPException(status_code=409, detail={"missing": missing})
+    
+    if seats_left(section) <= 0:
+        if want_waitlist is True:
+            waitlist.append(pupil_id)
+            section["waitlist"] = waitlist
+            response.status_code = 202
+            return {
+                "pupil_id": pupil_id,
+                "subject": f"{campus_code} {subject['number']}",
+                "section": section["section"],
+                "waitlist_position": len(waitlist),
+            }
+        else:
+            raise HTTPException(status_code=409, detail="Section is full")
+    
+    section["enrolled"].append(request["pupil_id"])
+    return {
+        "pupil_id": request["pupil_id"],
+        "subject": f"{campus_code} {subject['number']}",
+        "section": section["section"],
+        "seats_left": seats_left(section),
+    }
+
+@app.delete("/campuses/{code}/subjects/{number}/sections/{section_id}/enrollments/{pupil_id}")
+def cancel_enrollment(code: str, number: int, section_id: str, pupil_id: str):
+
+    subject = find_subject(code + " " + str(number))
+    if subject is None:
+        raise HTTPException(status_code=404, detail="Unknown campus or subject")
+
+    section = None
+    for s in subject["sections"]:
+        if s["section"] == section_id:
+            section = s
+    if section is None:
+        raise HTTPException(status_code=404, detail="Unknown section")
+
+    waitlist = section.get("waitlist", [])
+    promoted = None
+
+    if pupil_id in section["enrolled"]:
+        section["enrolled"].remove(pupil_id)
+
+        if len(waitlist) > 0:
+            promoted = waitlist.pop(0)
+            section["enrolled"].append(promoted)
+
+    elif pupil_id in waitlist:
+        waitlist.remove(pupil_id)
+
+    else:
+        raise HTTPException(status_code=404, detail="Pupil not enrolled or waitlisted")
+
+    section["waitlist"] = waitlist
+
+    return {
+        "removed": pupil_id,
+        "promoted": promoted,
+        "seats_left": seats_left(section),
+        "waitlist": waitlist,
+    }
