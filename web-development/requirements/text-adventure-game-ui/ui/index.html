@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OBU Campus Odyssey, a text-adventure game about making it to graduation.">
+    <meta name="color-scheme" content="light dark">
+    <title>OBU Campus Odyssey</title>
+    <link rel="stylesheet" href="app.css">
+    <!-- mock-api.js: an in-browser stand-in for the FastAPI game engine.
+         api.js: the file students edit to connect to FastAPI (FR-INT-01, FR-INT-02). -->
+    <script src="mock-api.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="app-shell">
+        <!-- ===== Header: brand, player status, global controls ===== -->
+        <header class="site-header">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">O</span>
+                <div>
+                    <p class="brand-title">OBU Campus Odyssey</p>
+                    <p class="brand-subtitle">Road to Graduation</p>
+                </div>
+            </div>
+
+            <section class="player-status" aria-label="Player status">
+                <div class="stat">
+                    <span class="stat-label">Player</span>
+                    <span class="stat-value" id="player-name">—</span>
+                </div>
+                <div class="stat stat-hp">
+                    <span class="stat-label" id="hp-label">Motivation (HP)</span>
+                    <span class="stat-value"><span id="hp-value">—</span> / <span id="hp-max">—</span></span>
+                    <div class="meter" aria-hidden="true"><div class="meter-fill" id="hp-bar"></div></div>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Chapel Credits</span>
+                    <span class="stat-value"><span id="credits-value">0</span> / 8</span>
+                    <ol class="credit-pips" id="credit-pips" aria-hidden="true"></ol>
+                </div>
+            </section>
+
+            <div class="header-actions">
+                <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false">
+                    <span aria-hidden="true">◐</span> Dark mode
+                </button>
+                <button type="button" class="btn btn-secondary" id="new-game">New game</button>
+            </div>
+        </header>
+
+        <!-- ===== Navigation: paths to adjacent landmarks (FR-NAV-04) ===== -->
+        <nav class="site-nav" aria-labelledby="nav-heading">
+            <h2 id="nav-heading" class="panel-heading">Paths from here</h2>
+            <p class="panel-note" id="nav-note" hidden>You can't leave during combat.</p>
+            <ul class="nav-list" id="nav-list"></ul>
+
+            <h2 class="panel-heading panel-heading-spaced">Campus map</h2>
+            <ul class="map-list" id="map-list"></ul>
+        </nav>
+
+        <!-- ===== Main: current room, enemy, combat console, log ===== -->
+        <main class="site-main" id="main-content" tabindex="-1">
+            <article class="room card" aria-labelledby="room-name">
+                <div class="room-banner" aria-hidden="true">
+                    <span class="room-banner-initials" id="room-initials"></span>
+                </div>
+                <div class="room-body">
+                    <p class="eyebrow">Current location</p>
+                    <h1 class="room-name" id="room-name" tabindex="-1">Loading campus…</h1>
+                    <p class="room-description" id="room-description"></p>
+
+                    <section class="room-section" aria-labelledby="room-items-heading">
+                        <div class="section-header">
+                            <h2 id="room-items-heading" class="section-heading">In this room</h2>
+                            <button type="button" class="btn btn-secondary btn-small" id="collect-all">Pick up all</button>
+                        </div>
+                        <p class="panel-note" id="guarded-note" hidden></p>
+                        <ul class="room-items" id="room-items"></ul>
+                    </section>
+
+                    <section class="room-section" id="enemy-section" aria-labelledby="enemy-heading" hidden>
+                        <h2 id="enemy-heading" class="section-heading">Enemy</h2>
+                        <div class="enemy-card">
+                            <div>
+                                <p class="enemy-name" id="enemy-name"></p>
+                                <p class="enemy-description" id="enemy-description"></p>
+                                <dl class="enemy-stats">
+                                    <div><dt>HP</dt><dd id="enemy-hp"></dd></div>
+                                    <div><dt>Attack</dt><dd id="enemy-attack"></dd></div>
+                                    <div><dt>Weak against</dt><dd id="enemy-weakness"></dd></div>
+                                </dl>
+                            </div>
+                            <button type="button" class="btn btn-danger" id="start-combat">Start combat</button>
+                        </div>
+                    </section>
+
+                    <section class="room-section" id="graduate-section" aria-labelledby="graduate-heading" hidden>
+                        <h2 id="graduate-heading" class="section-heading">Registrar's Office</h2>
+                        <p class="panel-note">Graduating requires 8 Chapel Credits and the Diploma Application.</p>
+                        <button type="button" class="btn btn-primary" id="graduate">Graduate</button>
+                    </section>
+                </div>
+            </article>
+
+            <!-- The combat console is cloned from #tpl-combat while a fight is active. -->
+            <div id="combat-slot"></div>
+
+            <section class="card log" aria-labelledby="log-heading">
+                <h2 id="log-heading" class="section-heading">Adventure log</h2>
+                <ol class="log-list" id="log-list" aria-live="polite" aria-relevant="additions"></ol>
+            </section>
+        </main>
+
+        <!-- ===== Aside: inventory (FR-INV-01..03) ===== -->
+        <aside class="site-aside" aria-labelledby="inventory-heading">
+            <h2 id="inventory-heading" class="panel-heading">Inventory <span class="count" id="inventory-count">0</span></h2>
+            <p class="panel-note" id="inventory-empty">Your backpack is empty. Pick up items you find around campus.</p>
+            <ul class="inventory-grid" id="inventory-grid"></ul>
+        </aside>
+
+        <!-- ===== Footer ===== -->
+        <footer class="site-footer">
+            <p>OBU Campus Odyssey · CIS 2623 Web Development</p>
+            <p id="data-mode"></p>
+        </footer>
+    </div>
+
+    <!-- ===== End-of-game dialogs (filled from templates) ===== -->
+    <dialog class="end-dialog" id="end-dialog" aria-labelledby="end-title"></dialog>
+
+    <!-- ===================== Templates ===================== -->
+
+    <template id="tpl-nav-item">
+        <li><button type="button" class="nav-button"><span class="nav-arrow" aria-hidden="true">→</span> <span class="nav-label"></span></button></li>
+    </template>
+
+    <template id="tpl-room-item">
+        <li class="room-item">
+            <span class="item-glyph" aria-hidden="true"></span>
+            <span class="room-item-name"></span>
+            <button type="button" class="btn btn-secondary btn-small">Pick up</button>
+        </li>
+    </template>
+
+    <template id="tpl-inventory-item">
+        <li class="inventory-item">
+            <div class="inventory-item-top">
+                <span class="item-glyph" aria-hidden="true"></span>
+                <span class="type-badge"></span>
+            </div>
+            <h3 class="inventory-item-name"></h3>
+            <p class="inventory-item-description"></p>
+            <div class="inventory-item-actions">
+                <button type="button" class="btn btn-primary btn-small" data-action="use">Use</button>
+                <button type="button" class="btn btn-ghost btn-small" data-action="drop">Drop</button>
+            </div>
+        </li>
+    </template>
+
+    <!-- Combat console (FR-CMB-02). Driven by POST /api/combat/turn/{username} in Milestone 5. -->
+    <template id="tpl-combat">
+        <section class="card combat" aria-labelledby="combat-heading">
+            <div class="section-header">
+                <h2 id="combat-heading" class="section-heading">Combat: <span class="combat-enemy-name"></span></h2>
+                <span class="badge badge-danger">In combat</span>
+            </div>
+            <div class="combatants">
+                <div class="combatant">
+                    <span class="stat-label">You</span>
+                    <span class="stat-value"><span class="combat-player-hp"></span> HP</span>
+                    <div class="meter" aria-hidden="true"><div class="meter-fill combat-player-bar"></div></div>
+                </div>
+                <span class="versus" aria-hidden="true">vs</span>
+                <div class="combatant">
+                    <span class="stat-label combat-enemy-label"></span>
+                    <span class="stat-value"><span class="combat-enemy-hp"></span> HP</span>
+                    <div class="meter meter-enemy" aria-hidden="true"><div class="meter-fill combat-enemy-bar"></div></div>
+                </div>
+            </div>
+            <div class="combat-actions">
+                <button type="button" class="btn btn-primary" data-combat="attack">Study / Attack</button>
+                <div class="use-item-group">
+                    <label class="visually-hidden" for="combat-item">Item to use</label>
+                    <select id="combat-item" class="select"></select>
+                    <button type="button" class="btn btn-secondary" data-combat="use_item">Use item</button>
+                </div>
+                <button type="button" class="btn btn-ghost" data-combat="flee">Flee <span class="flee-cost"></span></button>
+            </div>
+            <p class="combat-last" aria-live="polite"></p>
+        </section>
+    </template>
+
+    <!-- Win screen (FR-PROG-02). Shown after POST /api/game/graduate/{username} succeeds. -->
+    <template id="tpl-win">
+        <div class="end-screen end-win">
+            <p class="end-icon" aria-hidden="true">🎓</p>
+            <h2 id="end-title">You graduated!</h2>
+            <p class="end-message"></p>
+            <dl class="end-stats">
+                <div><dt>Chapel Credits</dt><dd class="end-credits"></dd></div>
+                <div><dt>Motivation left</dt><dd class="end-hp"></dd></div>
+            </dl>
+            <button type="button" class="btn btn-primary" data-end="restart" autofocus>Play again</button>
+        </div>
+    </template>
+
+    <!-- Game-over screen (FR-CMB-04). Shown when a combat turn returns outcome "defeat". -->
+    <template id="tpl-gameover">
+        <div class="end-screen end-lose">
+            <p class="end-icon" aria-hidden="true">📉</p>
+            <h2 id="end-title">Game over</h2>
+            <p class="end-message"></p>
+            <p>Your inventory and Chapel Credits are gone, and you're back on Bison Hill with full motivation.</p>
+            <button type="button" class="btn btn-primary" data-end="continue" autofocus>Start over</button>
+        </div>
+    </template>
+</body>
+</html>
