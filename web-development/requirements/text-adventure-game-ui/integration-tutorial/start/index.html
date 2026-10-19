@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scoreboard — Integration Tutorial</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Scoreboard</h1>
+        <p>Integration tutorial: talking to a server with <code>fetch()</code>.</p>
+    </header>
+
+    <main>
+        <section aria-labelledby="all-heading">
+            <h2 id="all-heading">All players</h2>
+            <button type="button" id="load-players">Load players</button>
+            <ul id="player-list"></ul>
+        </section>
+
+        <section aria-labelledby="one-heading">
+            <h2 id="one-heading">One player</h2>
+            <label for="username">Username</label>
+            <input id="username" value="freshman" autocomplete="off">
+            <button type="button" id="look-up">Look up</button>
+
+            <label for="points">Points to add</label>
+            <input id="points" type="number" value="5">
+            <button type="button" id="add-points">Add points</button>
+        </section>
+
+        <section aria-labelledby="messages-heading">
+            <h2 id="messages-heading">Messages</h2>
+            <ul id="messages" aria-live="polite"></ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Server: <code id="api-base"></code></p>
+    </footer>
+</body>
+</html>
