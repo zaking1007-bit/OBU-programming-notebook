@@ -9,7 +9,29 @@ to do the actual work.
 Do not use classes, file I/O, lambda functions, or the `collections`
 module in this assignment.
 """
+# Collection is a group of items that are referenced by a single name (variable)
+# A string is a Collection (Collection of characters)
 
+# iterated - visited each string - "for char in name: "
+# "name[0::2]" 
+# "name[0:-1]"
+# all of these previous examples are just collections
+
+# List - a collection of anything. a list is formed by using "[]"
+    # the elements of a list can be anything
+    # "for item in mylist: "
+
+    # mutability - changeablility
+    # a string is IMMUTEABLE while a list is mutable 
+
+    # a list is also unordered - order does not matter while a string is ordered
+
+# Tuple - an immutable, ordered collection. A tuple is formed using "()"
+    # the order of a tuple matters
+    # once created, cannot modify 
+
+# Dictionary - A dictionary is formed using "{}" with key value pairs inside of the "{}"
+    # easier to read than an index 
 
 # ---------------------------------------------------------------------------
 # Level 1: List & Tuple Basics
