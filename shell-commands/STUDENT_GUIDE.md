@@ -24,6 +24,25 @@ Write your progress in this table as you go — you'll need it for GitHub check-
 
 ## Getting started
 
+### Step 0: Get the treasure hunt folder onto your Desktop
+
+Your instructor will give you a `treasure_hunt` folder (for example, as a
+download link, a shared drive, a USB stick, or a class repository). Copy
+that whole folder onto your **Desktop** before you begin — you'll need to
+know how to find it either way, so pick whichever method your instructor
+shows you:
+
+- **Using your file manager (Finder / File Explorer):** drag and drop the
+  `treasure_hunt` folder from wherever you received it onto your Desktop.
+- **Using the shell**, if you already know the source location, you can
+  copy the whole folder in one command:
+  ```
+  cp -r /path/to/treasure_hunt ~/Desktop/         (Mac)
+  Copy-Item -Recurse C:\path\to\treasure_hunt $env:USERPROFILE\Desktop\   (Windows PowerShell)
+  ```
+
+Once it's on your Desktop, open a terminal to begin:
+
 1. Open a terminal:
    - **Mac:** press `⌘ + Space`, type `Terminal`, press Enter.
    - **Windows:** click Start, type `PowerShell`, press Enter.

@@ -1,0 +1,11 @@
+🎉 CONGRATULATIONS, ADVENTURER! 🎉
+
+You found all 7 words. Put them in order and you should have:
+
+  "THE SHELL IS YOUR SUPERPOWER NOW"
+
+Word #7 (the exclamation point on your journey) is:  GO!
+
+Full phrase: "THE SHELL IS YOUR SUPERPOWER NOW GO!"
+
+Now head to GITHUB_CHECKIN.md to submit your proof of completion.

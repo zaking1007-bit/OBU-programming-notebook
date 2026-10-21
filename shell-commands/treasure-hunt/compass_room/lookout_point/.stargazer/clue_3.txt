@@ -1,0 +1,11 @@
+STATION 3 COMPLETE! You found the hidden stargazer room! 🌟
+
+Word #3 of the secret phrase is:  IS
+
+Next: right here in this room, build yourself a small camp.
+1. Create a new folder called "workshop".
+2. Inside "workshop", create a new empty file called "spark.txt".
+3. Put the text  YOUR  inside spark.txt.
+4. Display spark.txt's contents to confirm you got it right.
+
+That's word #4!

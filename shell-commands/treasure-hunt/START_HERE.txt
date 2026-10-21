@@ -1,0 +1,9 @@
+Welcome, adventurer! 🏴‍☠️
+
+Your terminal is now a treasure map. Somewhere inside this "treasure_hunt"
+folder, seven pieces of a secret phrase are hidden. Find them all, in
+order, and you'll unlock the final message.
+
+Open your STUDENT_GUIDE.md and begin with Station 1.
+
+Hint for Station 1: there is a folder near you called "compass_room".
