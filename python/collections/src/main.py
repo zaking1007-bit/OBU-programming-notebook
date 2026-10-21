@@ -66,23 +66,36 @@ def list_stats(numbers):
 
 def number_list_statistics():
     print("--- Number List Statistics ---")
-    text = input("Enter whole numbers separated by commas: ")
+    while True:
+        text = input("Enter whole numbers separated by commas: ")
+        numbers = []
+        invalid_number = None
 
-    numbers = []
-
-    for piece in text.split(","):
-        cleaned_piece = piece.strip()
-        if cleaned_piece != "":
+        for piece in text.split(","):
+            cleaned_piece = piece.strip()
+            if not cleaned_piece:
+                continue
             try:
-                cleaned_piece = int(cleaned_piece)
-                numbers.append(cleaned_piece)
+                numbers.append(int(cleaned_piece))
             except ValueError:
-                print(f"[ERROR] '{cleaned_piece}' is not a valid number. Please try again.")
-                return
+                invalid_number = cleaned_piece
+                break
+
+        if invalid_number is None:
+            break
+        print(f"[ERROR] '{invalid_number}' is not a valid number. Please try again.")
 
     print()
     print("[Statistics]")
-    print(list_stats(numbers))
+    statistics = list_stats(numbers)
+    if statistics == "Error: The list is empty.":
+        print(statistics)
+        return
+
+    labels = ("Count", "Sum", "Min", "Max", "Average")
+    for line, label in zip(statistics.splitlines(), labels):
+        value = line.split(": ", 1)[1]
+        print(f"- {label:<8}: {value}")
 
 
 def format_record(record):
@@ -238,8 +251,16 @@ def rotate_list(items, k):
         >>> rotate_list([1, 2, 3, 4, 5], 2)
         [4, 5, 1, 2, 3]
     """
-    # TODO: implement per PRD Feature 2.2
-    raise NotImplementedError("TODO: implement rotate_list")
+
+    if items == []:
+        return []
+
+    k = k % len(items)
+
+    if k != 0:
+        return items[-k:] + items[:-k]
+    else:
+        return items.copy()
 
 
 def chunk_list(items, size):
@@ -257,9 +278,45 @@ def chunk_list(items, size):
         >>> chunk_list([1, 2, 3, 4, 5, 6, 7], 3)
         [[1, 2, 3], [4, 5, 6], [7]]
     """
-    # TODO: implement per PRD Feature 2.2
-    raise NotImplementedError("TODO: implement chunk_list")
 
+    results = []
+
+    if size <= 0:
+        return []
+
+    for start in range(0, len(items), size):
+        results.append(items[start:start + size])
+    return results
+
+def list_rotator_and_chunker():
+    print("\n--- List Rotator & Chunker ---")
+
+    raw_items = input("Enter items separated by commas: ")
+    cleaned = [item.strip() for item in raw_items.split(",") if item.strip()]
+
+    while True:
+        try:
+            k = int(input("Enter rotation amount (k): "))
+            break
+        except ValueError:
+            print("[ERROR] Invalid integer provided. Please enter numeric digits only.")
+
+    while True:
+        try:
+            size = int(input("Enter chunk size: "))
+            break
+        except ValueError:
+            print("[ERROR] Invalid integer provided. Please enter numeric digits only.")
+
+    rotated = rotate_list(cleaned, k)
+    chunks = chunk_list(cleaned, size)
+
+    print("\n[Results]")
+    print("- Original List :", ", ".join(cleaned))
+    print(f"- Rotated by {k:<2} :", ", ".join(rotated))
+
+    for number, chunk in enumerate(chunks, start=1):
+        print(f"- Chunk {number:<8}: {', '.join(chunk)}")
 
 # ---------------------------------------------------------------------------
 # Level 3: Dictionaries & Sets
@@ -453,30 +510,31 @@ def level_1_menu():
         elif menu_choice == "3":
             print("Returning to Main Menu.")
             return
-        else: 
-            return "Invalid Selection. Please select 1-3."
+        else:
+            print("[ERROR] Invalid input! Please enter a number between 1 and 3.")
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
-    print("\n----------------------------------------")
-    print("   LEVEL 2: List Manipulation & Slicing")
-    print("----------------------------------------")
+    while True:
+        print("\n----------------------------------------")
+        print("   LEVEL 2: List Manipulation & Slicing")
+        print("----------------------------------------")
 
-    print("1. Shopping List Editor")
-    print("2. List Rotator & Chunker")
-    print("3. Return to Main Menu")
-    print("----------------------------------------")
+        print("1. Shopping List Editor")
+        print("2. List Rotator & Chunker")
+        print("3. Return to Main Menu")
+        print("----------------------------------------")
 
-    menu_choice = input("Enter choice (1-3): ")
+        menu_choice = input("Enter choice (1-3): ")
 
-    if menu_choice == "1":
-        shopping_list_editor()
-    #elif menu_choice == "2":
-        #list_rotator_and_chunker()
-    #elif menu_choice == "3":
-        #return
-    #else: 
-        #return "Invalid Selection. Please input 1-3."
+        if menu_choice == "1":
+            shopping_list_editor()
+        elif menu_choice == "2":
+            list_rotator_and_chunker()
+        elif menu_choice == "3":
+            return
+        else:
+            print("[ERROR] Invalid input! Please enter a number between 1 and 3.")
     
 
 def level_3_menu():
@@ -517,8 +575,8 @@ def main_menu():
         elif menu_choice == "5":
             print("Exiting Application. Goodbye!")
             return 
-        else: 
-            return "Invalid selection, please choose 1-5."
+        else:
+            print("[ERROR] Invalid input! Please enter a number between 1 and 5.")
 
 def main() -> None:
     """Application entry point."""
