@@ -52,8 +52,37 @@ def list_stats(numbers):
         >>> list_stats([4, 8, 15, 16, 23, 42])
         'Count: 6\\nSum: 108\\nMin: 4\\nMax: 42\\nAverage: 18.0'
     """
-    # TODO: implement per PRD Feature 1.1
-    raise NotImplementedError("TODO: implement list_stats")
+    if numbers == ([]):
+        return "Error: The list is empty."
+
+    count = len(numbers)
+    total = sum(numbers)
+
+    smallest = min(numbers)
+    largest = max(numbers)
+    average = round(total / count, 2)
+
+    return f"Count: {count}\nSum: {total}\nMin: {smallest}\nMax: {largest}\nAverage: {average}"
+
+def number_list_statistics():
+    print("--- Number List Statistics ---")
+    text = input("Enter whole numbers separated by commas: ")
+
+    numbers = []
+
+    for piece in text.split(","):
+        cleaned_piece = piece.strip()
+        if cleaned_piece != "":
+            try:
+                cleaned_piece = int(cleaned_piece)
+                numbers.append(cleaned_piece)
+            except ValueError:
+                print(f"[ERROR] '{cleaned_piece}' is not a valid number. Please try again.")
+                return
+
+    print()
+    print("[Statistics]")
+    print(list_stats(numbers))
 
 
 def format_record(record):
@@ -71,8 +100,34 @@ def format_record(record):
         >>> format_record(("Ada Lovelace", 1001, 3.9))
         'Name: Ada Lovelace\\nStudent ID: 1001\\nGPA: 3.90'
     """
-    # TODO: implement per PRD Feature 1.2
-    raise NotImplementedError("TODO: implement format_record")
+    if len(record) != 3:
+        return "Error: Record must contain exactly 3 values (name, student_id, gpa)."
+
+    name, student_id, gpa = record
+
+    return f"Name: {name}\nStudent ID: {student_id}\nGPA: {gpa:.2f}"
+
+def student_record_unpacker():
+    print("\n--- Student Record Unpacker ---")
+
+    name = input("Enter student name: ")
+
+    try:
+        student_id = int(input("Enter student ID: "))
+    except ValueError:
+        print("[ERROR] Invalid integer provided. Please enter numeric digits only.")
+        return
+
+    try:
+        gpa = float(input("Enter GPA: "))
+    except ValueError:
+        print("[ERROR] Invalid GPA provided. Please enter a numeric value.")
+        return
+
+
+    print("\n[Student Record]")
+    print(format_record((name, student_id, gpa)))
+
 
 
 # ---------------------------------------------------------------------------
@@ -93,8 +148,13 @@ def add_item(items, item):
         >>> add_item(["milk", "eggs"], "bread")
         ['milk', 'eggs', 'bread']
     """
-    # TODO: implement per PRD Feature 2.1
-    raise NotImplementedError("TODO: implement add_item")
+    copied_items = items.copy()
+
+    if item in copied_items:
+       return copied_items
+    else:
+        copied_items.append(item)
+        return copied_items
 
 
 def remove_item(items, item):
@@ -111,8 +171,57 @@ def remove_item(items, item):
         >>> remove_item(["milk", "eggs", "bread"], "eggs")
         ['milk', 'bread']
     """
-    # TODO: implement per PRD Feature 2.1
-    raise NotImplementedError("TODO: implement remove_item")
+    copied_items = items.copy()
+    
+    if item not in copied_items:
+        return copied_items
+    else:
+        copied_items.remove(item)
+        return copied_items
+
+def shopping_list_editor():
+    shopping_list = []
+
+    print("--- Shopping List Editor ---")
+    print("Current list: (empty)")
+
+    while True:
+        action = input("Action - (a)dd, (r)emove, (d)one: ").strip().lower()
+
+        if action == "d":
+            break
+
+        elif action == "a":
+            item = input("Item name: ").strip().lower()
+
+            if item in shopping_list:
+                print(f"[INFO] '{item}' is already on the list.\n")
+            else:
+                shopping_list = add_item(shopping_list, item)
+                print("\n[Updated List]")
+                for number, name in enumerate(shopping_list, start=1):
+                    print(f"{number}. {name}")
+                print()
+
+        elif action == "r":
+            item = input("Item name: ").strip().lower()
+
+            if item not in shopping_list:
+                print(f"[INFO] '{item}' is not on the list.\n")
+            else:
+                shopping_list = remove_item(shopping_list, item)
+                print("\n[Updated List]")
+                for number, name in enumerate(shopping_list, start=1):
+                    print(f"{number}. {name}")
+                print()
+
+        else:
+            print("[INFO] Please enter 'a', 'r', or 'd'.\n")
+
+    if shopping_list:
+        print(f"Final shopping list: {', '.join(shopping_list)}")
+    else:
+        print("Final shopping list: (empty)")
 
 
 def rotate_list(items, k):
@@ -325,15 +434,50 @@ def group_anagrams(words):
 
 def level_1_menu():
     """Display and drive the Level 1 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 1)
-    pass
+    while True: 
+        print("\n----------------------------------------")
+        print("   LEVEL 1: List & Tuple Basics")
+        print("----------------------------------------")
 
+        print("1. Number List Statistics")
+        print("2. Student Record Unpacker")
+        print("3. Return to Main Menu")
+        print("----------------------------------------")
+
+        menu_choice = input("Enter choice (1-3): ")
+
+        if menu_choice == "1":
+            number_list_statistics()
+        elif menu_choice == "2":
+            student_record_unpacker()
+        elif menu_choice == "3":
+            print("Returning to Main Menu.")
+            return
+        else: 
+            return "Invalid Selection. Please select 1-3."
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 2)
-    pass
+    print("\n----------------------------------------")
+    print("   LEVEL 2: List Manipulation & Slicing")
+    print("----------------------------------------")
 
+    print("1. Shopping List Editor")
+    print("2. List Rotator & Chunker")
+    print("3. Return to Main Menu")
+    print("----------------------------------------")
+
+    menu_choice = input("Enter choice (1-3): ")
+
+    if menu_choice == "1":
+        shopping_list_editor()
+    #elif menu_choice == "2":
+        #list_rotator_and_chunker()
+    #elif menu_choice == "3":
+        #return
+    #else: 
+        #return "Invalid Selection. Please input 1-3."
+    
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
@@ -349,9 +493,32 @@ def level_4_menu():
 
 def main_menu():
     """Display the main menu and drive navigation to each level's submenu."""
-    # TODO: implement per PRD Section 3 (Main Menu Interface)
-    pass
+    while True: 
+        print("\n========================================")
+        print("   CIS 1713 - Python Collections Lab")
+        print("========================================")
 
+        print("1. List & Tuple Basics (Level 1)")
+        print("2. List Manipulation & Slicing (Level 2)")
+        print("3. Dictionaries & Sets (Level 3)")
+        print("4. Nested Collections & Comprehensions (Level 4)")
+        print("5. Exit Application")
+        print("========================================")
+        menu_choice = input("Enter menu choice (1-5): ")
+
+        if menu_choice == "1":
+            level_1_menu()
+        elif menu_choice == "2":
+            level_2_menu()
+        elif menu_choice == "3":
+            level_3_menu()
+        elif menu_choice == "4":
+            level_4_menu()
+        elif menu_choice == "5":
+            print("Exiting Application. Goodbye!")
+            return 
+        else: 
+            return "Invalid selection, please choose 1-5."
 
 def main() -> None:
     """Application entry point."""
