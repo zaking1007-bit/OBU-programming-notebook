@@ -1,2 +1,0 @@
-This is a fake, worthless map. It's just debris blocking your way.
-Delete this file to clear the path to the final message.

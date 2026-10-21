@@ -11,13 +11,13 @@ Write your progress in this table as you go — you'll need it for GitHub check-
 
 | Station | Command skill | Word found |
 |---|---|---|
-| 1 | Where am I? | |
-| 2 | Look around | |
-| 3 | Reveal hidden files | |
-| 4 | Create folders & files | |
-| 5 | Copy a file | |
-| 6 | Move a file | |
-| 7 | Search inside a file | |
+| 1 | Where am I? | The |
+| 2 | Look around | Shell |
+| 3 | Reveal hidden files | Is |
+| 4 | Create folders & files | Your |
+| 5 | Copy a file | Superpower |
+| 6 | Move a file | Now |
+| 7 | Search inside a file | GO!|
 | 8 | Delete a file | |
 
 ---
@@ -178,18 +178,18 @@ type treasure_map.txt     (Windows)
 
 ## Station 6 — "Move the treasure" (`mv` / `move`)
 
-The archive is waiting one level up, in a sibling folder called
+The archive is waiting two levels up, in a sibling folder called
 `basecamp_archive`. Move `treasure_map.txt` there.
 
 ```
-mv treasure_map.txt ../basecamp_archive/        (Mac)
-move treasure_map.txt ..\basecamp_archive\      (Windows)
+mv treasure_map.txt ../../basecamp_archive/        (Mac)
+move treasure_map.txt ..\..\basecamp_archive\      (Windows)
 ```
 
 Move into the archive folder and confirm the file arrived:
 ```
-cd ../basecamp_archive     (Mac)
-cd ..\basecamp_archive     (Windows)
+cd ../../basecamp_archive     (Mac)
+cd ..\..\basecamp_archive     (Windows)
 ls          (Mac)
 dir         (Windows)
 ```

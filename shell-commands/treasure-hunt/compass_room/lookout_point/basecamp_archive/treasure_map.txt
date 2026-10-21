@@ -1,0 +1,5 @@
+Word #5 of the secret phrase is:  SUPERPOWER
+
+Next: copy THIS file into your "workshop" folder and rename the copy
+to "treasure_map.txt" while you copy it. Then display its contents
+there to confirm.
