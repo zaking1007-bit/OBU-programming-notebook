@@ -6,11 +6,11 @@
  * showing messages, the button handlers) is already done.
  */
 
-const API_BASE = "http://localhost:8001";
+const API_BASE = "http://localhost:8001"; // address of the server
 
 // ---------- Page helpers (provided) ----------
 
-const playerList = document.querySelector("#player-list");
+const playerList = document.querySelector("#player-list"); // grabbing variable that stores "player-list"
 const usernameInput = document.querySelector("#username");
 const pointsInput = document.querySelector("#points");
 const messages = document.querySelector("#messages");
