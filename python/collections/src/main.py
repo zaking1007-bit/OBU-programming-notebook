@@ -65,37 +65,23 @@ def list_stats(numbers):
     return f"Count: {count}\nSum: {total}\nMin: {smallest}\nMax: {largest}\nAverage: {average}"
 
 def number_list_statistics():
-    print("--- Number List Statistics ---")
-    while True:
-        text = input("Enter whole numbers separated by commas: ")
-        numbers = []
-        invalid_number = None
+    print("\n--- Number List Statistics ---")
+    
+    text = input("Enter whole numbers separated by commas: ")
+    numbers = []
+    
+    for piece in text.split(","):
+        cleaned_piece = piece.strip()
+        if not cleaned_piece:
+            continue
+        try:
+            numbers.append(int(cleaned_piece))
+        except ValueError:
+            print (f"[ERROR] '{cleaned_piece}' is not a valid number. Please try again.")
+            return
 
-        for piece in text.split(","):
-            cleaned_piece = piece.strip()
-            if not cleaned_piece:
-                continue
-            try:
-                numbers.append(int(cleaned_piece))
-            except ValueError:
-                invalid_number = cleaned_piece
-                break
-
-        if invalid_number is None:
-            break
-        print(f"[ERROR] '{invalid_number}' is not a valid number. Please try again.")
-
-    print()
-    print("[Statistics]")
-    statistics = list_stats(numbers)
-    if statistics == "Error: The list is empty.":
-        print(statistics)
-        return
-
-    labels = ("Count", "Sum", "Min", "Max", "Average")
-    for line, label in zip(statistics.splitlines(), labels):
-        value = line.split(": ", 1)[1]
-        print(f"- {label:<8}: {value}")
+    print("\n[Statistics]")
+    print (list_stats(numbers))
 
 
 def format_record(record):
