@@ -36,17 +36,34 @@ function showPlayers(players) {
 
 // STEP 2: GET /api/players returns every player.
 async function getPlayers() {
-    throw new Error("Step 2: getPlayers() isn't written yet.");
+   const response = await fetch(`${API_BASE}/api/players`) // sends the request to the URL
+   const data = await response.json(); // read the whole json body before returning
+   return data; // return the data "getplayers" data from the json once it has read the whole thing
 }
 
 // STEP 3: GET /api/players/{username} returns one player.
 async function getPlayer(username) {
-    throw new Error("Step 3: getPlayer() isn't written yet.");
+    // const response = await fetch(`${API_BASE}/api/players`); // anything a user typed that goes into a URL goes through encodeURIComponent() 
+    const response = await fetch(`${API_BASE}/api/players/${encodeURIComponent(username)}`); // 1. Send // anything a user typed that goes into a URL goes through encodeURIComponent()
+    const data = await response.json(); // 2. Read 
+    if (!response.ok){ // 3. check to make sure the data actually works. fetch does not check if right, it only looks at the json information 
+        throw new Error(data.detail)
+    }
+    return data; // 4. return
 }
 
 // STEP 4: POST /api/points/{username} with the body {"points": 5}.
 async function addPoints(username, points) {
-    throw new Error("Step 4: addPoints() isn't written yet.");
+    const response = await fetch(`${API_BASE}/api/points/${encodeURIComponent(username)}`, {
+        method: "POST", // the method is no longer a GET but a POST
+        headers: { "Content-Type": "application/json" }, // tells FastAPI how to read the body.
+        body: JSON.stringify({points}), // give me the data as a JSON text 
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.detail);
+    }
+    return data;
 }
 
 // ---------- Buttons (provided) ----------
