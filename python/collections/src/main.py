@@ -66,7 +66,7 @@ def list_stats(numbers):
 
 def number_list_statistics():
     print("\n--- Number List Statistics ---")
-    
+
     text = input("Enter whole numbers separated by commas: ")
     numbers = []
     
@@ -301,7 +301,7 @@ def list_rotator_and_chunker():
     print("- Original List :", ", ".join(cleaned))
     print(f"- Rotated by {k:<2} :", ", ".join(rotated))
 
-    for number, chunk in enumerate(chunks, start=1):
+    for number, chunk in enumerate(chunks, start=1): # enumerate adds a counter to the list or key. list in this example
         print(f"- Chunk {number:<8}: {', '.join(chunk)}")
 
 # ---------------------------------------------------------------------------
