@@ -325,8 +325,34 @@ def word_frequencies(text, min_count):
         >>> word_frequencies("The cat and the hat. The end!", 2)
         {'the': 3}
     """
-    # TODO: implement per PRD Feature 3.1
-    raise NotImplementedError("TODO: implement word_frequencies")
+    text = text.lower()
+    words = text.replace(".","").replace(",","").replace("!","").replace("?","").split()
+
+    counts = {}
+
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+
+    return {word: count for word, count in counts.items() if count >= min_count}
+
+
+def word_frequency_counter():
+    print("\n--- Word Frequency Counter ---")
+
+    text = input("Enter a sentence or paragraph: ")
+
+    try:
+        min_count = int(input("Enter minimum count to display: "))
+    except ValueError:
+        print ("Error: Invalid count. Please type an integer")
+        return
+
+    result = word_frequencies(text,min_count)
+
+    print("\n[Word Frequencies]")
+
+    for word, count in result.items():
+        print (f"- {word} : {count}")
 
 
 def compare_rosters(roster_a, roster_b):
@@ -347,9 +373,32 @@ def compare_rosters(roster_a, roster_b):
         >>> compare_rosters(["ana", "Ben", "cara "], ["Ben", "Dev", "ANA"])
         {'both': ['Ana', 'Ben'], 'only_a': ['Cara'], 'only_b': ['Dev'], 'all': ['Ana', 'Ben', 'Cara', 'Dev']}
     """
-    # TODO: implement per PRD Feature 3.2
-    raise NotImplementedError("TODO: implement compare_rosters")
+    cleaned_a = {name.strip().title() for name in roster_a if name.strip() != ""}
+    cleaned_b = {name.strip().title() for name in roster_b if name.strip() != ""}
 
+    intersection = cleaned_a & cleaned_b # overlap between A and B
+    only_a = cleaned_a - cleaned_b # in A after removing anyone also in B
+    only_b = cleaned_b - cleaned_a # in B after removing anyone also in A
+    union = cleaned_a | cleaned_b # everyone from A or B, duplicates counted once
+
+    return {"both": sorted(intersection), "only_a": sorted(only_a), "only_b": sorted(only_b), "all": sorted(union),}
+
+def class_roster_comparer():
+    print("\n--- Class Roster Comparer ---")
+
+    roster_a = input("Enter Class A names separated by commas: ")
+    roster_b = input("Enter Class B names separated by commas: ")
+
+    pieces_a = roster_a.split(",")
+    pieces_b = roster_b.split(",")
+
+    result = compare_rosters(pieces_a, pieces_b)
+
+    print("\n[Roster Comparison]")
+    print(f"- In both classes : {', '.join(sorted(result['both']))}")
+    print(f"- Only in Class A : {', '.join(sorted(result['only_a']))}")
+    print(f"- Only in Class B : {', '.join(sorted(result['only_b']))}")
+    print(f"- All Students    : {', '.join(sorted(result['all']))}")
 
 # ---------------------------------------------------------------------------
 # Level 4: Nested Collections & Comprehensions
@@ -371,9 +420,12 @@ def average(scores):
         >>> average([89, 92, 78])
         86.33
     """
-    # TODO: implement per PRD Feature 4.1
-    raise NotImplementedError("TODO: implement average")
 
+    if scores == []:
+        return 0.0
+    elif scores != []:
+        return round(sum(scores) / len(scores), 2)
+        
 
 def student_averages(gradebook):
     """Return each student's average score using a dictionary comprehension.
@@ -389,8 +441,41 @@ def student_averages(gradebook):
         >>> student_averages({"Ana": [89, 92, 78], "Ben": [100, 95], "Cara": []})
         {'Ana': 86.33, 'Ben': 97.5, 'Cara': 0.0}
     """
-    # TODO: implement per PRD Feature 4.1
-    raise NotImplementedError("TODO: implement student_averages")
+    
+    if gradebook == {}:
+        return {}
+    
+    return {name: average(scores) for name, scores in gradebook.items()}
+
+
+def gradebook_averages():
+    print("\n--- Gradebook Averages ---")
+
+    gradebook = {}
+
+    while True:
+        name = input("Enter student name (blank to finish): ").strip()
+
+        if name == "":
+            break
+
+        raw = input(f"Enter {name}'s scores separated by commas: ")
+
+        scores = []                    
+        
+        for piece in raw.split(","):
+            cleaned = piece.strip()
+            if cleaned == "":
+                continue
+            scores.append(float(cleaned))  
+
+        gradebook[name] = scores
+
+    results = student_averages(gradebook)
+
+    print("\n[Student Averages]")
+    for student, avg in results.items():
+        print(f"- {student.title()} : {avg}")
 
 
 def restock_list(inventory, threshold):
@@ -525,16 +610,58 @@ def level_2_menu():
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 3)
-    pass
+
+    while True:
+        print("\n----------------------------------------")
+        print("   LEVEL 3: Dictionaries & Sets")
+        print("----------------------------------------")
+
+        print("1. Word Frequency Counter")
+        print("2. Class Roster Comparer")
+        print("3. Return to Main Menu")
+        print("----------------------------------------")
+
+        menu_choice = input("Enter choice (1-3): ")
+
+        if menu_choice == "1":
+            word_frequency_counter()
+        elif menu_choice == "2":
+            class_roster_comparer()
+        elif menu_choice == "3":
+            print ("Returning to Main Menu.")
+            return 
+        else:
+            print ("Invalid Input. Please enter a valid input.")
+            return
 
 
 def level_4_menu():
     """Display and drive the Level 4 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 4)
-    pass
+    while True:
+        print("\n----------------------------------------")
+        print("LEVEL 4: Nested Collections & Comprehensions")
+        print("----------------------------------------")
 
+        print("1. Gradebook Averages")
+        print("2. Inventory Restock Report")
+        print("3. Matrix Transposer")
+        print("4. Anagram Grouper")
+        print("5. Return to Main Menu")
+        print("----------------------------------------")
 
+        menu_choice = input("Enter choice (1-5): ")
+
+        if menu_choice == "1":
+            gradebook_averages()
+        #elif menu_choice == "2":
+        elif menu_choice == "5":
+            print("Returning to Main Menu")
+            return
+        #else:
+            #print ("Invalid Input. Please enter a valid input.")
+            #return
+
+        
 def main_menu():
     """Display the main menu and drive navigation to each level's submenu."""
     while True: 
