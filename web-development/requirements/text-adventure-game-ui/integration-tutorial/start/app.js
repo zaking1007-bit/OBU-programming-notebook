@@ -34,36 +34,45 @@ function showPlayers(players) {
 
 // ---------- Talking to the server (you write these) ----------
 
+// One helper that does every step of a request.
+//   method: "GET" or "POST"
+//   path:   the route, for example "/api/players"
+//   body:   (optional) a JavaScript object to send as JSON
+async function request(method, path, body) {
+    const options = { method, headers: {} };
+    if (body !== undefined) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    let response;
+    try {
+        response = await fetch(API_BASE + path, options);
+    } catch {
+        throw new Error(`Can't reach the server at ${API_BASE}. Is uvicorn running?`);
+    }
+
+    const data = await response.json();
+    if (!response.ok) {
+        const message = typeof data.detail === "string" ? data.detail : `${response.status} ${response.statusText}`;
+        throw new Error(message);
+    }
+    return data;
+}
+
 // STEP 2: GET /api/players returns every player.
-async function getPlayers() {
-   const response = await fetch(`${API_BASE}/api/players`) // sends the request to the URL
-   const data = await response.json(); // read the whole json body before returning
-   return data; // return the data "getplayers" data from the json once it has read the whole thing
+function getPlayers() {
+    return request("GET", "/api/players");
 }
 
 // STEP 3: GET /api/players/{username} returns one player.
-async function getPlayer(username) {
-    // const response = await fetch(`${API_BASE}/api/players`); // anything a user typed that goes into a URL goes through encodeURIComponent() 
-    const response = await fetch(`${API_BASE}/api/players/${encodeURIComponent(username)}`); // 1. Send // anything a user typed that goes into a URL goes through encodeURIComponent()
-    const data = await response.json(); // 2. Read 
-    if (!response.ok){ // 3. check to make sure the data actually works. fetch does not check if right, it only looks at the json information 
-        throw new Error(data.detail)
-    }
-    return data; // 4. return
+function getPlayer(username) {
+    return request("GET", `/api/players/${encodeURIComponent(username)}`);
 }
 
 // STEP 4: POST /api/points/{username} with the body {"points": 5}.
-async function addPoints(username, points) {
-    const response = await fetch(`${API_BASE}/api/points/${encodeURIComponent(username)}`, {
-        method: "POST", // the method is no longer a GET but a POST
-        headers: { "Content-Type": "application/json" }, // tells FastAPI how to read the body.
-        body: JSON.stringify({points}), // give me the data as a JSON text 
-    });
-    const data = await response.json();
-    if (!response.ok) {
-        throw new Error(data.detail);
-    }
-    return data;
+function addPoints(username, points) {
+    return request("POST", `/api/points/${encodeURIComponent(username)}`, { points });
 }
 
 // ---------- Buttons (provided) ----------
