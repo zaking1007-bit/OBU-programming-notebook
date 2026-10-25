@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A CSS-only OBU Campus Odyssey text adventure prototype.">
+  <meta name="description" content="OBU Campus Odyssey text adventure, driven by the game server through GameApi.">
   <meta name="theme-color" content="#173524">
   <title>OBU Campus Odyssey: Road to Graduation</title>
   <link rel="stylesheet" href="styles.css">
+  <!-- Load order matters: mock-api.js, then api.js (defines GameApi), then app.js. -->
+  <script src="mock-api.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
   <input class="state-input" type="radio" id="loc-bison" name="current_location" form="odyssey" checked>
@@ -45,19 +49,6 @@
         </div>
       </header>
 
-      <section class="bezel-switcher" aria-labelledby="screen-select-heading">
-        <div class="bezel-title">
-          <p class="eyebrow">DEVELOPMENT / DEMO CONTROL</p>
-          <h1 id="screen-select-heading">SCREEN SELECT</h1>
-        </div>
-        <div class="cartridge-tabs" role="group" aria-label="Select screen for review">
-          <label for="screen-overworld">OVERWORLD</label>
-          <label for="screen-battle">BATTLE</label>
-          <label for="screen-graduate">GRADUATE</label>
-          <label for="screen-gameover">GAME OVER</label>
-        </div>
-      </section>
-
       <div class="crt-cabinet">
         <main id="game" class="game-layout" aria-label="OBU Campus Odyssey">
           <aside class="status-column" aria-label="Student vitals and satchel">
@@ -73,11 +64,11 @@
                 </div>
                 <div><h3>Campus Explorer</h3><p class="telemetry">LEVEL 02 // STUDENT</p></div>
               </div>
-              <section class="stat-group" aria-label="Mock player progress">
-                <div class="stat-row"><span>HP</span><strong>75 / 100</strong></div>
-                <div class="meter" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><span class="meter-fill hp-fill" style="width: 75%"></span></div>
-                <div class="stat-row"><span>CHAPEL</span><strong>6 / 8</strong></div>
-                <div class="meter" role="meter" aria-label="Chapel credits" aria-valuemin="0" aria-valuemax="8" aria-valuenow="6"><span class="meter-fill credit-fill" style="width: 75%"></span></div>
+              <section class="stat-group" aria-label="Player progress">
+                <div class="stat-row"><span>HP</span><strong id="hp-value">— / —</strong></div>
+                <div class="meter" id="hp-meter" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="meter-fill hp-fill" style="width: 100%"></span></div>
+                <div class="stat-row"><span>CHAPEL</span><strong id="credit-value">0 / 8</strong></div>
+                <div class="meter" id="credit-meter" role="meter" aria-label="Chapel credits" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span class="meter-fill credit-fill" style="width: 0%"></span></div>
                 <!-- Example HUD fill: yellow state, 45%. -->
                 <!-- <div class="meter"><span class="meter-fill yellow-fill" style="width: 45%"></span></div> -->
                 <!-- Example HUD fill: red state, 15%. -->
@@ -85,24 +76,16 @@
                 <!-- Example HUD fill: full state, 100%. -->
                 <!-- <div class="meter"><span class="meter-fill hp-fill" style="width: 100%"></span></div> -->
               </section>
-              <p class="readiness"><span class="readiness-icon" aria-hidden="true">!</span><span><strong>Degree Ledger</strong><small>In progress - 6 of 8 credits</small></span></p>
+              <p class="readiness"><span class="readiness-icon" aria-hidden="true">!</span><span><strong>Degree Ledger</strong><small id="readiness-text">In progress - 0 of 8 credits</small></span></p>
               <div class="status-meta telemetry"><span>SHAWNEE, OK</span><span>DAY 01</span></div>
             </section>
 
             <section class="gba-window inventory-panel" aria-labelledby="inventory-title">
-              <div class="section-heading"><h2 id="inventory-title">SATCHEL</h2><small>4 / 6 SLOTS</small></div>
-              <div class="inventory-grid">
-                <div class="inventory-slot"><span class="item-icon" aria-hidden="true">MUG</span><span><strong>Mug of Coffee</strong><small>+20 HP / CONSUMABLE</small></span></div>
-                <div class="inventory-slot"><span class="item-icon" aria-hidden="true">BOOK</span><span><strong>Study Guide</strong><small>+10 VS. POP QUIZ</small></span></div>
-                <div class="inventory-slot"><span class="item-icon" aria-hidden="true">FORM</span><span><strong>Diploma Application</strong><small>GRADUATION QUEST</small></span></div>
-                <div class="inventory-slot"><span class="item-icon" aria-hidden="true">PASS</span><span><strong>Bison Pass</strong><small>-5 ENFORCER DAMAGE</small></span></div>
-                <div class="inventory-slot empty-slot" aria-label="Empty satchel slot">+ EMPTY</div>
-                <div class="inventory-slot empty-slot" aria-label="Empty satchel slot">+ EMPTY</div>
-              </div>
+              <div class="section-heading"><h2 id="inventory-title">SATCHEL</h2><small id="slot-count">0 / 6 SLOTS</small></div>
+              <div class="inventory-grid" id="inventory-grid"></div>
             </section>
-            <section class="side-actions" aria-label="Mock state controls">
-              <label class="pixel-btn" for="screen-graduate">PRACTICE GRADUATION</label>
-              <label class="pixel-btn" for="screen-gameover">PRACTICE DEFEAT</label>
+            <section class="side-actions" aria-label="Game controls">
+              <button class="pixel-btn" type="button" id="new-game">NEW GAME</button>
             </section>
           </aside>
 
@@ -164,7 +147,7 @@
                   <span class="map-player-marker" role="img" aria-label="Student marker at current landmark"><span class="student-sprite" aria-hidden="true"><span class="student-pixel"></span></span></span>
                 </div>
                 <div class="map-legend" aria-label="Map legend"><span><i class="legend-mark legend-current"></i>YOU ARE HERE</span><span><i class="legend-mark legend-open"></i>CONNECTED</span><span><i class="legend-mark legend-locked"></i>LOCKED</span></div>
-                <div class="dialogue-box"><p>WHAT WILL YOU DO? The campus is waiting, Bison.</p><span class="dialogue-caret">▼ CONTINUE</span></div>
+                <div class="dialogue-box"><p id="dialogue" role="status" aria-live="polite">Loading campus…</p><span class="dialogue-caret">▼ CONTINUE</span></div>
               </section>
 
               <section class="gba-window travel-panel" aria-labelledby="travel-heading">
@@ -184,11 +167,16 @@
               </section>
             </div>
 
+            <section class="gba-window items-panel" aria-labelledby="items-heading">
+              <div class="section-heading"><div><p class="eyebrow">FOUND HERE</p><h2 id="items-heading">ITEMS ON THE GROUND</h2></div></div>
+              <div class="inventory-grid" id="room-items"></div>
+              <div class="combat-actions" id="room-actions"></div>
+            </section>
+
             <section class="gba-window combat-panel" aria-labelledby="combat-heading">
-              <div class="combat-heading"><div><p class="eyebrow">FIELD ENCOUNTER</p><h2 id="combat-heading">TROUBLE ON THE PATH</h2></div><label class="pixel-btn" for="screen-battle">OPEN BATTLE SCREEN</label></div>
-              <div class="enemy-card"><span class="enemy-avatar enemy-monster" aria-hidden="true"></span><div><h3>PROCRASTINATION MONSTER</h3><p>HP 40 / 40 // ATTACK 8</p><div class="enemy-meter" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><span></span></div></div></div>
-              <div class="combat-actions"><label class="pixel-btn" for="screen-battle">ATTACK / STUDY</label><label class="pixel-btn" for="screen-battle">USE ITEM</label><label class="pixel-btn" for="screen-overworld">FLEE</label></div>
-              <div class="combat-log">LOG // The monster blocks the road. Study its movements and make your move.</div>
+              <div class="combat-heading"><div><p class="eyebrow">FIELD ENCOUNTER</p><h2 id="combat-heading">TROUBLE ON THE PATH</h2></div><button class="pixel-btn" type="button" id="start-combat">START COMBAT</button></div>
+              <div class="enemy-card"><span class="enemy-avatar enemy-monster" id="field-avatar" aria-hidden="true"></span><div><h3 id="field-enemy-name">NO ENEMY HERE</h3><p id="field-enemy-stats">This stop is a safe zone.</p><div class="enemy-meter" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><span id="field-enemy-fill" style="width: 0%"></span></div></div></div>
+              <div class="combat-log" id="field-log">LOG // Explore campus. Enemies guard some of the items you need.</div>
               <div class="enemy-roster" aria-label="Campus troublemakers">
                 <figure>
                   <span class="enemy-avatar enemy-monster" aria-hidden="true"><i class="enemy-eyes"></i><i class="enemy-phone"></i></span>
@@ -213,20 +201,21 @@
 
       <footer class="site-footer">
         <p>OBU CAMPUS ODYSSEY // CLASS OF 2026</p>
-        <p class="footer-mono">BISON HILL // DAY 01</p>
+        <p class="footer-mono" id="footer-location">BISON HILL // DAY 01</p>
+        <p class="footer-mono" id="data-mode">Mock data: responses come from mock-api.js, not the FastAPI server.</p>
         <span class="bison-easter" aria-hidden="true"></span>
       </footer>
 
       <section class="combat-overlay" role="dialog" aria-modal="true" aria-labelledby="combat-dialog-title">
-        <div class="gba-window dialog-card"><p class="eyebrow">FIELD ENCOUNTER</p><h2 id="combat-dialog-title">PROCRASTINATION MONSTER</h2><p>ENEMY HP 40 / 40 // ATTACK 8</p><div class="enemy-meter" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><span></span></div><div class="combat-actions"><label class="pixel-btn" for="screen-battle">ATTACK / STUDY</label><label class="pixel-btn" for="screen-battle">USE ITEM</label><label class="pixel-btn" for="screen-overworld">FLEE</label></div><p class="combat-log">LOG // A crumpled-paper creature blinks behind its phone screen.</p><input class="pixel-btn reset-button" type="reset" form="odyssey" value="RETURN TO BISON HILL"></div>
+        <div class="gba-window dialog-card"><p class="eyebrow">FIELD ENCOUNTER</p><h2 id="combat-dialog-title">PROCRASTINATION MONSTER</h2><p id="battle-stats">ENEMY HP 40 / 40 // ATTACK 8 // YOUR HP 100</p><div class="enemy-meter" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><span id="battle-enemy-fill"></span></div><div class="combat-actions"><button class="pixel-btn" type="button" id="battle-attack">STUDY / ATTACK</button><button class="pixel-btn" type="button" id="battle-flee">FLEE</button></div><div class="combat-actions battle-items"><label class="telemetry" for="battle-item">ITEM</label><select id="battle-item" class="battle-select"></select><button class="pixel-btn" type="button" id="battle-use">USE ITEM</button></div><p class="combat-log" id="battle-log">LOG // A crumpled-paper creature blinks behind its phone screen.</p></div>
       </section>
 
       <section class="graduation-overlay" role="dialog" aria-modal="true" aria-labelledby="graduation-title">
-        <div class="gba-window dialog-card graduation-card"><span class="scene-mark" aria-hidden="true">OBU<small>GRADUATE</small></span><p class="eyebrow">THURMOND HALL // REGISTRAR</p><h2 id="graduation-title">CONGRATULATIONS, BISON!</h2><p>You reached the Registrar's Office with 8 Chapel Credits and your Diploma Application. Your Campus Odyssey ends in graduation!</p><input class="pixel-btn reset-button" type="reset" form="odyssey" value="RETURN TO BISON HILL"></div>
+        <div class="gba-window dialog-card graduation-card"><span class="scene-mark" aria-hidden="true">OBU<small>GRADUATE</small></span><p class="eyebrow">THURMOND HALL // REGISTRAR</p><h2 id="graduation-title">CONGRATULATIONS, BISON!</h2><p>You reached the Registrar's Office with 8 Chapel Credits and your Diploma Application. Your Campus Odyssey ends in graduation!</p><p class="telemetry" id="graduation-message"></p><button class="pixel-btn reset-button" type="button" id="graduation-close">PLAY AGAIN</button></div>
       </section>
 
       <section class="defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="defeat-title">
-        <div class="gba-window dialog-card defeat-card"><p class="eyebrow">GAME OVER // PLAYER HP 0</p><h2 id="defeat-title">ACADEMIC PROBATION</h2><p>Your motivation ran out. Return to Bison Hill and start a fresh run.</p><input class="pixel-btn reset-button" type="reset" form="odyssey" value="TRY AGAIN"></div>
+        <div class="gba-window dialog-card defeat-card"><p class="eyebrow">GAME OVER // PLAYER HP 0</p><h2 id="defeat-title">ACADEMIC PROBATION</h2><p>Your motivation ran out. A fresh run has started at Bison Hill.</p><button class="pixel-btn reset-button" type="button" id="defeat-close">TRY AGAIN</button></div>
       </section>
     </div>
   </form>
