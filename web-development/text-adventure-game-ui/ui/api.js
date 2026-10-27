@@ -27,7 +27,7 @@
  * and response.
  */
 
-const USE_SERVER = false;
+const USE_SERVER = true;
 const API_BASE = "http://localhost:8000";
 
 // The error every route function throws on failure. `status` is the HTTP
