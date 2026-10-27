@@ -1,0 +1,350 @@
+"""CIS 1703 - File Input/Output Lab.
+
+Pure logic functions (below) must not call input()/print() and must be
+fully testable via pytest. They may read and write the files whose paths
+they are given. Interactive menu functions handle console I/O and call
+the pure functions to do the actual work.
+
+Always open files in a `with` statement with encoding="utf-8" (and
+newline="" for CSV files). Do not use classes, lambda functions, or the
+`os`, `pathlib`, or `collections` modules in this assignment.
+"""
+
+import csv
+import json
+
+
+# ---------------------------------------------------------------------------
+# Level 1: Reading Text & CSV Files
+# ---------------------------------------------------------------------------
+
+def inspect_file(path):
+    """Return a multi-line summary of a text file's lines, words, and characters.
+
+    Args:
+        path (str): The name of a text file.
+
+    Returns:
+        str: Multi-line string reporting the line count, word count,
+        character count (including newlines), and the longest line, or
+        "Error: File '<path>' not found." if the file does not exist.
+
+    Example:
+        >>> inspect_file("data/haiku.txt")
+        'Lines: 3\\nWords: 13\\nCharacters: 69\\nLongest Line: Line 2 (26 characters)'
+    """
+    # TODO: implement per PRD Feature 1.1
+    raise NotImplementedError("TODO: implement inspect_file")
+
+
+def csv_column_stats(path, column):
+    """Return statistics for one numeric column of a CSV file with a header row.
+
+    Args:
+        path (str): The name of a CSV file with a header row.
+        column (str): The name of the column to summarize.
+
+    Returns:
+        str: Multi-line string reporting the column name, count, sum, min,
+        max, and average, or an error message if the file or column does
+        not exist, a value is not a number, or the column has no values.
+
+    Example:
+        >>> csv_column_stats("data/scores.csv", "score")
+        'Column: score\\nCount: 4\\nSum: 359.0\\nMin: 78.0\\nMax: 100.0\\nAverage: 89.75'
+    """
+    # TODO: implement per PRD Feature 1.2
+    raise NotImplementedError("TODO: implement csv_column_stats")
+
+
+# ---------------------------------------------------------------------------
+# Level 2: Saving Data with JSON & CSV
+# ---------------------------------------------------------------------------
+
+def load_list(path):
+    """Load a list of strings from a JSON file.
+
+    Args:
+        path (str): The name of a JSON file holding a list of strings.
+
+    Returns:
+        list[str]: The saved list, or [] if the file does not exist yet.
+
+    Example:
+        >>> load_list("data/shopping.json")
+        ['milk', 'eggs']
+    """
+    # TODO: implement per PRD Feature 2.1
+    raise NotImplementedError("TODO: implement load_list")
+
+
+def save_list(path, items):
+    """Save a list of strings to a JSON file, replacing its contents.
+
+    Args:
+        path (str): The JSON file to write.
+        items (list[str]): The list to save.
+
+    Returns:
+        int: The number of items written.
+
+    Example:
+        >>> save_list("data/my_list.json", ["milk", "eggs", "bread"])
+        3
+    """
+    # TODO: implement per PRD Feature 2.1
+    raise NotImplementedError("TODO: implement save_list")
+
+
+def add_item_to_file(path, item):
+    """Add item to the list saved in a JSON file, unless it is already there.
+
+    Args:
+        path (str): The JSON file holding the list (created if missing).
+        item (str): The item to add.
+
+    Returns:
+        bool: True if the item was added and saved, False if it was
+        already on the list.
+
+    Example:
+        >>> add_item_to_file("data/my_list.json", "butter")
+        True
+    """
+    # TODO: implement per PRD Feature 2.1
+    raise NotImplementedError("TODO: implement add_item_to_file")
+
+
+def convert_temperature_file(in_path, out_path):
+    """Convert a CSV of Fahrenheit temperatures to a CSV with a Celsius column.
+
+    Args:
+        in_path (str): A CSV file with the header city,fahrenheit.
+        out_path (str): The CSV file to create.
+
+    Returns:
+        str: "Rows Converted: <n>\\nRows Skipped: <m>", or
+        "Error: File '<in_path>' not found." if the input does not exist.
+
+    Example:
+        >>> convert_temperature_file("data/temps.csv", "data/temps_celsius.csv")
+        'Rows Converted: 3\\nRows Skipped: 1'
+    """
+    # TODO: implement per PRD Feature 2.2
+    raise NotImplementedError("TODO: implement convert_temperature_file")
+
+
+# ---------------------------------------------------------------------------
+# Level 3: CSV Reports
+# ---------------------------------------------------------------------------
+
+def load_gradebook(path):
+    """Load a headerless CSV of student names and scores into a dictionary.
+
+    Args:
+        path (str): A CSV file in which each row is a name followed by
+            zero or more scores.
+
+    Returns:
+        dict[str, list[float]]: Each student's name mapped to their scores,
+        in file order, or {} if the file does not exist.
+
+    Example:
+        >>> load_gradebook("data/grades.csv")["Ben"]
+        [100.0, 95.0]
+    """
+    # TODO: implement per PRD Feature 3.1
+    raise NotImplementedError("TODO: implement load_gradebook")
+
+
+def average(scores):
+    """Return the average of scores rounded to 2 places, or 0.0 if empty.
+
+    Example:
+        >>> average([100.0, 95.0])
+        97.5
+    """
+    # TODO: implement per PRD Feature 3.1
+    raise NotImplementedError("TODO: implement average")
+
+
+def save_averages(gradebook, path):
+    """Write each student's average score to a CSV file with a header row.
+
+    Args:
+        gradebook (dict[str, list[float]]): Student name -> list of scores.
+        path (str): The CSV file to create.
+
+    Returns:
+        int: The number of student rows written (not counting the header).
+
+    Example:
+        >>> save_averages({"Ben": [100.0, 95.0]}, "data/averages.csv")
+        1
+    """
+    # TODO: implement per PRD Feature 3.1
+    raise NotImplementedError("TODO: implement save_averages")
+
+
+def word_frequency_file(in_path, out_path, min_count):
+    """Count the words in a text file and save the frequent ones as a CSV report.
+
+    Args:
+        in_path (str): A plain text file.
+        out_path (str): The CSV file to create (header word,count).
+        min_count (int): Only words appearing at least this often are written.
+
+    Returns:
+        str: "Total Words: <n>\\nUnique Words: <u>\\nRows Written: <r>", or
+        "Error: File '<in_path>' not found." if the input does not exist.
+
+    Example:
+        >>> word_frequency_file("data/story.txt", "data/story_counts.csv", 2)
+        'Total Words: 13\\nUnique Words: 8\\nRows Written: 2'
+    """
+    # TODO: implement per PRD Feature 3.2
+    raise NotImplementedError("TODO: implement word_frequency_file")
+
+
+# ---------------------------------------------------------------------------
+# Level 4: JSON & Format Conversion
+# ---------------------------------------------------------------------------
+
+def save_inventory(inventory, path):
+    """Save an inventory dictionary of (quantity, unit_price) tuples as JSON.
+
+    Args:
+        inventory (dict[str, tuple]): Item name -> (quantity, unit_price).
+        path (str): The JSON file to create.
+
+    Returns:
+        int: The number of items written.
+
+    Example:
+        >>> save_inventory({"markers": (3, 1.99), "tape": (12, 0.5)}, "data/my_inventory.json")
+        2
+    """
+    # TODO: implement per PRD Feature 4.1
+    raise NotImplementedError("TODO: implement save_inventory")
+
+
+def load_inventory(path):
+    """Load an inventory saved by save_inventory, turning lists back into tuples.
+
+    Args:
+        path (str): A JSON file written by save_inventory.
+
+    Returns:
+        dict[str, tuple]: Item name -> (quantity, unit_price), or {} if the
+        file does not exist.
+
+    Example:
+        >>> load_inventory("data/my_inventory.json")
+        {'markers': (3, 1.99), 'tape': (12, 0.5)}
+    """
+    # TODO: implement per PRD Feature 4.1
+    raise NotImplementedError("TODO: implement load_inventory")
+
+
+def records_csv_to_json(in_path, out_path):
+    """Convert a CSV of student records to a JSON list of dictionaries.
+
+    Args:
+        in_path (str): A CSV file with the header name,student_id,gpa.
+        out_path (str): The JSON file to create.
+
+    Returns:
+        str: "Records Converted: <n>\\nRows Skipped: <m>", or
+        "Error: File '<in_path>' not found." if the input does not exist.
+
+    Example:
+        >>> records_csv_to_json("data/students.csv", "data/students.json")
+        'Records Converted: 3\\nRows Skipped: 2'
+    """
+    # TODO: implement per PRD Feature 4.2
+    raise NotImplementedError("TODO: implement records_csv_to_json")
+
+
+def planet_report(in_path, out_path):
+    """Add an orbital period column (Kepler's Third Law) to a CSV of planet distances.
+
+    Args:
+        in_path (str): A CSV file with the header planet,distance_au.
+        out_path (str): The CSV file to create
+            (header planet,distance_au,period_years).
+
+    Returns:
+        str: Multi-line summary of planets written and rows skipped, plus
+        the fastest and slowest orbits if any planet was written, or
+        "Error: File '<in_path>' not found." if the input does not exist.
+
+    Example:
+        >>> planet_report("data/planets_bad.csv", "data/planets_bad_report.csv")
+        'Planets Written: 2\\nRows Skipped: 2\\nFastest Orbit: Earth (1.0 years)\\nSlowest Orbit: Mars (1.88 years)'
+    """
+    # TODO: implement per PRD Feature 4.3
+    raise NotImplementedError("TODO: implement planet_report")
+
+
+def compare_roster_files(path_a, path_b, out_path):
+    """Compare two JSON roster files and save the comparison as JSON.
+
+    Args:
+        path_a (str): A JSON file holding Class A's list of names.
+        path_b (str): A JSON file holding Class B's list of names.
+        out_path (str): The JSON file to create, with the keys "both",
+            "only_a", "only_b", and "all".
+
+    Returns:
+        str: Four-line summary of how many names are in each group, or
+        "Error: File '<path>' not found." naming the first missing file.
+
+    Example:
+        >>> compare_roster_files("data/roster_a.json", "data/roster_b.json", "data/comparison.json")
+        'In Both: 2\\nOnly in A: 1\\nOnly in B: 1\\nAll Students: 4'
+    """
+    # TODO: implement per PRD Feature 4.4
+    raise NotImplementedError("TODO: implement compare_roster_files")
+
+
+# ---------------------------------------------------------------------------
+# Interactive Menu Functions (console I/O; not unit tested directly)
+# ---------------------------------------------------------------------------
+
+def level_1_menu():
+    """Display and drive the Level 1 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 1)
+    pass
+
+
+def level_2_menu():
+    """Display and drive the Level 2 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 2)
+    pass
+
+
+def level_3_menu():
+    """Display and drive the Level 3 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 3)
+    pass
+
+
+def level_4_menu():
+    """Display and drive the Level 4 submenu until the user returns."""
+    # TODO: implement per PRD Section 3 (Submenu 4)
+    pass
+
+
+def main_menu():
+    """Display the main menu and drive navigation to each level's submenu."""
+    # TODO: implement per PRD Section 3 (Main Menu Interface)
+    pass
+
+
+def main() -> None:
+    """Application entry point."""
+    main_menu()
+
+
+if __name__ == "__main__":
+    main()
