@@ -494,8 +494,11 @@ def restock_list(inventory, threshold):
         >>> restock_list({"pencils": (120, 0.25), "erasers": (3, 0.75)}, 10)
         ['erasers']
     """
-    # TODO: implement per PRD Feature 4.2
-    raise NotImplementedError("TODO: implement restock_list")
+
+    shopping_list = [name for name, (qty, price) in inventory.items() if qty < threshold]
+    sorted_shopping_list = sorted(shopping_list)
+
+    return sorted_shopping_list
 
 
 def inventory_value(inventory):
@@ -512,8 +515,35 @@ def inventory_value(inventory):
         >>> inventory_value({"markers": (3, 1.99)})
         5.97
     """
-    # TODO: implement per PRD Feature 4.2
-    raise NotImplementedError("TODO: implement inventory_value")
+    value = [qty * price for item, (qty, price) in inventory.items()]
+
+    added_value = sum(value)
+
+    return round(float(added_value),2)
+
+
+def inventory_restock_report():
+    print("\n--- Inventory Restock Report ---")
+
+    inventory = {}
+
+    while True:
+        item_name = input("Enter item name (blank to finish): ").strip()
+
+        if item_name == "":
+            restock_threshold = int(input("Enter restock threshold: "))
+            break
+
+        qty = int(input("Quantity on hand: "))
+        price = float(input("Unit price: "))
+
+        inventory[item_name] = (qty, price)
+
+    restock_items = ", ".join(restock_list(inventory, restock_threshold))
+
+    print("[Inventory Report]")
+    print(f"- Total Inventory Value      : ${inventory_value(inventory):.2f}")
+    print(f"- Items to Restock (qty < {restock_threshold}): {restock_items}")
 
 
 def transpose(matrix):
@@ -531,8 +561,84 @@ def transpose(matrix):
         >>> transpose([[1, 2, 3], [4, 5, 6]])
         [[1, 4], [2, 5], [3, 6]]
     """
-    # TODO: implement per PRD Feature 4.3
-    raise NotImplementedError("TODO: implement transpose")
+
+    if matrix == []:
+        return []
+
+    if matrix[0] == []:
+        return []
+
+    num_cols = len(matrix[0])
+
+    for row in matrix:
+        if len(row) != num_cols:
+            return []
+
+    transposed = [[row[col] for row in matrix] for col in range(num_cols)]
+
+    return transposed
+
+def matrix_transposer():
+    print("\n--- Matrix Transposer ---")
+
+    rows = []
+
+    row_count_text = input("Enter number of rows: ")
+
+    try:
+        row_count = int(row_count_text)
+    except ValueError:
+        print("[ERROR] Invalid count. Please type an integer.")
+        return
+
+    if row_count <= 0:
+        print("[ERROR] Number of rows must be at least 1.")
+        return
+
+    for row_number in range(1, row_count + 1):
+        line = input(f"Enter row {row_number} values separated by commas: ")
+
+        pieces = line.split(",")
+
+        cleaned_row = []
+
+        for piece in pieces:
+            stripped_piece = piece.strip()
+
+            if stripped_piece == "":
+                continue
+
+            try:
+                int_piece = int(stripped_piece)
+            except ValueError:
+                print("[ERROR] Invalid value. Please type only integers.")
+                return
+
+            cleaned_row.append(int_piece)
+
+        if cleaned_row == []:
+            print("[ERROR] A row cannot be empty.")
+            return
+
+        if len(rows) > 0 and len(cleaned_row) != len(rows[0]):
+            print("[ERROR] All rows must have the same number of values.")
+            return
+
+        rows.append(cleaned_row)
+
+    transposed = transpose(rows)
+
+    if transposed == []:
+        print("[ERROR] Could not transpose the matrix.")
+        return
+
+    print(f"\n[Original Matrix ({len(rows)} x {len(rows[0])})]")
+    for row in rows:
+        print("  ".join(str(value) for value in row))
+
+    print(f"\n[Transposed Matrix ({len(transposed)} x {len(transposed[0])})]")
+    for row in transposed:
+        print("  ".join(str(value) for value in row))
 
 
 def group_anagrams(words):
@@ -552,8 +658,48 @@ def group_anagrams(words):
         >>> group_anagrams(["Tea", "eat", "ate", "tan", "Nat", "bat"])
         {'aet': ['Tea', 'eat', 'ate'], 'ant': ['tan', 'Nat']}
     """
-    # TODO: implement per PRD Feature 4.4
-    raise NotImplementedError("TODO: implement group_anagrams")
+    groups = {}
+
+    for word in words:
+        signature = "".join(sorted(word.lower()))
+
+        if signature not in groups:
+            groups[signature] = []
+
+        groups[signature].append(word)
+
+    return {sig: group for sig, group in groups.items() if len(group) >= 2}
+
+def anagram_grouper():
+    print("\n--- Anagram Grouper ---")
+
+    line = input("Enter words separated by commas: ")
+
+    pieces = line.split(",")
+
+    words = []
+
+    for piece in pieces:
+        stripped_piece = piece.strip()
+
+        if stripped_piece == "":
+            continue
+
+        words.append(stripped_piece)
+
+    if words == []:
+        print("[ERROR] Please enter at least one word.")
+        return
+
+    groups = group_anagrams(words)
+
+    if groups == {}:
+        print("\nNo anagram groups found.")
+        return
+
+    print("\n[Anagram Groups]")
+    for signature, group in groups.items():
+        print(f"- {signature} : {', '.join(group)}")
 
 
 # ---------------------------------------------------------------------------
@@ -653,13 +799,18 @@ def level_4_menu():
 
         if menu_choice == "1":
             gradebook_averages()
-        #elif menu_choice == "2":
+        elif menu_choice == "2":
+            inventory_restock_report()
+        elif menu_choice == "3":
+            matrix_transposer()
+        elif menu_choice == "4":
+            anagram_grouper()
         elif menu_choice == "5":
             print("Returning to Main Menu")
             return
-        #else:
-            #print ("Invalid Input. Please enter a valid input.")
-            #return
+        else:
+            print ("Invalid Input. Please enter a valid input.")
+            return
 
         
 def main_menu():

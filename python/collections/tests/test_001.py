@@ -22,6 +22,7 @@ from main import (
     student_averages,
     restock_list,
     inventory_value,
+    inventory_restock_report,
     transpose,
     group_anagrams,
 )
@@ -216,6 +217,26 @@ class TestInventoryValue:
         result = inventory_value({})
         assert isinstance(result, float)
         assert result == 0.0
+
+
+class TestInventoryRestockReport:
+    def test_report_formats_value_and_restock_items(self, monkeypatch, capsys):
+        responses = iter([
+            "pencils", "120", "0.25",
+            "notebooks", "8", "2.50",
+            "erasers", "3", "0.75",
+            "folders", "15", "1.20",
+            "", "10",
+        ])
+        monkeypatch.setattr("builtins.input", lambda _prompt: next(responses))
+
+        inventory_restock_report()
+
+        assert capsys.readouterr().out.endswith(
+            "[Inventory Report]\n"
+            "- Total Inventory Value      : $70.25\n"
+            "- Items to Restock (qty < 10): erasers, notebooks\n"
+        )
 
 
 class TestTranspose:
