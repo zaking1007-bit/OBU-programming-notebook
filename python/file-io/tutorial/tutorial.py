@@ -25,8 +25,8 @@ def read_whole_file(path):
     """TODO 1.1: Return the entire contents of a text file as one string."""
     # Hint: with open(path, "r", encoding="utf-8") as f:
     #           return f.read()
-    raise NotImplementedError("TODO 1.1")
-
+    with open("data/menu.txt", "r", encoding="utf-8") as f:
+        return f.read()
 
 def read_menu(path):
     """TODO 1.2: Return a list of drink names, one per line of the file.
@@ -36,7 +36,13 @@ def read_menu(path):
     """
     # Hint: a file object is iterable. `for line in f:` gives you one
     # line at a time, and each line still ends with "\n".
-    raise NotImplementedError("TODO 1.2")
+    drinks = []
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            cleaned = line.strip()
+            if cleaned:  # skips empty lines
+                drinks.append(cleaned)
+    return drinks  
 
 
 # ---------------------------------------------------------------------------
@@ -50,13 +56,19 @@ def write_menu(path, drinks):
     """
     # Hint: open the file in "w" mode. f.write() does NOT add a newline
     # for you, so write drink + "\n".
-    raise NotImplementedError("TODO 2.1")
+    with open(path, "w", encoding="utf-8") as f:
+        for drink in drinks:
+            f.write(drink + "\n")
+    return len(drinks) 
+#The function changes something out in the world — the disk — and that change is invisible 
+# from inside your program. Without a return value, the caller is flying blind
 
 
 def add_to_menu(path, drink):
     """TODO 2.2: Add one drink to the end of the file without erasing it."""
     # Hint: which mode adds to the end of a file instead of replacing it?
-    raise NotImplementedError("TODO 2.2")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(drink + "\n")
 
 
 # ---------------------------------------------------------------------------
