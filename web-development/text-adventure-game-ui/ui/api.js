@@ -111,6 +111,8 @@ const server = {
         return data;
     },
 
+
+    //
     // ---------- TODO 1: fetch() by hand, with a path parameter ----------
     // GET /api/game/session/{username} (FR-RTE-FAST-04)
     // Returns the player state from PRD §7.5: inventory, hp, maxHp,
