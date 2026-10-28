@@ -119,7 +119,12 @@ const server = {
     // The username goes in the path: build the URL with a template literal
     // and user(username).
     async getSession(username) {
-        notConnected("TODO 1", "GET /api/game/session/{username}");
+        const response = await fetch(`${API_BASE}/api/game/session/${user(username)}`);
+        const data = await response.json();
+        if (!response.ok) {
+            throw new ApiError(response.status, data.detail);
+        }
+        return data;
     },
 
     // ---------- TODO 2: a POST with a JSON body, using request() ----------
@@ -127,7 +132,7 @@ const server = {
     // Body: {"destinationNode": "<landmark id>"}. Returns the room (PRD §7.3).
     // Then try a move that isn't allowed and find the 400 in the Network tab.
     async move(username, destinationNode) {
-        notConnected("TODO 2", "POST /api/map/move/{username}");
+        return request("POST", `/api/map/move/${user(username)}`, { destinationNode });
     },
 
     // ---------- TODO 3: on your own, using request() ----------
@@ -135,7 +140,8 @@ const server = {
     // `action` is "attack", "use_item" or "flee". `itemId` is only set for
     // "use_item". Check PRD §7.4 for the request body and the response.
     async combatTurn(username, action, itemId) {
-        notConnected("TODO 3", "POST /api/combat/turn/{username}");
+        const payload = itemId ? { action, itemId } : { action };
+        return request("POST", `/api/combat/turn/${user(username)}`, payload);
     },
 
     // ---------- Provided: already connected ----------

@@ -8,7 +8,6 @@ sessions are stored together in one big dictionary, keyed by username.
 
 from copy import deepcopy
 
-# Stores every player's session. Key = username, value = that player's state dict.
 user_sessions = {}
 landmark_template = {}
 
@@ -23,20 +22,20 @@ def create_player_rooms():
     """Return a fresh copy of every room and its starting contents."""
     return deepcopy(landmark_template)
 
-# FR-RTE-FAST-09 - Must initialize a new player session at Bison Hill for the given username and return
-#  a welcome message plus the starting location's details.
+
 def create_user_state(username):
-    return{
-        "username" : username,
-        "current_location" : "bison_hill",
-        "previous_location" : "bison_hill",
+    return {
+        "username": username,
+        "current_location": "bison_hill",
+        "previous_location": "bison_hill",
         "rooms": create_player_rooms(),
-        "inventory" : [], 
+        "inventory": [],
         "player_health": 100,
         "max_health_points": 100,
         "player_attack_damage": 15,
-        "chapel_credits": 0
+        "chapel_credits": 0,
     }
+
 
 def start_new_game(username):
     user_sessions[username] = create_user_state(username)
