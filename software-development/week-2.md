@@ -25,7 +25,7 @@ Use the 4-week Week 2 talking points:
 - Given/When/Then acceptance criteria
 - INVEST
 
-Add this point: **"Your acceptance criteria are your tests."** In Week 3, the team will check the AI-built program against exactly these criteria. If a criterion is vague, nobody can tell whether the program passed.
+Add this point: **"Your acceptance criteria are your tests."** In Week 3, every student will check the AI-built app against exactly these criteria on their own laptop. If a criterion is vague, nobody can tell whether the app passed.
 
 ## 0:12 – Interview the Difficult Customer (7 min)
 Run the "Coffee Shop Loyalty App" role-play from the 4-week Week 2, with 5 minutes of questions and a 2-minute debrief.

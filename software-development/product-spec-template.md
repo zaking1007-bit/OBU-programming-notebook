@@ -10,11 +10,12 @@
 
 You are a software developer. Build the application described in this document.
 - Build **only** the stories marked **Must** in §4. Do not add features that aren't listed.
-- Use exactly the tech stack and constraints in §5: one Python file that uses only the standard library.
+- Use exactly the tech stack and constraints in §5: one Python file that uses Streamlit and Python's standard library, and nothing else. Do not write any HTML, CSS, or JavaScript.
 - Use exactly the entities, fields, and allowed values in §6.
 - Every acceptance criterion in §3 for a Must story must pass.
+- Streamlit reruns the whole file after every click. Keep anything that must survive a click in the data file or in `st.session_state`.
 - If something is ambiguous, choose the simplest option and list your assumptions at the end of your response.
-- Put all of the code in one `.py` file that runs with `python <file name>.py` and saves its data in a JSON file in the same folder. Include brief comments.
+- Put all of the code in one `.py` file that runs with `streamlit run <file name>.py` and saves its data in a JSON file in the same folder. Include brief comments.
 
 ---
 
@@ -57,14 +58,15 @@ These acceptance criteria are also the test plan, so make each one checkable wit
 ## §5 Architecture & Constraints *(Week 3)*
 **Diagram:**
 ```
-┌──────────── Terminal ───────────┐
-│ Presentation: <menus, prompts>  │
-│ Business logic: <rules>         │
-│ Data: <JSON file name>          │
-└─────────────────────────────────┘
+   Browser (client)             Streamlit app (server)
+┌──────────────────────┐      ┌─────────────────────────┐
+│ Presentation:        │ ───▶ │ <file name>.py          │
+│ <pages, forms,       │      │  Business logic: <rules>│
+│  tables>             │ ◀─── │  Data: <JSON file name> │
+└──────────────────────┘      └─────────────────────────┘
 ```
 
-**Tech stack:** \<e.g., Python 3.10+, one `.py` file, standard library only (`json`, `datetime`); data in a JSON file; nothing installed with pip\>
+**Tech stack:** \<e.g., Python 3.10+ and Streamlit, one `.py` file; otherwise only the standard library (`json`, `datetime`); data in a JSON file; no HTML, CSS, or JavaScript\>
 
 **Business rules:**
 - \<e.g., An item can be marked claimed only once.\>
@@ -72,8 +74,8 @@ These acceptance criteria are also the test plan, so make each one checkable wit
 **Trade-off:** We chose \<X\>, which means \<Y\>.
 
 **Constraints** (measurable):
-- \<e.g., data is still there after quitting and running the program again\>
-- \<e.g., typing letters where a number is expected never crashes it\>
+- \<e.g., data is still there after stopping the app and starting it again\>
+- \<e.g., nothing a user types or clicks ever shows a Python error on the page\>
 - \<…\>
 
 ## §6 Data Model *(Week 3)*
@@ -83,13 +85,13 @@ These acceptance criteria are also the test plan, so make each one checkable wit
 | | | | | |
 
 ## §7 Screens *(Week 3)*
-A "screen" in a terminal program is what it prints and what it asks for.
+A screen is one page of the app: what it shows, its boxes and buttons, and what happens after each click.
 
-**Screen 1: \<Name, e.g., Main menu\>**
-- Prints: …
-- Choices / questions: \<choice or question\> → \<what happens next\>
-- Bad input: what it prints when the answer is invalid
-- Empty state: what it prints when there's no data yet
+**Screen 1: \<Name, e.g., Browse items\>**
+- Shows: …
+- Boxes and buttons: \<label\> → \<what happens when it's used\>
+- Bad input: the message it shows when something is blank or invalid
+- Empty state: what it shows when there's no data yet
 
 ## §8 Retrospective *(Week 3)*
 - What went well:

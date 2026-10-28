@@ -21,6 +21,8 @@ Week 2 moves fast, so make sure every team leaves today with:
 - **A firm out-of-scope list** (3+ items) in §1
 - **4–6 features, each with a yes/no done check** in §2. These become the Week 3 tests, so push hard on vague checks like "works correctly."
 
+**Laptop check (during team work, no extra class time):** everyone runs the app on their own laptop in Week 3, so set it up today. While the team works, each student, one at a time, follows [Streamlit setup](../streamlit-setup.md) and runs the `hello.py` test app. The Lead tells the instructor about anyone who is stuck. If you're teaching the six-session plan, students already did this in Session 1; just ask who still has trouble.
+
 Close with the context-window point: *"If it's not in the brief, the AI guesses. Next week we fill in everything it would otherwise guess."*
 
 ## Exit Ticket (4 min)

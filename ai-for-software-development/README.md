@@ -1,6 +1,6 @@
 # AI & LLMs for Software Development (3-Week Version)
 
-A condensed version of the 4-week unit for three 50-minute class meetings, still with no homework. Teams build an AI Build Brief, and the unit ends with a live AI build that the team checks against its own tests.
+A condensed version of the 4-week unit for three 50-minute class meetings, still with no homework. Teams build an AI Build Brief, and the unit ends with each team's AI build, which every student runs on their own laptop and checks against the team's tests.
 
 If you're also teaching the [Software Development unit](../software-development/README.md), see the six-session plan.
 
@@ -11,7 +11,7 @@ If you're also teaching the [Software Development unit](../software-development/
 | "Rules for the AI" written in Week 3 | Written in Week 2. They're prompt constraints, so they fit there. |
 | Responsible use: 12-minute discussion with 6 scenarios | 6 minutes, 3 scenarios (integrity, privacy, your own learning) |
 | Brief review swap | Dropped |
-| Live build of 1–2 briefs | Live build of 1 brief |
+| Team build, 22 min | Team build, 16 min |
 
 ## Learning Objectives
 Students will be able to:
@@ -35,9 +35,10 @@ Students will be able to:
 | [build-brief-template.md](build-brief-template.md) | 3-week template (same sections as the 4-week version, with the week labels updated) |
 | ../example-brief.md | Finished example brief |
 | ../spot-the-bug.md | Week 3 handout plus instructor key |
+| [../streamlit-setup.md](../streamlit-setup.md) | Student laptop setup for Streamlit, done during Week 1 team work |
 | [week-1.md](week-1.md), [week-2.md](week-2.md), [week-3.md](week-3.md) | Instructor plans |
 
-Teams, roles (Lead, Prompter, Skeptic, Scribe), project ideas, AI access notes, and materials are the same as in the 4-week README. **Dry-run each AI demo before class.**
+Teams, roles (Lead, Prompter, Skeptic, Scribe), project ideas, AI access notes, and materials are the same as in the 4-week README. Students need laptops with Streamlit for Week 3, and one laptop per team needs an AI chat tool. **Dry-run each AI demo and the example build before class.**
 
 ## Assessment
 Same weights and the same 40-point rubric as the 4-week version. There are 3 exit tickets instead of 4.

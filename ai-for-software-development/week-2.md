@@ -31,15 +31,15 @@ Teams rewrite *"Make a grade calculator"* using all six parts (4 min). Then the 
 ## 0:20 – Team Work (26 min)
 Show example-brief.md §3–6 as a model (1 min).
 
-**§3 Context & Tech Stack (4 min):** audience for the code, tech stack (one `.py` file, standard library only, data in a JSON file), constraints, conventions.
+**§3 Context & Tech Stack (4 min):** audience for the code, tech stack (one `.py` file with Streamlit and the standard library, no HTML/CSS/JavaScript, data in a JSON file), constraints, conventions.
 
 **§4 Data & Screens (10 min):**
 - Data: each entity's fields, types, and **allowed values**
-- Screens: what each one prints, the choices it offers and what happens after each, bad input, and the empty state
+- Screens: what each page shows, its boxes and buttons and what happens when each is used, bad input, and the empty state
 
 **§5 Examples (6 min):** at least 2 concrete input → output examples, including one edge case.
 
-**§6 Rules for the AI (5 min):** start from the template's default rules and add 2 project-specific ones. For example: "Use the exact menu text and messages in quotation marks," or "Never crash on bad input: print a message and ask again."
+**§6 Rules for the AI (5 min):** start from the template's default rules and add 2 project-specific ones. For example: "Use the exact labels and messages in quotation marks," or "Never show a Python error on the page: show a plain message instead."
 
 ## 0:46 – Exit Ticket (4 min)
 1. Name 4 of the 6 parts of a good prompt.
