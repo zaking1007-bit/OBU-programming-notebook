@@ -25,8 +25,9 @@ def read_whole_file(path):
     """TODO 1.1: Return the entire contents of a text file as one string."""
     # Hint: with open(path, "r", encoding="utf-8") as f:
     #           return f.read()
-    with open("data/menu.txt", "r", encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8") as f:
         return f.read()
+    
 
 def read_menu(path):
     """TODO 1.2: Return a list of drink names, one per line of the file.
@@ -78,7 +79,12 @@ def add_to_menu(path, drink):
 def safe_read_menu(path):
     """TODO 3.1: Like read_menu, but return [] if the file does not exist."""
     # Hint: call read_menu(path) inside try, and catch FileNotFoundError.
-    raise NotImplementedError("TODO 3.1")
+
+    try:
+        get_file = read_menu(path)
+        return get_file
+    except FileNotFoundError:
+        return [] 
 
 
 # ---------------------------------------------------------------------------
@@ -89,15 +95,20 @@ def read_order_rows(path):
     """TODO 4.1: Return every row of a CSV file (header included) as a list of lists."""
     # Hint: open CSV files with newline="" as well as encoding="utf-8".
     # csv.reader(f) gives one list of strings per row; list() collects them.
-    raise NotImplementedError("TODO 4.1")
+    with open(path, "r", newline="", encoding="utf-8") as f:
+        return list(csv.reader(f))
 
 
 def total_sales(path):
     """TODO 4.2: Return the sum of the price column, rounded to 2 places."""
     # Hint: csv.DictReader(f) skips the header for you and gives each row
     # as a dictionary, so row["price"] is the price, as a string.
-    raise NotImplementedError("TODO 4.2")
-
+    total_price = 0.0
+    with open(path, "r", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            total_price = total_price + float(row["price"]) # gets the price from the row in the reader, and then adds it to the total price
+        return round(total_price, 2)
+    
 
 def drink_counts_to_csv(in_path, out_path):
     """TODO 4.3: Count orders per drink and save them as a CSV report.
@@ -109,7 +120,12 @@ def drink_counts_to_csv(in_path, out_path):
     # counts.get(drink, 0) + 1. Step 2 opens out_path in "w" mode,
     # makes writer = csv.writer(f), and calls writer.writerow([...])
     # once for the header and once per drink.
-    raise NotImplementedError("TODO 4.3")
+    counts = {}
+    with open(in_path, "r", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            
+        
+
 
 
 # ---------------------------------------------------------------------------
