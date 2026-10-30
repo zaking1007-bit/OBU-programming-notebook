@@ -195,7 +195,7 @@ def split_bill(subtotal, tip_percent, people):
     if people < 1:
         return "Error: Number of people must be at least 1."
 
-    tip = subtotal * tip_percent / 100
+    tip = subtotal * tip_percent / 100 
     total = subtotal + tip
     per_person = total / people
     per_person_rounded_up = math.ceil(per_person)
@@ -284,6 +284,22 @@ def decode_multitap(code):
             answer += letters[len(group) - 1]
 
     return answer
+
+
+def mask_card(num):
+
+    cleaned = "" 
+
+    for ch in num:
+        if ch == "-":
+            cleaned = cleaned + ch
+            continue
+        elif ch.isdigit():
+            ch = "*"
+            cleaned = cleaned + "*"
+
+    return cleaned
+
 
 
 def triangle_report(a, b, c):

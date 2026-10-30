@@ -77,6 +77,7 @@ async def root():
     """Root endpoint to check if the API is running."""
     return {"message": "OBU Campus Adventure API", "status": "running"}
 
+
 #FR-RTE-FAST-09 - Must initialize a new player session at Bison Hill for the given username and 
 # return a welcome message plus the starting location's details.
 @app.post("/api/game/start/{username}")
