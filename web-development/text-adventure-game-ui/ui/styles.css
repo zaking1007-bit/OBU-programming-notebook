@@ -1139,3 +1139,58 @@ body.is-at-thurmond form#odyssey label[for="loc-thurmond"] {
     animation: bison-trot 7s steps(8, end) 2s 1 both;
   }
 }
+
+/* ---------- Milestone 5: server-driven controls ---------- */
+
+.pixel-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.inventory-slot { flex-wrap: wrap; }
+
+.slot-actions {
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+}
+
+.slot-actions .pixel-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 10px;
+}
+
+.items-panel .combat-actions { margin-top: 12px; }
+
+.item-note {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.battle-items { align-items: center; margin-top: 8px; }
+
+.battle-select {
+  flex: 1 1 160px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 2px solid var(--forest);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.battle-select:focus-visible,
+label.map-node-label:focus-visible,
+label.travel-label:focus-visible {
+  outline: 3px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.dialogue-box p.is-error {
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.dialogue-box p.is-error::before { content: "! "; }
