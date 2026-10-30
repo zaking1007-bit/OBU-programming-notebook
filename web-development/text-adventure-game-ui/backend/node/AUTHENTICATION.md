@@ -1273,21 +1273,18 @@ sequenceDiagram
     N-->>B: { token }
     Note over B: save token in sessionStorage
 
-    Note over B,F: 2. Load the saved game
+    Note over B,F: 2. Show the last save (optional)
     B->>N: GET /api/sessions/bison42<br/>Authorization: Bearer ...
     N->>N: check token
     N-->>B: { gameState: saved progress }
 
-    Note over B,F: 3. Load that progress into FastAPI
-    B-xF: load saved progress<br/>(no route for this yet, see below)
-
     loop while playing
-        Note over B,F: 4. Play
+        Note over B,F: 3. Play
         B->>F: move, collect, fight<br/>Authorization: Bearer ...
         F->>F: check token
         F-->>B: room, combat results
 
-        Note over B,F: 5. Save at a checkpoint
+        Note over B,F: 4. Save at a checkpoint
         B->>F: GET /api/game/session/bison42<br/>Authorization: Bearer ...
         F-->>B: { hp, inventory, ... }
         B->>B: convert to a gameState (Task 10.2)
@@ -1296,11 +1293,11 @@ sequenceDiagram
         N-->>B: 200 OK
     end
 
-    Note over B,F: 6. Log out
+    Note over B,F: 5. Log out
     B->>B: sessionStorage.removeItem("token")
 ```
 
-The browser sends the same token to both servers, and each one checks it on its own. The arrow ending in **x** in step 3 means "this request can't be made yet."
+The browser sends the same token to both servers, and each one checks it on its own. Notice that saved progress only ever flows **from** FastAPI **to** Node, never back (see "Saves go one way" below).
 
 ### Task 10.2: Write the save converter (Milestone 8)
 
@@ -1376,15 +1373,14 @@ async function saveGame(username) {
 
 **When to save.** The PRD asks for saves "at save checkpoints." Good checkpoints are moments when something worth keeping has changed: after a move, after collecting items, and after a fight ends. Saving after every single request also works, but it doubles your network traffic.
 
-### Loading a save back into FastAPI
+### Saves go one way
 
-Getting the saved `gameState` out of Node is step 2 above, and it works today. The tricky part is step 3: putting that progress back into FastAPI.
+Saved games flow from FastAPI to Node, and stop there. **Loading a save back into FastAPI is out of scope for this project** (PRD FR-AUTH-04):
 
-FastAPI's routes can **start a new game** (`POST /api/game/start/{username}`) and **report** the live state (`GET /api/game/session/{username}`). But **no route accepts a saved state and loads it**. So right now the client can read a save from Node, but can't hand it to the game engine.
+- After logging in, your page continues the player's **live FastAPI session** with `GET /api/game/session/{username}`. If the player never started a game, or the FastAPI server has restarted, that gives a new game at Bison Hill.
+- Your page may read the latest save from Node and **show** it (for example, "Last saved in Raley Chapel with 3 Chapel Credits"), but it doesn't send it to FastAPI. FastAPI has no route that accepts one.
 
-FastAPI also tracks things the save file doesn't. Each player has their own copy of every room (FR-PROG-04): which items are still on the floor and which enemies have already been beaten. That lives in the `rooms` part of the player's dictionary, and it isn't part of `GET /api/game/session` or of the `gameState` described above. A restored game would therefore put every voucher and every enemy back.
-
-How this gets solved (a new FastAPI route, a bigger save format, or both) is a design decision for the milestone. Check the PRD and your instructor before you build step 3.
+There's a second reason this would be hard. FastAPI tracks things the save file doesn't: each player has their own copy of every room (FR-PROG-04), recording which items are still on the floor and which enemies have been beaten. A restored game would put every voucher and every enemy back.
 
 ### Task 10.3: See the hole (optional, before Task 10.4)
 

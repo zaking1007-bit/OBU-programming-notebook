@@ -5,16 +5,24 @@ These tests keep the real token check (the auth marker turns off the
 skip_token_check fixture in conftest.py). Tokens are made the same way the
 Node.js service makes them: HS256, signed with JWT_SECRET, with username,
 iat and exp claims.
+
+For each of the 10 player routes, every kind of bad token must get a 401 and
+leave every player's state unchanged, and a valid token must be accepted.
 """
 
+import copy
 import time
 
 import pytest
 from jose import jwt
 
+import combat_engine
+from user_session import user_sessions
+
 pytestmark = pytest.mark.auth
 
 SECRET = "test-secret"  # conftest.py sets JWT_SECRET to this
+DETAIL = {"detail": "Valid authentication token required"}
 
 # Every route that acts on one player, with a body where the route needs one
 PLAYER_ROUTES = [
@@ -45,8 +53,23 @@ def make_token(username, secret=SECRET, expires_in=3600):
     return jwt.encode({"username": username, "iat": now, "exp": now + expires_in}, secret, algorithm="HS256")
 
 
-def bearer(token):
-    return {"Authorization": f"Bearer {token}"}
+def changed_payload_token():
+    """A payload naming alice, glued to the header and signature of bob's genuine token."""
+    alice_payload = make_token("alice").split(".")[1]
+    header, _, signature = make_token("bob").split(".")
+    return ".".join([header, alice_payload, signature])
+
+
+# Every kind of bad Authorization header, each used against alice's routes
+BAD_HEADERS = {
+    "no header": lambda: None,
+    "no Bearer prefix": lambda: {"Authorization": make_token("alice")},
+    "garbled token": lambda: {"Authorization": "Bearer not-a-jwt"},
+    "another secret": lambda: {"Authorization": f"Bearer {make_token('alice', secret='guess')}"},
+    "changed payload": lambda: {"Authorization": f"Bearer {changed_payload_token()}"},
+    "expired": lambda: {"Authorization": f"Bearer {make_token('alice', expires_in=-10)}"},
+    "another player": lambda: {"Authorization": f"Bearer {make_token('bob')}"},
+}
 
 
 def call(client, method, path, body, headers=None):
@@ -55,30 +78,47 @@ def call(client, method, path, body, headers=None):
     return client.post(path, json=body, headers=headers)
 
 
+def game_state():
+    """A deep copy of every player's state and every active fight."""
+    return copy.deepcopy(user_sessions), copy.deepcopy(combat_engine.combats)
+
+
+@pytest.fixture
+def alice_playing(test_client):
+    """alice has started a game (using a valid token)."""
+    response = test_client.post("/api/game/start/alice", headers={"Authorization": f"Bearer {make_token('alice')}"})
+    assert response.status_code == 200
+
+
 @pytest.mark.parametrize("path", PUBLIC_ROUTES)
 def test_public_routes_need_no_token(test_client, path):
     """The catalog routes don't belong to a player, so they stay open."""
     assert test_client.get(path).status_code == 200
 
 
+@pytest.mark.parametrize("bad", list(BAD_HEADERS))
 @pytest.mark.parametrize("method,path,body", PLAYER_ROUTES)
-def test_player_routes_reject_a_missing_token(test_client, method, path, body):
-    response = call(test_client, method, path.format(u="alice"), body)
+def test_bad_token_is_refused_and_changes_nothing(test_client, alice_playing, method, path, body, bad):
+    before = game_state()
+
+    response = call(test_client, method, path.format(u="alice"), body, BAD_HEADERS[bad]())
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Valid authentication token required"}
+    assert response.json() == DETAIL
+    assert game_state() == before
 
 
 @pytest.mark.parametrize("method,path,body", PLAYER_ROUTES)
-def test_player_routes_reject_another_players_token(test_client, method, path, body):
-    """A genuine token for bob doesn't let anyone act as alice."""
-    response = call(test_client, method, path.format(u="alice"), body, bearer(make_token("bob")))
+def test_valid_token_is_accepted(test_client, alice_playing, method, path, body):
+    """The route runs. It may still answer 400 for a game reason (no fight to end, item not held)."""
+    response = call(test_client, method, path.format(u="alice"), body,
+                    {"Authorization": f"Bearer {make_token('alice')}"})
 
-    assert response.status_code == 401
+    assert response.status_code != 401
 
 
-def test_valid_token_lets_the_player_in(test_client):
-    headers = bearer(make_token("alice"))
+def test_valid_token_plays_the_game(test_client):
+    headers = {"Authorization": f"Bearer {make_token('alice')}"}
 
     start = test_client.post("/api/game/start/alice", headers=headers)
     move = test_client.post("/api/map/move/alice", json={"destinationNode": "mabee_library"}, headers=headers)
@@ -87,51 +127,3 @@ def test_valid_token_lets_the_player_in(test_client):
     assert start.status_code == 200
     assert move.status_code == 200
     assert session.json()["currentLocation"] == "mabee_library"
-
-
-def test_rejected_request_changes_nothing(test_client):
-    """A refused move must not run the route: alice stays where she was."""
-    headers = bearer(make_token("alice"))
-    test_client.post("/api/game/start/alice", headers=headers)
-
-    test_client.post("/api/map/move/alice", json={"destinationNode": "mabee_library"},
-                     headers=bearer(make_token("bob")))
-
-    session = test_client.get("/api/game/session/alice", headers=headers)
-    assert session.json()["currentLocation"] == "bison_hill"
-
-
-def test_missing_bearer_prefix_is_rejected(test_client):
-    response = test_client.get("/api/game/session/alice", headers={"Authorization": make_token("alice")})
-
-    assert response.status_code == 401
-
-
-def test_token_signed_with_another_secret_is_rejected(test_client):
-    """A forged token: right username, wrong secret."""
-    response = test_client.get("/api/game/session/alice", headers=bearer(make_token("alice", secret="guess")))
-
-    assert response.status_code == 401
-
-
-def test_changed_payload_is_rejected(test_client):
-    """Swap in a payload naming alice but keep bob's signature."""
-    alice_payload = make_token("alice").split(".")[1]
-    header, _, signature = make_token("bob").split(".")
-    forged = ".".join([header, alice_payload, signature])
-
-    response = test_client.get("/api/game/session/alice", headers=bearer(forged))
-
-    assert response.status_code == 401
-
-
-def test_expired_token_is_rejected(test_client):
-    response = test_client.get("/api/game/session/alice", headers=bearer(make_token("alice", expires_in=-10)))
-
-    assert response.status_code == 401
-
-
-def test_garbled_token_is_rejected(test_client):
-    response = test_client.get("/api/game/session/alice", headers=bearer("not-a-jwt"))
-
-    assert response.status_code == 401
