@@ -17,13 +17,14 @@ This Node.js service is one half of a two-backend system for the OBU Campus Adve
 flowchart TB
     B["<b>Browser</b>"]
     B -->|"HTTP: login, save, load<br/>(with Bearer token)"| N["<b>Node.js :3000</b><br/>accounts + saved games"]
-    B -->|"HTTP: move, collect, combat...<br/>(no token)"| F["<b>FastAPI :8000</b><br/>the live game"]
+    B -->|"HTTP: move, collect, combat...<br/>(with Bearer token)"| F["<b>FastAPI :8000</b><br/>the live game"]
+    N -.-|"same JWT_SECRET"| F
     N --> UJ[("users.json")]
     N --> SJ[("sessions.json")]
     F --> M[("user_sessions<br/>(in memory)")]
 ```
 
-The two backends don't talk to each other; the browser calls both. FastAPI does not check tokens. See [AUTHENTICATION.md](AUTHENTICATION.md) Part 10 for how they fit together.
+The two backends don't talk to each other; the browser calls both. From Milestone 7, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](AUTHENTICATION.md) Part 10 for how they fit together; Task 10.4 walks through the FastAPI change.
 
 ## Prerequisites
 
@@ -58,7 +59,7 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `PORT` | `3000` | Port the server listens on |
-| `JWT_SECRET` | a fallback string in the source code | The secret key that signs tokens. **Always set it.** If it's missing, the server prints a warning at startup, because anyone who has read the code can forge tokens |
+| `JWT_SECRET` | a fallback string in the source code | The secret key that signs tokens. **Always set it.** If it's missing, the server prints a warning at startup, because anyone who has read the code can forge tokens. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
 | `JWT_EXPIRY` | `24h` | How long a token lasts, such as `24h` or `30s` |
 | `DATA_DIR` | `data/` | Folder for `users.json` and `sessions.json`. The tests use this to work in a temporary folder |
 
@@ -332,7 +333,7 @@ This backend is built for learning. [AUTHENTICATION.md](AUTHENTICATION.md) Part 
 2. **Passwords** are stored as bcrypt hashes (cost factor 10), never as plain text.
 3. **Tokens expire** after 24 hours by default, and can't be cancelled before that.
 4. **Use HTTPS** in production. Local development uses plain HTTP.
-5. **FastAPI doesn't check tokens**, so only saved games are protected.
+5. **Two servers hold the secret.** From Milestone 7, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
 
 ## License
 

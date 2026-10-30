@@ -2,8 +2,8 @@
 
 ## 1. Document Control
 - **Title**: OBU Campus Odyssey: Road to Graduation (Text-Adventure Game UI)
-- **Version**: 2.7.0
-- **Last Updated**: 2026-10-19
+- **Version**: 2.8.0
+- **Last Updated**: 2026-10-30
 - **Author**: Lead Product Manager & Course Coordinator
 - **Status**: Active — Milestone-Based Schedule
 - **Target Audience**: Sophomore Undergraduate Web Development Students
@@ -13,6 +13,7 @@ Newest version first. If a change affects a milestone you have already started, 
 
 | Version | Date | What Changed | What You Need to Do |
 |---|---|---|---|
+| 2.8.0 | 2026-10-30 | FastAPI now checks logins. New **FR-AUTH-05** (part of **M7**): every FastAPI route that acts on one player (every route ending in `/{username}`) requires an `Authorization: Bearer <token>` header holding a JWT from the Node.js service for that same player, and answers `401` otherwise. FastAPI checks the token itself with the same `JWT_SECRET` as Node (a shared secret in each service's `.env`); the two services still never call each other. This replaces the 1.2.0 decision that FastAPI doesn't verify JWTs. Updated §2, §4 (the old Node → FastAPI "Verify Session & Auth Token" arrow was never built and is gone), §5.1, §5.6, §7.5 (401 error), §7.6, §8, §9 and §9.1. **FR-INT-04** (M8) now also sends the token with every FastAPI player request. | In M7, add the token check to your FastAPI routes (FR-AUTH-05; `backend/node/AUTHENTICATION.md` Task 10.4 walks through it), copy `.env.example` to `.env` in both backends with the same `JWT_SECRET`, and run `tests/test_auth.py`. Your other tests keep passing because `tests/conftest.py` turns the token check off for them. After M7, the UI's server mode needs a token for player routes; you connect login in M8. Until then, test FastAPI with pytest, `curl` or the `/docs` page. |
 | 2.7.0 | 2026-10-19 | Local development now uses plain **HTTP**. Both backends run on `http://localhost` (FastAPI on port 8000, Node.js on port 3000), and the frontend calls them over HTTP. Removed the local HTTPS/self-signed-certificate requirement from §2, §4, §6.1, §7.6 and §8, and the SSL items from the §10 rubric. HTTPS arrives with the AWS deployment (FR-AWS-05). **FR-INT-03** (trust the self-signed certificate) is withdrawn. **FR-INT-01** no longer lists FR-RTE-FAST-03, because the page tracks the current room from responses instead of calling it; **FR-INT-02** no longer lists FR-RTE-FAST-08 (`combatEnd`), which the page doesn't call. Both now describe the UI's server mode (the `USE_SERVER` switch in `ui/student/api.js`). | If you set up certificates, you can stop using them: run `uvicorn main:app --reload` and `npm run dev` on plain HTTP. In M5, follow `ui/student/README.md` §4. |
 | 2.6.0 | 2026-10-05 | Filled in rules the reference backend and the mock UI already follow. New **FR-CMB-06** defines player attack damage (10–20 per hit, which answers the §7.6 open question) and what `use_item` does in combat: a consumable heals, the enemy's weakness item adds its `effectValue` to the attack, and any other item returns 400. FR-CMB-05 now names the defensive gear. FR-RTE-FAST-10 returns 400 if any requested item isn't in the room, and collects nothing in that case. FR-RTE-FAST-14 also works during combat, without a counterattack. In §7.5, the use message reports the HP actually restored, and the collect message says "1 item" for a single item. | If you are working on M2, make `use_item` in a combat turn follow FR-CMB-06, and make collect return 400 for an item that isn't in the room. In M5, let the use route work during combat. |
 | 2.5.0 | 2026-09-30 | Defined every FastAPI response: new §7.5 covers player state, start game, collect, use, drop, start/end combat, graduate and the error format. The combat turn response (§7.4) has a new `outcome` field: `ongoing`, `victory`, `fled` or `defeat` (game over). Collect now also returns `chapelCredits`. Placed the Graduation Gown in Woodward Hall, guarded by the Pop Quiz. Made `enemies.json` the authoritative source of enemy stats (FR-NAV-01) and corrected Geiger Center's Procrastination Monster in `landmarks.json` from HP 35/attack 6 to 40/8. The scenarios are now §7.6 and check the new response fields. | Add `outcome` to your combat start and turn responses and `chapelCredits` to your collect response. Match the §7.5 formats for routes you build from now on. Pull the updated `landmarks.json`. |
@@ -38,7 +39,7 @@ This project provides students with hands-on experience building a complete web 
 1. The **FastAPI game engine** is built and tested first, standalone, against no frontend at all (Weeks 1–3).
 2. An **AI-generated static UI** is produced as a milestone deliverable in its own right (Week 4), before any JavaScript logic is written, so students refactor a working design rather than build layout and behavior simultaneously.
 3. The static UI is then wired to the live FastAPI backend (Weeks 5–6).
-4. The **Node.js authentication/session service** is introduced deliberately late in the schedule (Weeks 7–8), once students already have a working, ungated gameplay loop to authenticate in front of.
+4. The **Node.js authentication/session service** is introduced deliberately late in the schedule (Weeks 7–8), once students already have a working, ungated gameplay loop to authenticate in front of. In Week 7 the FastAPI game routes are also put behind the same login: FastAPI checks the JWT that Node issues.
 5. The vanilla frontend is refactored into a **React SPA** (Weeks 9–10).
 6. Two extension milestones (post-Week 10) cover **AWS deployment**, moving the project from local HTTP/JSON-file storage to a cloud-hosted, managed-persistence architecture.
 
@@ -75,12 +76,14 @@ The application splits concerns across a frontend and two local backend services
 
 ```mermaid
 graph TD
-    A[Client UI: Vanilla/React] -->|HTTP: Auth & Session Requests| B[Node.js Backend]
-    A -->|HTTP: Game State & Combat Actions| C[FastAPI Game Engine]
-    B -->|Verify Session & Auth Token| C
+    A[Client UI: Vanilla/React] -->|"HTTP: Auth & Session Requests (Bearer JWT)"| B[Node.js Backend]
+    A -->|"HTTP: Game State & Combat Actions (Bearer JWT)"| C[FastAPI Game Engine]
+    B -.-|"same JWT_SECRET in each .env (no network calls)"| C
     B -->|Read/Write JSON| D[(users.json)]
     C -->|Load Map Nodes| E[(landmarks.json)]
 ```
+
+The client is the only thing that talks to both services. Node signs each JWT with `JWT_SECRET`; FastAPI checks it with the same secret (FR-AUTH-05), so FastAPI never has to ask Node whether a token is valid. The dotted line is a shared setting, not a connection.
 
 ### Backend Components
 1. **Node.js Service (Port 3000)**:
@@ -95,15 +98,17 @@ graph TD
    - Served over plain HTTP at `http://localhost:8000`.
    - Exposes REST endpoints for map navigation (`/api/map/...`), inventory actions (`/api/items/...`), and combat (`/api/combat/...`).
    - **Dynamic World Layout**: Loads the graph-based map nodes, adjacencies, item spawns, and enemy data dynamically from a `landmarks.json` configuration file at startup.
-   - Resolves all game logic against an in-memory session store keyed by username; it does not verify JWTs or read/write `users.json`/`sessions.json` (those remain owned by the Node.js service).
+   - Resolves all game logic against an in-memory session store keyed by username. It does not read or write `users.json`/`sessions.json` (those remain owned by the Node.js service).
+   - From M7, checks the JWT on every route that acts on one player, using the same `JWT_SECRET` as Node (FR-AUTH-05).
 
 ## 5. Functional Requirements
 
-### 5.1. Authentication & Session Management (Node.js)
+### 5.1. Authentication & Session Management (Node.js and FastAPI)
 - **FR-AUTH-01 (Register)**: Users must be able to register with a username, password, and email. Data is saved in a local JSON structure.
 - **FR-AUTH-02 (Login)**: Users must be able to log in and receive a JWT.
 - **FR-AUTH-03 (Session Persistence)**: The system must allow users to save their current game progress (player HP, current room node, inventory contents, chapel credit count) to the backend. The backend updates the in-memory state and saves to `users.json`.
 - **FR-AUTH-04 (Load Game)**: Upon login, the client must be able to fetch the user's latest saved state and resume play.
+- **FR-AUTH-05 (FastAPI Checks the Token)**: Every FastAPI route that acts on one player (every route ending in `/{username}`) must require an `Authorization: Bearer <token>` header holding a JWT issued by the Node.js service. FastAPI verifies the token itself with the same `JWT_SECRET` (HS256), without calling Node, and answers `401` with `{"detail": "Valid authentication token required"}` when the header is missing or doesn't start with `Bearer `, the signature doesn't match, the token has expired, or the token's `username` isn't the `{username}` in the path. A refused request changes nothing. Routes without `{username}` (FR-RTE-FAST-01, 02, 03, 11, 12) stay public. `JWT_SECRET` comes from a `.env` file that is never committed.
 
 ### 5.2. World Navigation (FastAPI)
 - **FR-NAV-01 (Landmarks Loading)**: At startup, the FastAPI engine must parse `landmarks.json` to configure the game map graph dynamically. `enemies.json` is the authoritative source of enemy stats: the `hp` and `attack` in a landmark's `spawns.enemy` must match that enemy's entry in `enemies.json`, and combat uses the `enemies.json` values.
@@ -149,6 +154,7 @@ Every route exposed by the two backend services must satisfy a discrete, testabl
 - **Path parameters** identify the resource: the player (`{username}` in FastAPI, `:username` in Express), a landmark (`{landmark_id}`) or a token (`:token`). Every FastAPI route that reads or changes one player's game ends in `/{username}`.
 - **JSON object bodies** carry the data for an action, such as `{"destinationNode": "raley_chapel"}` or `{"itemIds": ["study_guide"]}`. Bodies are always JSON objects, never bare lists or strings.
 - **No query parameters.** GET requests have no body.
+- **Tokens go in a header.** A JWT is always sent as `Authorization: Bearer <token>`, never in a body. (The one exception is Node's test route `GET /api/auth/verify/:token`.) From M7, every FastAPI route that ends in `/{username}` requires it (FR-AUTH-05).
 
 #### 5.6.1. Node.js Service Routes
 | Route | Method | Requirement ID | Requirement |
@@ -162,6 +168,8 @@ Every route exposed by the two backend services must satisfy a discrete, testabl
 | `/api/sessions/:username` | PUT | FR-RTE-NODE-07 | Must merge a partial `gameState` update into the user's existing session when authorized, rejecting unauthorized requests (401). |
 
 #### 5.6.2. FastAPI Service Routes
+From M7, every route below whose path ends in `/{username}` also requires a valid JWT for that player and answers `401` without one (FR-AUTH-05).
+
 | Route | Method | Requirement ID | Requirement |
 |---|---|---|---|
 | `/` | GET | FR-RTE-FAST-01 | The root endpoint must return a status message confirming the game engine is running. |
@@ -194,7 +202,7 @@ Before any JavaScript is written, an AI assistant generates a fully static scaff
 | FR-INT-01 | In server mode, the vanilla UI must get its map and session data from live `fetch()` calls (`async/await`) to FastAPI's map/session endpoints (FR-RTE-FAST-02, 04, 05) over HTTP instead of the in-browser mock, updating the DOM without a page reload. |
 | FR-INT-02 | In server mode, inventory and combat UI controls must be wired to FastAPI's item/combat endpoints (FR-RTE-FAST-06, 07, 10, 11, 12, 13, 14), reflecting live HP, inventory, and chapel-credit state in the DOM. |
 | FR-INT-03 | ~~The vanilla frontend must trust FastAPI's self-signed SSL certificate.~~ Withdrawn in 2.7.0: local development uses plain HTTP. |
-| FR-INT-04 | The registration/login UI must be wired to Node's auth endpoints (FR-RTE-NODE-02, 03), storing the returned JWT in `localStorage`/`sessionStorage` and attaching it to subsequent session requests. |
+| FR-INT-04 | The registration/login UI must be wired to Node's auth endpoints (FR-RTE-NODE-02, 03), storing the returned JWT in `localStorage`/`sessionStorage` and attaching it as `Authorization: Bearer <token>` to subsequent Node session requests and to every FastAPI player request (FR-AUTH-05). A `401` from either service sends the player back to the login screen. |
 | FR-INT-05 | On login, the client must fetch the user's saved `gameState` from Node (FR-RTE-NODE-05) to initialize the FastAPI session, and must periodically persist live FastAPI gameplay state back to Node (FR-RTE-NODE-06, 07) so progress survives a reload. |
 
 ### 5.9. AWS Integration Requirements (Extension)
@@ -354,6 +362,11 @@ These are the success (`200`) responses for the remaining FastAPI routes. The ca
 { "detail": "Cannot move directly from bison_hill to thurmond_hall" }
 ```
 
+From M7, a player route called without a valid token for that player answers `401` (FR-AUTH-05):
+```json
+{ "detail": "Valid authentication token required" }
+```
+
 **Player state**: `GET /api/game/session/{username}`. `inventory` contains the full item entries from `items.json`.
 ```json
 {
@@ -425,6 +438,7 @@ These scenarios are step-by-step play-throughs of the FastAPI game engine. They 
 **Before you run a scenario:**
 - **Base URL:** `http://localhost:8000`. The request column leaves it off.
 - **Player:** every scenario uses the username `alice`, which goes in the URL path (`.../alice`) as §5.6 describes.
+- **Token (from M7):** every request whose path ends in `/alice` also needs `Authorization: Bearer <token>` with a JWT for `alice` (FR-AUTH-05). By hand, register and log in as `alice` with the Node.js service and send that token. In pytest, the scenario tests run with the token check turned off (`tests/conftest.py`); `tests/test_auth.py` checks the tokens.
 - **Fresh game:** each scenario begins with `POST /api/game/start/{username}`, which gives the player a fresh copy of every room (FR-PROG-04), so scenarios don't affect each other.
 - **Room contents:** `GET /api/map/landmark/...` returns the starting map, not the player's copy. To check what's in a room now, move into it and read `items` from the move response.
 - **Expected results:** the Expected column lists the status code and the fields to check, not the full response. Response formats are in §7.3–§7.5.
@@ -553,6 +567,7 @@ This route collects all 8 vouchers. Fights take a random number of turns, so HP 
 1. ~~**Player attack damage:** undefined.~~ Resolved in 2.6.0: FR-CMB-06 defines it as 10–20 per hit.
 
 ## 8. Non-Functional Requirements
+- **Shared JWT secret**: Both backends read `JWT_SECRET` from their own `.env` file, and the two values must be identical, or FastAPI rejects every token Node issues (FR-AUTH-05). `.env` files are never committed; each backend commits a `.env.example` with a placeholder instead.
 - **Local HTTP and CORS**: During local development both backends run over plain HTTP on `localhost` (FastAPI on port 8000, Node.js on port 3000). No certificates are needed. Because the page and the two backends are different origins, both backends must enable CORS for the page's origin. HTTPS is required once the project is deployed (FR-AWS-05).
 - **In-Memory & JSON Storage**: Instead of SQL engines, the Node.js backend must load `users.json` into memory on start, commit modifications to memory, and serialize state periodically (or on changes) back to `users.json`.
 - **Performance**: Game state transitions and navigation API response times must be under 150ms to ensure a snappy user experience (both locally, and in the AWS extension milestones).
@@ -569,7 +584,7 @@ The project runs as 10 weekly milestones, followed by two extension milestones c
 | M4 | Week 4 | ⬜ Not Started | AI-Generated Static UI Scaffold | FR-UI-01, 02, 03 | A fully static (no JS logic), AI-authored HTML/CSS scaffold exists for every screen (map, inventory, combat, win/game-over), meeting the Section 6.1 layout and accessibility standards against mock data. |
 | M5 | Week 5 | ⬜ Not Started | Vanilla JS ↔ FastAPI Integration + Item Use/Drop Routes | FR-RTE-FAST-13, 14; FR-INV-02, 03; FR-INT-01, 02 | The FastAPI drop and use routes are implemented and tested; in server mode, every game action goes through live `fetch()` calls to FastAPI over HTTP; navigation, inventory (including use and drop), and combat all reflect real backend state in the DOM. |
 | M6 | Week 6 | ⬜ Not Started | Graduation Route, Gameplay Hardening & Vanilla Sign-off | FR-RTE-FAST-15; FR-PROG-02; polish of FR-CMB-04, FR-UI-03 | The FastAPI graduate route is implemented and tested; win/graduate and game-over flows are live-data-driven; API failure states are handled gracefully; the vanilla app is feature-complete against the Section 10 grading rubric's vanilla column. |
-| M7 | Week 7 | ⬜ Not Started | Node.js Auth & Session Service | FR-RTE-NODE-01, 02, 03, 04; FR-AUTH-01, 02 | The Node.js service (Express, local HTTP) supports registration and login, issuing/verifying JWTs; `users.json` persists hashed credentials. |
+| M7 | Week 7 | ⬜ Not Started | Node.js Auth & Session Service | FR-RTE-NODE-01, 02, 03, 04; FR-AUTH-01, 02, 05 | The Node.js service (Express, local HTTP) supports registration and login, issuing/verifying JWTs; `users.json` persists hashed credentials; every FastAPI player route rejects requests without a valid JWT for that player, checked with the shared `JWT_SECRET`, and `tests/test_auth.py` passes. |
 | M8 | Week 8 | ⬜ Not Started | Session Persistence & Frontend↔Node Integration | FR-RTE-NODE-05, 06, 07; FR-AUTH-03, 04; FR-INT-04, 05 | Login/registration UI is wired to Node; the JWT is stored client-side; `gameState` round-trips between the client, FastAPI (live play), and Node (persisted save/load) on login and at save checkpoints. |
 | M9 | Week 9 | ⬜ Not Started | React Refactor I — Components & State | Section 6.2 standard | The vanilla app is decomposed into React components (`GameDashboard`, `MapPanel`, `InventoryList`, `CombatConsole`, `AuthForm`) using `useState`/`useEffect` and a custom `useGameAction` hook for all FastAPI/Node calls. |
 | M10 | Week 10 | ⬜ Not Started | React Refactor II — Context, Styling & Final QA | Section 6.2 standard | `GameContext` distributes auth/session/game state app-wide; styling is refactored into CSS Modules; the full app is graded against both columns of the Section 10 rubric. |
@@ -652,6 +667,7 @@ Each milestone's requirements are listed below with a short summary, so you don'
 | FR-RTE-NODE-02 | `POST /api/auth/register`: create a user with a hashed password. Return 400 for missing fields and 409 for a duplicate username. |
 | FR-RTE-NODE-03 | `POST /api/auth/login`: check the credentials and return a signed JWT. Return 401 for bad credentials or missing fields. |
 | FR-RTE-NODE-04 | `GET /api/auth/verify/:token`: check the JWT's signature and expiry and return the username. Return 401 on failure, with a separate message for an expired token. |
+| FR-AUTH-05 | In FastAPI, every route ending in `/{username}` requires `Authorization: Bearer <token>` with a JWT for that player, checked with the same `JWT_SECRET` as Node. Return 401 for a missing, forged, expired or other player's token. The catalog routes stay public. |
 
 #### M8 (Week 8): Session Persistence & Frontend↔Node Integration
 | ID | Requirement |
@@ -661,7 +677,7 @@ Each milestone's requirements are listed below with a short summary, so you don'
 | FR-RTE-NODE-05 | `GET /api/sessions/:username`: with a valid JWT for that user, return the saved `gameState` (or the default starting state). Otherwise return 401. |
 | FR-RTE-NODE-06 | `POST /api/sessions/:username`: save a full `gameState`. Return 400 if `gameState` is missing and 401 without a valid token. |
 | FR-RTE-NODE-07 | `PUT /api/sessions/:username`: merge a partial `gameState` into the saved one. Return 401 without a valid token. |
-| FR-INT-04 | Connect the register and login screens to Node, store the JWT in `localStorage` or `sessionStorage`, and send it with later session requests. |
+| FR-INT-04 | Connect the register and login screens to Node, store the JWT in `localStorage` or `sessionStorage`, and send it with later Node session requests **and** every FastAPI player request. A 401 from either service goes back to the login screen. |
 | FR-INT-05 | On login, load the saved `gameState` from Node to start the FastAPI session, and save gameplay state back to Node regularly so progress survives a page reload. |
 
 #### M9 (Week 9): React Refactor I — Components & State
@@ -738,6 +754,7 @@ Assistant contributions (Claude Opus 5.5):
 - Made route parameters consistent with REST style and added the §5.6 parameter conventions, at Professor Darr's direction.
 - Defined the remaining FastAPI response formats (§7.5) and the combat `outcome` field, placed the Graduation Gown in Woodward Hall, and made `enemies.json` authoritative for enemy stats.
 - Authored FR-CMB-06 (player attack damage and combat item use), named the defensive gear in FR-CMB-05, and defined the collect and use edge cases in FR-RTE-FAST-10 and 14, matching the reference FastAPI backend and the UI mock.
+- Authored FR-AUTH-05 (FastAPI verifies the Node-issued JWT with a shared secret) and added it to M7 at Professor Darr's direction, replacing the stale Node → FastAPI verification arrow in §4.
 
 Note:
 - Final ownership, approval, and instructional use of this PRD remain with Professor Darr ([timothy.darr@okbu.edu](mailto:timothy.darr@okbu.edu)).

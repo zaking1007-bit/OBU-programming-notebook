@@ -12,7 +12,7 @@ You'll do this tutorial **in class, over two 50-minute class periods**. Your ins
 |-----|-------|----------------|
 | **Day 1** | 0–4 | Set up and start the server, read a raw HTTP request, learn how passwords are hashed and stored, register two users, and log in to get a token |
 | **Day 2** | 5–8, 11 | Take a token apart, use it on protected routes, try to forge one, remove the authorization check, and fix two bugs in the server |
-| Read for Milestone 8 | 9–10 | How the browser and the FastAPI server fit in. Read these in class if you finish early; you'll need them when you build Milestone 8 |
+| Milestones 7–8 | 9–10 | How the browser and the FastAPI server fit in. Part 10 ends with **Task 10.4, your Milestone 7 change to your FastAPI server**: making it check the token. That's milestone work, outside the two class days |
 
 Tasks marked **(optional)** are for when you finish a day's other tasks early. Everything else is part of the day's work.
 
@@ -50,7 +50,7 @@ Check these before class. Installing Node.js takes about 10 minutes, so don't le
 | **curl** | Sending requests to the server | `curl --version` |
 | **Your project repository** on your laptop | The code in `backend/node` | `ls backend/node` from the project folder shows `package.json` |
 | A browser with DevTools (Chrome, Edge, or Firefox) | Part 9 | Press F12 on any page |
-| Your FastAPI server from earlier milestones | Part 10 only | `uvicorn main:app --reload` starts it |
+| Your FastAPI server from earlier milestones | Part 10 only (Task 10.4 is Milestone 7) | `uvicorn main:app --reload` starts it |
 
 **Node.js** runs JavaScript outside the browser, which is how you write a server in JavaScript. **npm** (Node Package Manager) downloads the libraries a project needs. **curl** is a command-line program that sends a web request and prints the answer, like a browser with no window.
 
@@ -1185,7 +1185,7 @@ If you see an error in the console that mentions **CORS**, the request usually r
 
 ## Part 10: How Node Works With the FastAPI Backend
 
-The game runs on **two** servers. So far you've used only the Node one. This part explains how the two fit together, and which one protects what. For Tasks 10.1 and 10.3, start your FastAPI server in a third terminal (`uvicorn main:app --reload` in your FastAPI folder).
+The game runs on **two** servers. So far you've used only the Node one. This part explains how the two fit together and which one protects what, and it ends with **Task 10.4, your Milestone 7 change**: making FastAPI check the same token (PRD FR-AUTH-05). For Tasks 10.1, 10.3 and 10.4, start your FastAPI server in a third terminal (`uvicorn main:app --reload` in your FastAPI folder).
 
 ### Two servers, two jobs
 
@@ -1195,7 +1195,7 @@ The game runs on **two** servers. So far you've used only the Node one. This par
 | Job | **Who you are** and **your save file** | **The live game**: map, items, combat |
 | Stores data in | `data/users.json`, `data/sessions.json` (files on disk) | The `user_sessions` dictionary in `user_session.py` (**in memory only**) |
 | Survives a server restart? | Yes, the data is in files | **No.** Stop uvicorn and every player's game is gone |
-| Checks the JWT? | Yes, on every `/api/sessions` route | **No** |
+| Checks the JWT? | Yes, on every `/api/sessions` route | From Milestone 7: yes, on every route that ends in `/{username}` (Task 10.4) |
 
 "**In memory**" means the data lives in a variable inside the running program. When the program stops, its memory is wiped. Data written to a file on disk **persists**: it's still there after a restart.
 
@@ -1209,12 +1209,15 @@ Think of it like a video game console and a memory card:
 **Do:** in the client terminal:
 
 ```bash
-curl -X POST http://localhost:8000/api/game/start/bison42
+curl -X POST http://localhost:8000/api/game/start/bison42 -H "Authorization: Bearer $TOKEN"
 curl -X POST http://localhost:8000/api/map/move/bison42 \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"destinationNode": "mabee_library"}'
-curl http://localhost:8000/api/game/session/bison42
+curl http://localhost:8000/api/game/session/bison42 -H "Authorization: Bearer $TOKEN"
 ```
+
+(`$TOKEN` is `bison42`'s token from Task 4.1. Before Task 10.4, FastAPI ignores it; after, it needs it.)
 
 **Check:** `"currentLocation": "mabee_library"`.
 
@@ -1226,21 +1229,20 @@ curl http://localhost:8000/api/game/session/bison42
 
 ### The two servers never talk to each other
 
-This surprises a lot of people. **Node never sends requests to FastAPI, and FastAPI never sends requests to Node.** The **browser** is the only thing that talks to both:
+This surprises a lot of people. **Node never sends requests to FastAPI, and FastAPI never sends requests to Node.** The **browser** is the only thing that talks to both. This diagram shows the system after Milestone 7, when FastAPI checks the token too:
 
 ```mermaid
 flowchart TB
     B["<b>Browser</b><br/>your api.js / app code<br/>sessionStorage: token"]
     B -->|"login, save, load<br/>(with Bearer token)"| N["<b>Node.js :3000</b><br/>accounts + saved games"]
-    B -->|"move, collect, combat...<br/>(no token)"| F["<b>FastAPI :8000</b><br/>the live game"]
+    B -->|"move, collect, combat...<br/>(with Bearer token)"| F["<b>FastAPI :8000</b><br/>the live game"]
+    N -.-|"same JWT_SECRET<br/>(a setting, not a connection)"| F
     N --> UJ[("users.json")]
     N --> SJ[("sessions.json")]
     F --> M[("user_sessions<br/>(in memory)")]
 ```
 
-Notice there is no arrow between Node and FastAPI.
-
-The architecture diagram in the PRD (section 4) draws an arrow from Node to FastAPI labeled "Verify Session & Auth Token." That arrow is from an older design. Since PRD v1.2.0, FastAPI does not check tokens and the two servers aren't connected. Moving data between them is your client code's job.
+Notice there is no solid arrow between Node and FastAPI. The dotted line is a shared **setting**: both servers have the same `JWT_SECRET` in their own `.env` file. That's how FastAPI can check a token Node signed without ever asking Node (Part 5: a JWT proves itself). Moving game data between the two servers is your client code's job.
 
 ### Which server each request goes to
 
@@ -1249,8 +1251,9 @@ The architecture diagram in the PRD (section 4) draws an arrow from Node to Fast
 | Create an account | Node | `POST /api/auth/register` | No (they don't have one yet) |
 | Log in | Node | `POST /api/auth/login` | No (this is where they *get* it) |
 | Load their saved game | Node | `GET /api/sessions/:username` | **Yes** |
-| Start a game, move, collect, fight, use/drop items, graduate | FastAPI | `/api/game/...`, `/api/map/...`, `/api/items/...`, `/api/combat/...` | No |
-| Read the current live state (to save it) | FastAPI | `GET /api/game/session/{username}` | No |
+| Start a game, move, collect, fight, use/drop items, graduate | FastAPI | `/api/game/...`, `/api/map/...`, `/api/items/...`, `/api/combat/...` | **Yes**, from Milestone 7 |
+| Read the current live state (to save it) | FastAPI | `GET /api/game/session/{username}` | **Yes**, from Milestone 7 |
+| Look up the map, items or enemies | FastAPI | `/api/map/landmarks`, `/api/items`, `/api/enemies` | No (these don't belong to a player) |
 | Save their game | Node | `POST` or `PUT /api/sessions/:username` | **Yes** |
 | Log out | (neither) | Delete the token from `sessionStorage` | — |
 
@@ -1280,11 +1283,12 @@ sequenceDiagram
 
     loop while playing
         Note over B,F: 4. Play
-        B->>F: move, collect, fight
+        B->>F: move, collect, fight<br/>Authorization: Bearer ...
+        F->>F: check token
         F-->>B: room, combat results
 
         Note over B,F: 5. Save at a checkpoint
-        B->>F: GET /api/game/session/bison42
+        B->>F: GET /api/game/session/bison42<br/>Authorization: Bearer ...
         F-->>B: { hp, inventory, ... }
         B->>B: convert to a gameState (Task 10.2)
         B->>N: POST or PUT /api/sessions/bison42<br/>Authorization: Bearer ...
@@ -1296,7 +1300,7 @@ sequenceDiagram
     B->>B: sessionStorage.removeItem("token")
 ```
 
-Steps 2 and 5 are the only places the token and the game data meet, and both happen in the browser. The arrow ending in **x** in step 3 means "this request can't be made yet."
+The browser sends the same token to both servers, and each one checks it on its own. The arrow ending in **x** in step 3 means "this request can't be made yet."
 
 ### Task 10.2: Write the save converter (Milestone 8)
 
@@ -1382,9 +1386,9 @@ FastAPI also tracks things the save file doesn't. Each player has their own copy
 
 How this gets solved (a new FastAPI route, a bigger save format, or both) is a design decision for the milestone. Check the PRD and your instructor before you build step 3.
 
-### Task 10.3: What the token doesn't protect (optional)
+### Task 10.3: See the hole (optional, before Task 10.4)
 
-Only Node checks the token, so the token only protects **the save file**. FastAPI trusts whatever username is in the URL.
+Until Milestone 7, only Node checks the token, so the token only protects **the save file**. FastAPI trusts whatever username is in the URL.
 
 **Do:** with no token at all, move `eagle7`'s character:
 
@@ -1395,23 +1399,198 @@ curl -X POST http://localhost:8000/api/map/move/eagle7 \
   -d '{"destinationNode": "raley_chapel"}'
 ```
 
-**Check:** `200`. Nobody asked who you were.
+**Check:** `200`. Nobody asked who you were. Anyone who knows a username can play as that player.
 
-This is a deliberate simplification in the project, so you can build the game first and add accounts later. A real system would close the gap. There are two common ways:
+There are two common ways to close this gap:
 
-1. **FastAPI verifies the same JWT itself.** A JWT proves itself (Part 5): checking one takes only the secret key, not a request to the server that made it. If FastAPI is given the same `JWT_SECRET`, it can check the `Authorization` header with the PyJWT library, and then compare the username in the token with the `{username}` in the URL, the same check Node does in Task 6.2:
-
-   ```python
-   import jwt  # the PyJWT package
-
-   payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-   if payload["username"] != username:
-       raise HTTPException(status_code=401, detail="Unauthorized")
-   ```
-
-   This is one of the main reasons people use JWTs: one service issues them, and any number of other services can check them without asking it.
-
+1. **FastAPI verifies the same JWT itself.** A JWT proves itself (Part 5): checking one takes only the secret key, not a request to the server that made it. Give FastAPI the same `JWT_SECRET`, and it can check the `Authorization` header and compare the username in the token with the `{username}` in the URL, the same two checks Node does in Task 6.2. This is one of the main reasons people use JWTs: one service issues them, and any number of other services can check them without asking it.
 2. **FastAPI asks Node.** On each request, FastAPI sends Node's `GET /api/auth/verify/:token` and trusts the answer. This works, but it adds an extra request to every game action, and it puts the token in a URL (see the limits list in Part 12).
+
+The project uses **option 1**. You build it in Task 10.4.
+
+### Task 10.4: Make FastAPI check the token (Milestone 7)
+
+This is your Milestone 7 change to **your own FastAPI server** (PRD FR-AUTH-05). When you're done:
+
+- every FastAPI route whose path ends in `/{username}` needs `Authorization: Bearer <token>` with a JWT **for that same player**, or it answers `401` with `{"detail": "Valid authentication token required"}`;
+- the routes without `{username}` (`/`, `/api/map/landmarks`, `/api/map/landmark/{landmark_id}`, `/api/items`, `/api/enemies`) stay public;
+- a refused request changes nothing.
+
+Work in your FastAPI folder (`backend/fastapi`), with your virtual environment active.
+
+#### Step 1: Install two libraries
+
+```bash
+python -m pip install python-jose python-dotenv
+```
+
+Add both to your `requirements.txt` (`python-jose` may already be there):
+
+```
+python-jose==3.3.0
+python-dotenv==1.0.1
+```
+
+- **python-jose** decodes and checks JWTs in Python, like `jsonwebtoken` does in Node.
+- **python-dotenv** reads a `.env` file into `os.environ`, like `dotenv` does in Node.
+
+#### Step 2: Share the secret
+
+Create `backend/fastapi/.env`. Copy the `JWT_SECRET` line from `backend/node/.env` into it **exactly**, character for character:
+
+```env
+JWT_SECRET=3f9c0a...the same 128 hex characters as backend/node/.env...
+```
+
+Also create `backend/fastapi/.env.example` with a placeholder, and commit that one instead:
+
+```env
+# Must be EXACTLY the same as JWT_SECRET in backend/node/.env
+JWT_SECRET=paste-the-same-secret-as-backend-node-.env-here
+```
+
+Run `git status`. `.env` must **not** appear: your repository's `.gitignore` already ignores it. If it does appear, stop and ask your instructor before committing.
+
+**Write down:** what happens if the two secrets differ by one character? (Part 5 has the answer.)
+
+#### Step 3: Load the secret in `main.py`
+
+Add these imports at the top of `main.py` (keep your other imports):
+
+```python
+from fastapi import Body, Depends, FastAPI, Header, HTTPException
+from dotenv import load_dotenv
+from jose import JWTError, jwt
+import os
+```
+
+Then, after the imports, load `.env` and read the secret. This mirrors line 15 of Node's `auth.js`, including the same fallback and a warning like the one in Task 7.2:
+
+```python
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+JWT_SECRET = os.environ.get("JWT_SECRET", "obu-campus-adventure-secret-key-2024")
+if "JWT_SECRET" not in os.environ:
+    print("WARNING: JWT_SECRET is not set. Using the fallback secret from the source code,")
+    print("         so anyone who has read the code can forge a token. Set JWT_SECRET in .env.")
+```
+
+(`os.path.dirname(os.path.abspath(__file__))` is the folder `main.py` is in, so `.env` is found no matter which folder you start uvicorn from.)
+
+#### Step 4: Write `require_player`
+
+Write this function in `main.py`, after the code from Step 3. It's the Python version of Node's `verifyToken` plus the username check from Task 6.2:
+
+```python
+def require_player(username: str, authorization: str = Header(default="")):
+    """FR-AUTH-05: allow the request only if it carries a valid JWT for {username}."""
+    # TODO 1: if authorization doesn't start with "Bearer ", raise a 401
+    # TODO 2: token = everything after "Bearer "
+    # TODO 3: payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    #         inside try/except JWTError; on JWTError, raise a 401
+    # TODO 4: if payload.get("username") != username, raise a 401
+```
+
+Every 401 is the same line:
+
+```python
+raise HTTPException(status_code=401, detail="Valid authentication token required")
+```
+
+How FastAPI fills in the two parameters:
+
+- **`username`** has the same name as `{username}` in the route's path, so FastAPI passes in the username from the URL.
+- **`authorization: str = Header(default="")`** tells FastAPI to read the request's `Authorization` header. It's `""` when there isn't one.
+
+`jwt.decode` is the Python version of Node's `jwt.verify`: it checks the signature with `JWT_SECRET` and checks that `exp` is still in the future. If either check fails, or the token is garbled, it raises `JWTError` (an expired token raises a kind of `JWTError` too). `algorithms=["HS256"]` says which signing method to accept; Node signs with HS256 (Part 5's header said `"alg":"HS256"`).
+
+Return nothing when everything checks out.
+
+#### Step 5: Protect the player routes
+
+Below `require_player`, add:
+
+```python
+# Add to a route as dependencies=PLAYER_ONLY to protect it
+PLAYER_ONLY = [Depends(require_player)]
+```
+
+Then add `dependencies=PLAYER_ONLY` to the decorator of **every route whose path ends in `/{username}`**. For example:
+
+```python
+@app.post("/api/map/move/{username}", dependencies=PLAYER_ONLY)
+async def move_to_room(username: str, request: dict = Body(...)):
+```
+
+A **dependency** is a function FastAPI runs before the route. If it raises an `HTTPException`, FastAPI sends that error and the route never runs, which is why a refused request changes nothing. You don't change the route functions themselves.
+
+There are 10 player routes: session, move, combat start, combat turn, combat end, game start, collect, drop, use and graduate. Leave the five catalog routes alone.
+
+#### Step 6: Keep your existing tests working, and add the auth tests
+
+Your existing tests call player routes without a token, so they'll all fail with 401 now. Add this to `tests/conftest.py`. First, set a test secret **before** the line that imports `main`, and import `require_player`:
+
+```python
+os.environ["JWT_SECRET"] = "test-secret"   # before importing main
+
+from main import app, require_player
+```
+
+Then add this fixture:
+
+```python
+@pytest.fixture(autouse=True)
+def skip_token_check(request):
+    """Let the game-logic tests call player routes without a token.
+
+    Tests marked @pytest.mark.auth keep the real token check."""
+    if request.node.get_closest_marker("auth"):
+        yield
+        return
+    app.dependency_overrides[require_player] = lambda: None
+    yield
+    app.dependency_overrides.pop(require_player, None)
+```
+
+`app.dependency_overrides` is FastAPI's built-in way to swap a dependency in tests. Here it swaps `require_player` for a function that allows everything.
+
+In `pytest.ini`, add the `auth` marker to the `markers =` list, and a `filterwarnings` setting that hides a warning from inside the `python-jose` library (it's not your code):
+
+```ini
+markers =
+    ...your existing markers...
+    auth: tests that keep the real JWT check (tests/test_auth.py)
+
+filterwarnings =
+    ignore:datetime.datetime.utcnow:DeprecationWarning:jose
+```
+
+Now copy the provided **`test_auth.py`** into your `tests/` folder. It's in the course materials at `web-development/requirements/text-adventure-game-ui/backend/fastapi/tests/test_auth.py`. It makes tokens exactly the way Node's login does and checks every rule in FR-AUTH-05 on all 10 player routes.
+
+**Check:** run `pytest`. Your old tests pass exactly as they did before (the same ones, no new failures), and every test in `test_auth.py` passes. If a player route doesn't exist yet in your server, its `test_auth.py` tests fail with `404` instead of `401`; that's a missing route from an earlier milestone, not a token problem.
+
+#### Step 7: Try it with the real servers
+
+Start Node (`npm start` in `backend/node`) and FastAPI (`uvicorn main:app --reload` in `backend/fastapi`). Make sure neither prints the `JWT_SECRET` warning. Log in as `bison42` with the Task 4.1 one-liner to set `$TOKEN`, then:
+
+```bash
+# With bison42's token: 200
+curl -X POST http://localhost:8000/api/game/start/bison42 -H "Authorization: Bearer $TOKEN"
+
+# No token: 401
+curl -X POST http://localhost:8000/api/game/start/bison42
+
+# bison42's token, eagle7's game: 401
+curl http://localhost:8000/api/game/session/eagle7 -H "Authorization: Bearer $TOKEN"
+
+# A public route: 200, no token needed
+curl http://localhost:8000/api/items
+```
+
+**Predict, then do:** change one character of `JWT_SECRET` in `backend/fastapi/.env`, restart uvicorn, and run the first command again. Then put the secret back and restart.
+
+**Write down:** FastAPI just accepted a token it has never seen before, from a server it never talked to. What exactly did it check, and what did it need in order to check it?
+
+> **Your game page after Milestone 7.** The UI's server mode calls FastAPI's player routes without a token, so it now gets `401`s. That's expected: in Milestone 8 you connect the login screen and send the token with every FastAPI player request (FR-INT-04). Until then, test FastAPI with pytest, `curl` or the `/docs` page, where each player route has an `authorization` box: type `Bearer ` followed by your token.
 
 ---
 
@@ -1551,7 +1730,7 @@ This backend is meant for learning. It works, but a production system (one real 
 4. **No rate limiting.** Nothing stops a script from trying thousands of passwords a minute. bcrypt's slowness helps (Task 3.4), but real systems also lock out or slow down repeated failed logins.
 5. **HTTP, not HTTPS.** Over plain HTTP, passwords and tokens cross the network as readable text. **HTTPS** is HTTP with encryption, so nobody in between can read them. Production must use HTTPS.
 6. **JSON files, not a database.** Two requests saving at the same moment could overwrite each other's changes. A database handles this safely.
-7. **FastAPI doesn't check tokens** (Task 10.3). Only the save file is protected.
+7. **Every server that checks tokens holds the secret.** After Task 10.4, FastAPI has `JWT_SECRET` too, and whoever has it can sign tokens, not just check them. So there are now two copies of the master key to protect. Larger systems sign with a **private key** and give checking servers only a matching **public key** (RS256), which can check tokens but can't make them.
 8. **Any script on the page can read the token.** `sessionStorage` and `localStorage` (Part 9) are readable by every script running on your page. If an attacker gets their own script onto the page (an **XSS** attack), they can copy the token and use it. Production apps often keep tokens in `HttpOnly` cookies instead. This project uses browser storage as a teaching simplification.
 9. **Saved games aren't checked.** Node stores whatever `gameState` the client sends (Part 10), so a client could save `"hp": 9999` or a room that doesn't exist. A real system checks each field's type and allowed values before saving.
 
@@ -1608,5 +1787,5 @@ This backend is meant for learning. It works, but a production system (one real 
 10. You restart the FastAPI server in the middle of a game. What happens to your progress? What would still be there?
 11. Which server do you send the token to when you move to a new room? Why?
 12. Your save code sends FastAPI's `inventory` array straight to Node without converting it. Does Node reject it? What problem might it cause later?
-13. FastAPI could check JWTs without ever contacting Node. What would it need, and why does that work?
+13. After Milestone 7, FastAPI checks JWTs without ever contacting Node. What does it need, and why does that work?
 14. In Task 11.1 the server echoed a password back in an error message. Name two places that error message could end up where someone else might read it.
