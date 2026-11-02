@@ -150,6 +150,35 @@ describe('Session Routes', () => {
       // Fields not sent are kept from the earlier save
       expect(response.body.gameState.currentRoom).toBe('raley_chapel');
     });
+
+    it('creates a session when a partial update has no prior save', async () => {
+      const username = 'updatewithoutsave';
+      const token = jwt.sign({ username }, JWT_SECRET);
+
+      const response = await request(app)
+        .put(`/api/sessions/${username}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ gameState: { hp: 68 } });
+
+      expect(response.status).toBe(200);
+      expect(response.body.gameState).toEqual({ hp: 68 });
+    });
+
+    it.each([
+      ['missing gameState', {}],
+      ['empty gameState', { gameState: {} }]
+    ])('accepts an update with %s as an empty update', async (_label, body) => {
+      const username = `emptyupdate${body.gameState ? 'empty' : 'missing'}`;
+      const token = jwt.sign({ username }, JWT_SECRET);
+
+      const response = await request(app)
+        .put(`/api/sessions/${username}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send(body);
+
+      expect(response.status).toBe(200);
+      expect(response.body.gameState).toEqual({});
+    });
   });
 
   describe('DELETE /api/sessions/:username (Clear)', () => {
@@ -185,6 +214,106 @@ describe('Session Routes', () => {
         .set('Authorization', `Bearer ${testToken}`);
 
       expect(response.status).toBe(404);
+    });
+  });
+
+  describe('persistence errors', () => {
+    const usersFile = path.join(process.env.DATA_DIR, 'users.json');
+    const sessionsFile = path.join(process.env.DATA_DIR, 'sessions.json');
+
+    it('returns 404 when users.json cannot be read', async () => {
+      const readFileSync = fs.readFileSync;
+      const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
+        if (file === usersFile) {
+          throw new Error('simulated read failure');
+        }
+        return readFileSync.call(fs, file, ...args);
+      });
+
+      try {
+        const response = await request(app)
+          .get(`/api/sessions/${testUsername}`)
+          .set('Authorization', `Bearer ${testToken}`);
+
+        expect(response.status).toBe(404);
+        expect(response.body.error).toBe('User not found');
+      } finally {
+        readSpy.mockRestore();
+      }
+    });
+
+    it('returns the starting state when sessions.json cannot be read', async () => {
+      const readFileSync = fs.readFileSync;
+      const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
+        if (file === sessionsFile) {
+          throw new Error('simulated read failure');
+        }
+        return readFileSync.call(fs, file, ...args);
+      });
+
+      try {
+        const response = await request(app)
+          .get(`/api/sessions/${testUsername}`)
+          .set('Authorization', `Bearer ${testToken}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.gameState).toMatchObject({
+          currentRoom: 'bison_hill',
+          hp: 100,
+          chapelCredits: 0,
+          inventory: []
+        });
+      } finally {
+        readSpy.mockRestore();
+      }
+    });
+
+    it('returns the starting state when sessions.json contains malformed JSON', async () => {
+      const readFileSync = fs.readFileSync;
+      const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
+        if (file === sessionsFile) {
+          return '{';
+        }
+        return readFileSync.call(fs, file, ...args);
+      });
+
+      try {
+        const response = await request(app)
+          .get(`/api/sessions/${testUsername}`)
+          .set('Authorization', `Bearer ${testToken}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.gameState).toMatchObject({
+          currentRoom: 'bison_hill',
+          hp: 100,
+          chapelCredits: 0,
+          inventory: []
+        });
+      } finally {
+        readSpy.mockRestore();
+      }
+    });
+
+    it('returns 500 when a session save cannot be written', async () => {
+      const writeFileSync = fs.writeFileSync;
+      const writeSpy = jest.spyOn(fs, 'writeFileSync').mockImplementation((file, ...args) => {
+        if (file === sessionsFile) {
+          throw new Error('simulated write failure');
+        }
+        return writeFileSync.call(fs, file, ...args);
+      });
+
+      try {
+        const response = await request(app)
+          .post(`/api/sessions/${testUsername}`)
+          .set('Authorization', `Bearer ${testToken}`)
+          .send({ gameState: { hp: 70 } });
+
+        expect(response.status).toBe(500);
+        expect(response.body.error).toBe('Failed to save session');
+      } finally {
+        writeSpy.mockRestore();
+      }
     });
   });
 });

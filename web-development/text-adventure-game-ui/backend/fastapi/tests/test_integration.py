@@ -16,8 +16,8 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi.testclient import TestClient
-import main
 from main import app
+from user_session import user_sessions
 
 
 # Create a test client
@@ -316,7 +316,7 @@ class TestPrdScenarios:
         assert collect("diploma_application").status_code == 200
         assert client.post(f"/api/game/graduate/{USER}").status_code == 400
 
-        user = main.user_sessions[USER]
+        user = user_sessions[USER]
         user["current_location"] = "thurmond_hall"
         user["chapel_credits"] = 8
         assert "diploma_application" in user["inventory"]

@@ -13,10 +13,11 @@ This FastAPI application provides REST API endpoints for:
 
 The backend serves as a critical component of the OBU Campus Adventure game system, handling all game logic while maintaining clean separation from authentication (handled by the Node.js backend).
 
-## PRD v2.5 Implementation Notes
+## PRD v2.6 Implementation Notes
 
 - `main.py` loads and validates the JSON catalogs, exposes the REST routes, and applies navigation, inventory, combat, and graduation rules.
 - `user_session.py` creates player state. Each session receives a deep copy of every room, so a pickup, dropped item, or defeated enemy affects only that player.
+- Combat attacks deal a random 10–20 damage. Duplicate non-voucher items already in the player's inventory are skipped and remain in the room, including after a combat victory.
 - `combat_engine.py` stores active encounters by username. Combat snapshots use enemy stats from `enemies.json`; room enemy definitions identify which catalog entry to use.
 - `landmarks.json` defines starting room connections and contents. It now has eight Chapel Vouchers, the Bison Pass in Thurmond Hall, and the Graduation Gown in Woodward Hall. Enemy HP and attack values are checked against `enemies.json` on startup.
 - `items.json` and `enemies.json` are the item and enemy catalogs returned by their GET routes.
@@ -49,41 +50,52 @@ python -m pip install --upgrade pip
 python -m pip install fastapi "uvicorn[standard]" pytest httpx
 ```
 
-## Installation
+## Local HTTPS Setup
 
-1. Navigate to the backend directory:
+The backend runs in HTTP mode until local certificates are generated. Once
+they exist, it automatically uses HTTPS. This lets you keep developing while
+you set up HTTPS.
+
+1. Install [mkcert](https://github.com/FiloSottile/mkcert) (on macOS, use
+   `brew install mkcert`) and install its local certificate authority:
 ```bash
-cd backend/fastapi
-```
-
-2. Generate SSL certificates (required for HTTPS):
-```bash
-# Generate self-signed certificate using OpenSSL
-openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes
-
-# OR use mkcert for development (recommended)
 mkcert -install
-mkcert localhost
 ```
+
+2. From `backend/fastapi`, generate a certificate for the API hostname:
+```bash
+mkdir -p certs
+mkcert -cert-file certs/localhost.pem -key-file certs/localhost-key.pem localhost 127.0.0.1 ::1
+```
+
+The generated certificate and private key are local-only and ignored by Git.
 
 ## Running the Server
 
-### Development Mode (HTTP)
+### Development Mode
+
+From `backend/fastapi`:
 ```bash
 python main.py
 ```
-Or:
-```bash
-uvicorn main:app --reload
-```
 
-### Production Mode (HTTPS with certificates)
+Without certificates, the UI at `http://localhost:5500/ui/index.html` uses
+`http://localhost:8000` and works immediately. To test HTTPS after generating
+the certificates above, start the same command and open the UI with
+`?api=https`, for example
+`http://localhost:5500/ui/index.html?api=https`.
+
+Alternatively, run Uvicorn directly in HTTPS mode:
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 \
-    --ssl-keyfile key.pem \
-    --ssl-certfile cert.pem \
+uvicorn main:app --host 127.0.0.1 --port 8000 \
+    --ssl-certfile certs/localhost.pem \
+    --ssl-keyfile certs/localhost-key.pem \
     --reload
 ```
+
+Open the UI as usual (for example, `http://localhost:5500/ui/index.html`); its
+API requests use HTTPS. If the browser does not trust the certificate, rerun
+`mkcert -install` and restart the browser.
 
 ## API Endpoints
 

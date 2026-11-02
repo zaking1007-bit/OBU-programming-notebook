@@ -7,6 +7,8 @@
 
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
+const fs = require('fs');
+const path = require('path');
 const app = require('../src/server');
 
 describe('Auth Routes', () => {
@@ -70,6 +72,85 @@ describe('Auth Routes', () => {
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Missing required fields');
+    });
+
+    describe('persistence errors', () => {
+      const usersFile = path.join(process.env.DATA_DIR, 'users.json');
+
+      it('uses the empty-user fallback when the users file cannot be read', async () => {
+        const readFileSync = fs.readFileSync;
+        const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
+          if (file === usersFile) {
+            throw new Error('simulated read failure');
+          }
+          return readFileSync.call(fs, file, ...args);
+        });
+
+        try {
+          const response = await request(app)
+            .post('/api/auth/register')
+            .send({
+              username: 'readfailureuser',
+              password: 'password123',
+              email: 'readfailure@example.com'
+            });
+
+          expect(response.status).toBe(201);
+          expect(response.body.user.username).toBe('readfailureuser');
+        } finally {
+          readSpy.mockRestore();
+        }
+      });
+
+      it('uses the empty-user fallback when users.json contains malformed JSON', async () => {
+        const readFileSync = fs.readFileSync;
+        const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
+          if (file === usersFile) {
+            return '{';
+          }
+          return readFileSync.call(fs, file, ...args);
+        });
+
+        try {
+          const response = await request(app)
+            .post('/api/auth/register')
+            .send({
+              username: 'malformedusersfile',
+              password: 'password123',
+              email: 'malformed@example.com'
+            });
+
+          expect(response.status).toBe(201);
+          expect(response.body.user.username).toBe('malformedusersfile');
+        } finally {
+          readSpy.mockRestore();
+        }
+      });
+
+      it('returns 500 when a new user cannot be saved', async () => {
+        const writeFileSync = fs.writeFileSync;
+        const writeSpy = jest.spyOn(fs, 'writeFileSync').mockImplementation((file, ...args) => {
+          if (file === usersFile) {
+            throw new Error('simulated write failure');
+          }
+          return writeFileSync.call(fs, file, ...args);
+        });
+
+        try {
+          const response = await request(app)
+            .post('/api/auth/register')
+            .send({
+              username: 'writefailureuser',
+              password: 'password123',
+              email: 'writefailure@example.com'
+            });
+
+          expect(response.status).toBe(500);
+          expect(response.body.error).toBe('Failed to save user');
+        } finally {
+          writeSpy.mockRestore();
+        }
+      });
     });
   });
 

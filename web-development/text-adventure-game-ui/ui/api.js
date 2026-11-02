@@ -28,7 +28,12 @@
  */
 
 const USE_SERVER = true;
-const API_BASE = "http://localhost:8000";
+const API_PROTOCOL =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("api") === "https"
+        ? "https"
+        : "http";
+const API_BASE = `${API_PROTOCOL}://localhost:8000`;
 
 // The error every route function throws on failure. `status` is the HTTP
 // status (0 if the server couldn't be reached); `detail` is the message.

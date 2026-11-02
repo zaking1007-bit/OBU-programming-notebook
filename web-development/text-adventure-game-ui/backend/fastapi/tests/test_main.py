@@ -14,6 +14,7 @@ import os
 # Add parent directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import main as main_module
 from main import app, landmarks_data, items_data, enemies_data
 
 # Create a test client
@@ -34,6 +35,16 @@ class TestRootEndpoint:
             "message": "OBU Campus Adventure API",
             "status": "running",
         }
+
+    def test_api_routes_are_registered_once(self):
+        routes = [
+            (method, route.path)
+            for route in main_module.app.routes
+            for method in (route.methods or set())
+            if route.path.startswith("/api/")
+        ]
+
+        assert len(routes) == len(set(routes))
 
 
 class TestLandmarksEndpoints:
@@ -229,6 +240,64 @@ class TestItemsEndpoints:
         assert response.status_code == 400
         assert player["rooms"]["raley_chapel"]["spawns"]["items"] == original_room_items
 
+    @pytest.mark.parametrize(
+        ("payload", "detail"),
+        [
+            ({}, "Invalid or missing itemIds"),
+            ({"itemIds": []}, "Invalid or missing itemIds"),
+            ({"itemIds": "study_guide"}, "Invalid or missing itemIds"),
+            ({"itemIds": [{}]}, "Invalid or missing itemIds"),
+            ({"itemIds": ["not_a_real_item"]}, "Item not found: not_a_real_item"),
+            ({"itemIds": ["mug_of_coffee"]}, "Item is not in this room: mug_of_coffee"),
+            (
+                {"itemIds": ["study_guide", "study_guide"]},
+                "Item is not in this room: study_guide",
+            ),
+        ],
+    )
+    def test_invalid_collection_requests_leave_player_state_unchanged(
+        self, payload, detail
+    ):
+        username = f"invalid_collect_{len(user_sessions)}_{len(payload)}"
+        player = get_user_session(username)
+        player["current_location"] = "mabee_library"
+        player["inventory"] = ["library_card"]
+        player["chapel_credits"] = 3
+        before = {
+            "items": list(player["rooms"]["mabee_library"]["spawns"]["items"]),
+            "inventory": list(player["inventory"]),
+            "credits": player["chapel_credits"],
+        }
+
+        response = client.post(f"/api/items/collect/{username}", json=payload)
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == detail
+        assert player["rooms"]["mabee_library"]["spawns"]["items"] == before["items"]
+        assert player["inventory"] == before["inventory"]
+        assert player["chapel_credits"] == before["credits"]
+
+    def test_collecting_vouchers_caps_credits_at_eight(self):
+        username = "collect_voucher_credit_cap"
+        player = get_user_session(username)
+        player["current_location"] = "mabee_library"
+        player["chapel_credits"] = 7
+        player["rooms"]["mabee_library"]["spawns"]["items"] = [
+            "chapel_voucher",
+            "chapel_voucher",
+        ]
+
+        response = client.post(
+            f"/api/items/collect/{username}",
+            json={"itemIds": ["chapel_voucher", "chapel_voucher"]},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["chapelCredits"] == 8
+        assert player["chapel_credits"] == 8
+        assert player["inventory"] == []
+        assert player["rooms"]["mabee_library"]["spawns"]["items"] == []
+
     def test_players_have_independent_room_contents(self):
         first_username = "world_isolation_first"
         second_username = "world_isolation_second"
@@ -254,9 +323,58 @@ class TestItemsEndpoints:
         assert user_sessions[second_username]["rooms"]["mabee_library"]["spawns"]["items"] == second_player_items
         assert "study_guide" in landmarks_data["mabee_library"]["spawns"]["items"]
 
+    def test_collect_skips_owned_items_and_leaves_them_in_the_room(self):
+        username = "owned_item_stays_in_room_user"
+        player = get_user_session(username)
+        player["current_location"] = "mabee_library"
+        player["inventory"] = ["study_guide"]
+        player["rooms"]["mabee_library"]["spawns"]["items"] = [
+            "study_guide",
+            "library_card",
+        ]
+
+        response = client.post(
+            f"/api/items/collect/{username}",
+            json={"itemIds": ["study_guide", "library_card"]},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["inventoryCount"] == 2
+        assert response.json()["message"] == "Collected 1 item"
+        assert player["inventory"] == ["study_guide", "library_card"]
+        assert player["rooms"]["mabee_library"]["spawns"]["items"] == ["study_guide"]
+
 
 class TestCombatEndpoints:
     """Tests for combat endpoints."""
+
+    @pytest.mark.parametrize("damage", [10, 20])
+    def test_default_player_attack_uses_prd_damage_range(self, monkeypatch, damage):
+        username = f"default_attack_damage_{damage}"
+        player = get_user_session(username)
+        player["current_location"] = "bison_hill"
+        player["player_health"] = 100
+        player.pop("player_attack_damage", None)
+        monkeypatch.setattr(main_module.random, "randint", lambda low, high: damage)
+        combats[username] = {
+            "enemy": {
+                "enemyId": "test_enemy",
+                "name": "Test Enemy",
+                "hp": 100,
+                "attack": 1,
+            },
+            "location": "bison_hill",
+            "previous_location": "bison_hill",
+        }
+
+        response = client.post(
+            f"/api/combat/turn/{username}",
+            json={"action": "attack"},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["playerDamageDealt"] == damage
+        assert response.json()["enemyHp"] == 100 - damage
 
     def test_start_combat_when_enemy_present(self):
         """Test starting combat at a location with an enemy."""
@@ -356,6 +474,42 @@ class TestCombatEndpoints:
         assert player["rooms"]["raley_chapel"]["spawns"]["items"] == []
         assert player["rooms"]["raley_chapel"]["spawns"]["enemy"] is None
         assert username not in combats
+
+    def test_victory_leaves_already_owned_reward_in_the_room(self):
+        username = "combat_duplicate_reward_user"
+        player = get_user_session(username)
+        player["current_location"] = "raley_chapel"
+        player["player_health"] = 100
+        player["player_attack_damage"] = 1
+        player["inventory"] = ["study_guide"]
+        player["rooms"]["raley_chapel"]["spawns"]["items"] = [
+            "study_guide",
+            "chapel_voucher",
+        ]
+        combats[username] = {
+            "enemy": {
+                "enemyId": "test_enemy",
+                "name": "Test Enemy",
+                "hp": 1,
+                "attack": 5,
+            },
+            "location": "raley_chapel",
+            "previous_location": "bison_hill",
+        }
+
+        response = client.post(
+            f"/api/combat/turn/{username}",
+            json={"action": "attack"},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["outcome"] == "victory"
+        assert player["inventory"] == ["study_guide"]
+        assert player["chapel_credits"] == 1
+        assert player["rooms"]["raley_chapel"]["spawns"]["items"] == [
+            "study_guide"
+        ]
+        assert player["rooms"]["raley_chapel"]["spawns"]["enemy"] is None
 
     def test_use_item_consumable(self): #had Ai help with testcase
         """Test that using a consumable restores health and removes it."""
@@ -710,7 +864,7 @@ class TestWinConditions:
         data = response.json()
         assert data["inventoryCount"] == 2
         assert player["inventory"] == ["mug_of_coffee", "study_guide"]
-        assert player["rooms"]["bison_hill"]["spawns"]["items"] == []
+        assert player["rooms"]["bison_hill"]["spawns"]["items"] == ["mug_of_coffee"]
 
 def test_graduate_requires_path_username():
     response = client.post("/api/game/graduate")
@@ -724,7 +878,7 @@ def test_graduate_fails_without_requirements():
     )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Invalid Graduation Requirements"
+    assert response.json()["detail"] == "You must be at Thurmond Hall to graduate."
 
 
 def test_graduate_succeeds_with_all_requirements():
@@ -741,6 +895,136 @@ def test_graduate_succeeds_with_all_requirements():
         "message": f"Congratulations, {username}! You graduated from OBU!",
         "graduated": True,
     }
+
+
+@pytest.mark.parametrize(
+    ("location", "credits", "inventory", "detail"),
+    [
+        (
+            "mabee_library",
+            8,
+            ["diploma_application"],
+            "You must be at Thurmond Hall to graduate.",
+        ),
+        (
+            "thurmond_hall",
+            7,
+            ["diploma_application"],
+            "You need 8 Chapel Credits to graduate.",
+        ),
+        (
+            "thurmond_hall",
+            8,
+            [],
+            "You need the Diploma Application to graduate.",
+        ),
+    ],
+)
+def test_graduation_rejects_each_missing_requirement_without_marking_graduated(
+    location, credits, inventory, detail
+):
+    username = f"graduate_missing_{location}_{credits}_{len(inventory)}"
+    player = get_user_session(username)
+    player["current_location"] = location
+    player["chapel_credits"] = credits
+    player["inventory"] = inventory
+    player.pop("graduated", None)
+
+    response = client.post(f"/api/game/graduate/{username}")
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == detail
+    assert "graduated" not in player
+
+
+def test_normalize_session_migrates_legacy_keys_and_adds_defaults():
+    player = {
+        "currentLocation": "raley_chapel",
+        "playerHp": 65,
+        "chapelCredits": 4,
+    }
+
+    normalized = main_module.normalize_session(player)
+
+    assert normalized is player
+    assert normalized["current_location"] == "raley_chapel"
+    assert normalized["player_health"] == 65
+    assert normalized["chapel_credits"] == 4
+    assert normalized["previous_location"] == "bison_hill"
+    assert normalized["inventory"] == []
+    assert not {"currentLocation", "playerHp", "chapelCredits"} & normalized.keys()
+
+
+def test_normalize_session_keeps_canonical_values_and_removes_legacy_aliases():
+    player = {
+        "current_location": "thurmond_hall",
+        "currentLocation": "bison_hill",
+        "player_health": 25,
+        "playerHp": 99,
+        "chapel_credits": 8,
+        "chapelCredits": 1,
+        "inventory": ["diploma_application"],
+    }
+
+    normalized = main_module.normalize_session(player)
+
+    assert normalized["current_location"] == "thurmond_hall"
+    assert normalized["player_health"] == 25
+    assert normalized["chapel_credits"] == 8
+    assert normalized["inventory"] == ["diploma_application"]
+    assert not {"currentLocation", "playerHp", "chapelCredits"} & normalized.keys()
+
+
+@pytest.mark.parametrize(
+    ("spawn_enemy", "catalog_enemy", "message"),
+    [
+        (
+            {"enemyId": "missing_enemy", "hp": 10, "attack": 2},
+            {"enemyId": "known_enemy", "hp": 10, "attack": 2},
+            "Unknown enemy in landmark raley_chapel: missing_enemy",
+        ),
+        (
+            {"enemyId": "known_enemy", "hp": 11, "attack": 2},
+            {"enemyId": "known_enemy", "hp": 10, "attack": 2},
+            "raley_chapel enemy hp must match enemies.json",
+        ),
+        (
+            {"enemyId": "known_enemy", "hp": 10, "attack": 3},
+            {"enemyId": "known_enemy", "hp": 10, "attack": 2},
+            "raley_chapel enemy attack must match enemies.json",
+        ),
+    ],
+)
+def test_initialize_data_rejects_invalid_enemy_catalog_references(
+    monkeypatch, spawn_enemy, catalog_enemy, message
+):
+    data = {
+        "landmarks.json": [
+            {
+                "id": "raley_chapel",
+                "spawns": {"enemy": spawn_enemy},
+            }
+        ],
+        "items.json": [],
+        "enemies.json": [catalog_enemy],
+    }
+    original_globals = {
+        name: getattr(main_module, name)
+        for name in ("landmarks_data", "items_data", "enemies_data")
+    }
+    monkeypatch.setattr(
+        main_module,
+        "load_json_file",
+        lambda filename: data[filename],
+    )
+
+    try:
+        with pytest.raises(ValueError, match=message):
+            main_module.initialize_data()
+    finally:
+        for name, value in original_globals.items():
+            setattr(main_module, name, value)
+
 
 class TestDataModels:
     """Tests for data model validation."""

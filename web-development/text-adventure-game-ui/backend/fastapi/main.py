@@ -14,7 +14,6 @@ from user_session import (
     configure_landmarks,
     get_user_session,
     start_new_game,
-    user_sessions,
 )
 from combat_engine import combats
 import json
@@ -119,91 +118,19 @@ def initialize_data():
 
 initialize_data()
 
-# FR-RTE-FAST-01 - The root endpoint must return a status message 
-# confirming the game engine is running.
-# Just provide a return message for now
-@app.get("/")
-async def root():
-    """Root endpoint to check if the API is running."""
-    return {"message": "OBU Campus Adventure API", "status": "running"}
-
-#FR-RTE-FAST-09 - Must initialize a new player session at Bison Hill for the given username and 
-# return a welcome message plus the starting location's details.
-@app.post("/api/game/start/{username}")
-async def start_game(username: str):
-    combats.pop(username, None)
-    player = start_new_game(username)
-    starting_location = landmarks_data["bison_hill"]
-    starting_room = player["rooms"]["bison_hill"]
-    return {
-        "message": f"Welcome to OBU Campus Adventure, {username}!",
-        "location": {
-            "landmark": starting_location,
-            "items": starting_room["spawns"]["items"],
-            "activeEnemy": starting_room["spawns"]["enemy"],
-        }
-    }
-
-# Must return the player's current inventory (with full item details), HP, max HP, chapel credits, 
-# and current location, creating a default session if one does not yet exist.
-@app.get("/api/game/session/{username}")
-async def read_user_session(username: str):
-    session = get_user_session(username)
-    item_catalog = {item["itemId"]: item for item in items_data}
-    inventory = [
-        item_catalog[item_id]
-        for item_id in session.get("inventory", [])
-        if item_id in item_catalog
-    ]
-    return {
-        "inventory": inventory,
-        "hp": session.get("player_health", 0),
-        "maxHp": session.get("max_health_points", 0),
-        "chapelCredits": session.get("chapel_credits", 0),
-        "currentLocation": session["current_location"],
-    }
-
-#FR PROG 02 - the graduation of the player 
-@app.post("/api/game/graduate/{username}")
-async def graduate(username: str):
-    player = get_user_session(username)
-    if (
-        player.get("current_location") != "thurmond_hall"
-        or player.get("chapel_credits", 0) < 8
-        or "diploma_application" not in player.get("inventory", [])
-    ):
-        raise HTTPException(status_code=400, detail="Invalid Graduation Requirements")
-    player["graduated"] = True
-    return {
-        "message": f"Congratulations, {username}! You graduated from OBU!",
-        "graduated": True,
-    }
-        
-
-
-#FR-RTE-FAST-02 - Must return the full list of 
-# landmarks loaded from landmarks.json, including id, name, 
-# description, image URL, adjacent nodes, and spawns.
-@app.get("/api/map/landmarks")
-async def get_landmarks():
-    return list(landmarks_data.values())
-
-# FR-RTE-FAST-11 - Must return the full catalog of items loaded from items.json.
-@app.get("/api/items")
-async def get_items():
-    return items_data
-
-# FR-RTE-FAST-10 - Must add each requested item id to the player's inventory (skipping duplicates), applying 
-# special effects such as incrementing chapel credits for chapel_voucher.
 def collect_item_rewards(player, item_ids):
-    """Add unique inventory items and convert each voucher into one credit."""
+    """Collect vouchers and unique inventory items; return the items taken."""
     inventory = player.setdefault("inventory", [])
+    collected_item_ids = []
     for item_id in item_ids:
         if item_id == "chapel_voucher":
             player["chapel_credits"] = min(8, player.get("chapel_credits", 0) + 1)
+            collected_item_ids.append(item_id)
             continue
         if item_id not in inventory:
             inventory.append(item_id)
+            collected_item_ids.append(item_id)
+    return collected_item_ids
 
 
 # FR-RTE-FAST-01
@@ -252,7 +179,7 @@ async def move_player(username: str, payload: dict):
     destination_node = payload.get("destinationNode")
     if username in combats:
         raise HTTPException(status_code=400, detail="User in Combat")
-    if not destination_node:
+    if not isinstance(destination_node, str) or not destination_node:
         raise HTTPException(status_code=400, detail="destinationNode is required")
     if destination_node not in landmarks_data:
         raise HTTPException(status_code=404, detail="Destination not found")
@@ -408,8 +335,10 @@ async def combat_action(username: str, payload: dict):
     if enemy["hp"] == 0:
         room = player["rooms"][combat["location"]]
         reward_items = list(room.get("spawns", {}).get("items", []))
-        collect_item_rewards(player, reward_items)
-        room["spawns"]["items"] = []
+        collected_item_ids = collect_item_rewards(player, reward_items)
+        room_items = room["spawns"]["items"]
+        for item_id in collected_item_ids:
+            room_items.remove(item_id)
         room["spawns"]["enemy"] = None
         combats.pop(username, None)
         return {
@@ -493,7 +422,11 @@ async def start_game(username: str):
 @app.post("/api/items/collect/{username}")
 async def collect_items(username: str, payload: dict):
     item_ids = payload.get("itemIds")
-    if not isinstance(item_ids, list) or not item_ids:
+    if (
+        not isinstance(item_ids, list)
+        or not item_ids
+        or any(not isinstance(item_id, str) for item_id in item_ids)
+    ):
         raise HTTPException(status_code=400, detail="Invalid or missing itemIds")
 
     player = session(username)
@@ -515,14 +448,14 @@ async def collect_items(username: str, payload: dict):
                 status_code=400, detail=f"Item is not in this room: {item_id}"
             )
 
-    collect_item_rewards(player, item_ids)
+    collected_item_ids = collect_item_rewards(player, item_ids)
     room_items = room["spawns"]["items"]
-    for item_id in item_ids:
+    for item_id in collected_item_ids:
         room_items.remove(item_id)
 
-    item_label = "item" if len(item_ids) == 1 else "items"
+    item_label = "item" if len(collected_item_ids) == 1 else "items"
     return {
-        "message": f"Collected {len(item_ids)} {item_label}",
+        "message": f"Collected {len(collected_item_ids)} {item_label}",
         "inventoryCount": len(player["inventory"]),
         "chapelCredits": player["chapel_credits"],
     }
@@ -602,12 +535,21 @@ async def use_item(username: str, payload: dict):
 @app.post("/api/game/graduate/{username}")
 async def graduate(username: str):
     player = session(username)
-    if (
-        player["current_location"] != "thurmond_hall"
-        or player["chapel_credits"] < 8
-        or "diploma_application" not in player.get("inventory", [])
-    ):
-        raise HTTPException(status_code=400, detail="Invalid Graduation Requirements")
+    if player["current_location"] != "thurmond_hall":
+        raise HTTPException(
+            status_code=400,
+            detail="You must be at Thurmond Hall to graduate.",
+        )
+    if player["chapel_credits"] < 8:
+        raise HTTPException(
+            status_code=400,
+            detail="You need 8 Chapel Credits to graduate.",
+        )
+    if "diploma_application" not in player.get("inventory", []):
+        raise HTTPException(
+            status_code=400,
+            detail="You need the Diploma Application to graduate.",
+        )
 
     player["graduated"] = True
     return {
@@ -617,6 +559,33 @@ async def graduate(username: str):
 
 
 if __name__ == "__main__":
+    from pathlib import Path
+
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    cert_dir = Path(__file__).parent / "certs"
+    cert_file = cert_dir / "localhost.pem"
+    key_file = cert_dir / "localhost-key.pem"
+    cert_exists = cert_file.is_file()
+    key_exists = key_file.is_file()
+    if cert_exists != key_exists:
+        raise SystemExit(
+            "Only one HTTPS certificate file exists. Generate both files using "
+            "the Local HTTPS Setup instructions in backend/fastapi/README.md."
+        )
+
+    if cert_exists:
+        print("Starting FastAPI with HTTPS at https://localhost:8000")
+    else:
+        print(
+            "HTTPS certificates not found; starting in HTTP mode at "
+            "http://localhost:8000. Follow backend/fastapi/README.md to enable HTTPS."
+        )
+
+    uvicorn.run(
+        app,
+        host="127.0.0.1",
+        port=8000,
+        ssl_certfile=str(cert_file) if cert_exists else None,
+        ssl_keyfile=str(key_file) if key_exists else None,
+    )
