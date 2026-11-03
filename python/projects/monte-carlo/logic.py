@@ -43,7 +43,7 @@ def estimate_pi(n):
     With n = 1,000,000 the answer is usually within about 0.002 of pi.
     """
     # TODO: write this function, then delete the line below.
-    raise NotImplementedError("estimate_pi")
+    raise NotImplementedError
 
 
 def has_shared_birthday(birthdays):
