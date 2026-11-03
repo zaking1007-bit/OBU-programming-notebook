@@ -115,7 +115,7 @@ def birthday_exact(people):
     for k in range(people):
         all_different *= (DAYS_IN_YEAR - k) / DAYS_IN_YEAR # Python computes (365 - i) / 365 then multiplies all_different by it.
 
-    return 1 - all_different # all different has been growing and is being multiplied 
+    return 1 - all_different # all different has been growing and is being multiplied. -1 means that there is the one shared birthday 
 
 
 def monty_hall_once(switch):
