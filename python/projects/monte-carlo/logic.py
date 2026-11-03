@@ -42,8 +42,15 @@ def estimate_pi(n):
     Example: if 3 of 4 darts land inside, estimate_pi(4) returns 4 * 3 / 4 = 3.0.
     With n = 1,000,000 the answer is usually within about 0.002 of pi.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError
+    darts_inside = 0 
+
+    for dart in range(n):
+         x = random.random()
+         y = random.random()
+         if x*x + y*y <= 1:
+            darts_inside = darts_inside + 1 
+
+    return 4 * (darts_inside) / n
 
 
 def has_shared_birthday(birthdays):
@@ -59,9 +66,14 @@ def has_shared_birthday(birthdays):
 
     Hint: a set keeps only one copy of each value.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("has_shared_birthday")
+    seen_birthdays = []
 
+    for birthday in birthdays:
+        if birthday in seen_birthdays:
+            return True 
+        seen_birthdays.append(birthday)
+    return False 
+        
 
 def birthday_sim(people, trials):
     """Simulate the birthday problem. Return the fraction of trials with a shared birthday.
@@ -98,8 +110,12 @@ def birthday_exact(people):
         birthday_exact(2)   returns 1/365, about 0.00274
         birthday_exact(23)  returns about 0.5073
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("birthday_exact")
+    all_different = 1.0 # because 0 would ruin the multiplication 
+
+    for k in range(people):
+        all_different *= (DAYS_IN_YEAR - k) / DAYS_IN_YEAR # Python computes (365 - i) / 365 then multiplies all_different by it.
+
+    return 1 - all_different # all different has been growing and is being multiplied 
 
 
 def monty_hall_once(switch):
