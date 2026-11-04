@@ -906,10 +906,10 @@ flowchart TD
 
 | # | Command | Status? | Stopped by? | Server terminal prints |
 |---|---------|---------|-------------|------------------------|
-| 1 | No token at all | | | |
-| 2 | Forgot the word `Bearer ` | | | |
-| 3 | One extra character on the end of the token | | | |
-| 4 | Your token, `eagle7`'s URL | | | |
+| 1 | No token at all | 401 | header | |
+| 2 | Forgot the word `Bearer ` | 401 | header | |
+| 3 | One extra character on the end of the token | 401 | signature | |
+| 4 | Your token, `eagle7`'s URL | 401 | username | |
 
 **Do:**
 
