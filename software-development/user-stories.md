@@ -11,7 +11,7 @@
 4. As an _employee_, I want...
 
 
-#### You need to go through these things when problem solving before just giving tasks to AI ####
+#### /You need to go through these things when problem solving before just giving tasks to AI/ ####
 
 
 ## What does AI give in this scenario? ##
