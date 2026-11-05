@@ -121,12 +121,19 @@ def drink_counts_to_csv(in_path, out_path):
     # makes writer = csv.writer(f), and calls writer.writerow([...])
     # once for the header and once per drink.
     counts = {}
+
     with open(in_path, "r", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            drink = row["drink"]
+            counts[drink] = counts.get(drink, 0) + 1
+
+    with open(out_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["drink", "count"])
+        for drink, count in counts.items():
+            writer.writerow([drink, count])
             
-        
-
-
+    return len(counts)
 
 # ---------------------------------------------------------------------------
 # Part 5: JSON files
@@ -135,14 +142,18 @@ def drink_counts_to_csv(in_path, out_path):
 def save_favorites(path, favorites):
     """TODO 5.1: Save a dictionary of customer -> favorite drink as JSON."""
     # Hint: json.dump(favorites, f, indent=2)
-    raise NotImplementedError("TODO 5.1")
+    with open(path, "w", encoding="utf -8") as f:
+        json.dump(favorites, f, indent=2)
 
 
 def load_favorites(path):
     """TODO 5.2: Load the favorites dictionary, or return {} if the file is missing."""
     # Hint: json.load(f) inside a try block.
-    raise NotImplementedError("TODO 5.2")
-
+    try:
+        with open(path, "r", encoding="utf -8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
 
 def orders_to_json(in_path, out_path):
     """TODO 5.3: Convert the orders CSV to a JSON list of dictionaries.
@@ -152,7 +163,16 @@ def orders_to_json(in_path, out_path):
     """
     # Hint: each DictReader row is already a dictionary. Fix its price
     # with float(), append it to a list, then json.dump the whole list.
-    raise NotImplementedError("TODO 5.3")
+    orders = [] 
+    with open(in_path, "r", encoding="utf -8") as f:
+        for row in csv.DictReader(f):
+            row["price"] = float(row["price"])
+            orders.append(row)
+
+    with open(out_path, "w", encoding="utf -8") as f:
+        json.dump(orders, f, indent=2)
+
+    return len(orders)
 
 
 # ---------------------------------------------------------------------------

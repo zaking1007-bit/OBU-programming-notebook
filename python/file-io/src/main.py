@@ -34,7 +34,12 @@ def inspect_file(path):
         'Lines: 3\\nWords: 13\\nCharacters: 69\\nLongest Line: Line 2 (26 characters)'
     """
     # TODO: implement per PRD Feature 1.1
-    raise NotImplementedError("TODO: implement inspect_file")
+    try:
+        with open(path, "r", encoding="utf -8") as f:
+            text = f.read()
+    except: FileNotFoundError
+    return f"Error: File '{path}' not found."
+    
 
 
 def csv_column_stats(path, column):
@@ -314,7 +319,15 @@ def compare_roster_files(path_a, path_b, out_path):
 def level_1_menu():
     """Display and drive the Level 1 submenu until the user returns."""
     # TODO: implement per PRD Section 3 (Submenu 1)
-    pass
+    print("\n----------------------------------------")
+    print("   LEVEL 1: Reading Text & CSV Files")
+    print("----------------------------------------")
+    print("1. Text File Inspector")
+    print("2. CSV Column Statistics")
+    print("3. Return to Main Menu")
+    print("----------------------------------------")
+
+    menu_choice = input("Enter choice (1-3): ")
 
 
 def level_2_menu():
@@ -337,10 +350,31 @@ def level_4_menu():
 
 def main_menu():
     """Display the main menu and drive navigation to each level's submenu."""
-    # TODO: implement per PRD Section 3 (Main Menu Interface)
-    pass
+    while True:
+        print("\n========================================")
+        print("   CIS 1703 - File Input/Output Lab")
+        print("========================================")
+        print("1. Reading Text & CSV Files (Level 1)")
+        print("2. Saving Data with JSON & CSV (Level 2)")
+        print("3. CSV Reports (Level 3)")
+        print("4. JSON & Format Conversion (Level 4)")
+        print("5. Exit Application")
+        print("========================================")
+        menu_choice = input("Enter menu choice (1-5): ")
 
-
+        if menu_choice == 5:
+            print("Thank you for using the File Input/Output Lab!")
+            return
+        if menu_choice == 1:
+            level_1_menu()
+        elif menu_choice == 2:
+            level_2_menu()
+        elif menu_choice == 3:
+            level_3_menu()
+        elif menu_choice == 4:
+            level_4_menu()
+        else: return 
+        
 def main() -> None:
     """Application entry point."""
     main_menu()
