@@ -1,0 +1,9 @@
+[project]
+name = "list-comprehension-tutorial"
+version = "0.1.0"
+description = "CIS 1703 - List Comprehensions Tutorial"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
