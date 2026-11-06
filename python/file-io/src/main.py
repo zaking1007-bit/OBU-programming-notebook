@@ -33,13 +33,37 @@ def inspect_file(path):
         >>> inspect_file("data/haiku.txt")
         'Lines: 3\\nWords: 13\\nCharacters: 69\\nLongest Line: Line 2 (26 characters)'
     """
-    # TODO: implement per PRD Feature 1.1
+    # implement per PRD Feature 1.1
+
     try:
-        with open(path, "r", encoding="utf -8") as f:
+        with open(path, "r", encoding="utf-8") as f:
             text = f.read()
-    except: FileNotFoundError
-    return f"Error: File '{path}' not found."
-    
+    except FileNotFoundError:
+        return f"Error: File '{path}' not found."
+
+    lines = text.splitlines()
+    line_count = len(lines)
+
+    word_count = len(text.split())
+    char_count = len(text)
+
+    longest_length = 0 # will hold the length (in characters) of the longest line found so far
+    longest_position = 0 # will hold which line number that was
+
+    for position, line in enumerate(lines, start=1): # Loops through every line, pairing each with a 1-based line number
+        if len(line) > longest_length: # For each line, it checks whether this line is longer than the best one found so far
+            longest_length = len(line)
+            longest_position = position
+
+    # Handles the edge case where the file was empty or contained only blank lines
+    # (every line has length 0), in which case there's no meaningful "longest line" to report — 
+    # it just says "none"
+    if longest_length == 0:
+        longest_description = "none"
+    else:
+        longest_description = f"Line {longest_position} ({longest_length} characters)"
+
+    return f"Lines: {line_count}\nWords: {word_count}\nCharacters: {char_count}\nLongest Line: {longest_description}"
 
 
 def csv_column_stats(path, column):
@@ -58,9 +82,43 @@ def csv_column_stats(path, column):
         >>> csv_column_stats("data/scores.csv", "score")
         'Column: score\\nCount: 4\\nSum: 359.0\\nMin: 78.0\\nMax: 100.0\\nAverage: 89.75'
     """
-    # TODO: implement per PRD Feature 1.2
-    raise NotImplementedError("TODO: implement csv_column_stats")
+    # implement PRD 1.2 
 
+    values = []
+
+    try:
+        with open(path, "r", newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+
+            if reader.fieldnames is None or column not in reader.fieldnames: # fieldnames holds the list of column names that the reader pulled from the first row of the CSV file
+                return f"Error: Column '{column}' not found."
+
+            # Iterates over each data row, pairing it with a line number. 
+            # start=2 accounts for the header occupying line 1, 
+            # so the first actual data row is correctly labeled line 2 
+            for line_num, row in enumerate(reader, start=2): 
+                raw_value = row.get(column)
+
+                # Skips the row entirely if the value is missing (None) or blank after trimming whitespace ("")
+                if raw_value is None or raw_value.strip() == "":
+                    continue
+
+                try: #Attempts to convert the remaining (non-empty) string to a float and store it
+                    values.append(float(raw_value))
+                except (TypeError, ValueError):
+                    return f"Error: Line {line_num} has an invalid number: '{raw_value}'."
+
+    except FileNotFoundError:
+        return f"Error: File '{path}' not found."
+
+    if not values:
+        return f"Error: Column '{column}' has no values."
+
+    total = round(sum(values), 2)
+    average = round(sum(values) / len(values), 2)
+
+    return f"Column: {column}\nCount: {len(values)}\nSum: {total}\nMin: {min(values)}\nMax: {max(values)}\nAverage: {average}"
+    
 
 # ---------------------------------------------------------------------------
 # Level 2: Saving Data with JSON & CSV
