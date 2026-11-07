@@ -415,36 +415,153 @@ def compare_roster_files(path_a, path_b, out_path):
 # Interactive Menu Functions (console I/O; not unit tested directly)
 # ---------------------------------------------------------------------------
 
+def _get_csv_columns(path):
+    """Return the column names from a CSV file, or an empty list if it is missing."""
+    try:
+        with open(path, "r", newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames is None:
+                return []
+            return reader.fieldnames
+    except FileNotFoundError:
+        return []
+
+
 def level_1_menu():
     """Display and drive the Level 1 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 1)
-    print("\n----------------------------------------")
-    print("   LEVEL 1: Reading Text & CSV Files")
-    print("----------------------------------------")
-    print("1. Text File Inspector")
-    print("2. CSV Column Statistics")
-    print("3. Return to Main Menu")
-    print("----------------------------------------")
+    while True:
+        print("\n----------------------------------------")
+        print("   LEVEL 1: Reading Text & CSV Files")
+        print("----------------------------------------")
+        print("1. Text File Inspector")
+        print("2. CSV Column Statistics")
+        print("3. Return to Main Menu")
+        print("----------------------------------------")
 
-    menu_choice = input("Enter choice (1-3): ")
+        menu_choice = input("Enter choice (1-3): ").strip()
+
+        if menu_choice == "1":
+            print("\n--- Text File Inspector ---")
+            file_name = input("Enter file name: ").strip()
+            print(inspect_file(file_name))
+
+        elif menu_choice == "2":
+            print("\n--- CSV Column Statistics ---")
+            file_name = input("Enter CSV file name: ").strip()
+
+            columns = _get_csv_columns(file_name)
+            if columns:
+                print(f"Available columns: {', '.join(columns)}")
+            else:
+                print("Available columns: none")
+
+            column_name = input("Enter column name: ").strip()
+            print(csv_column_stats(file_name, column_name))
+
+        elif menu_choice == "3":
+            return
+
+        else:
+            print("Invalid choice. Please enter 1, 2, or 3.")
 
 
 def level_2_menu():
     """Display and drive the Level 2 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 2)
-    pass
+    while True:
+        print("\n----------------------------------------")
+        print("   LEVEL 2: Saving Data with JSON & CSV")
+        print("----------------------------------------")
+        print("1. Shopping List JSON Editor")
+        print("2. Temperature CSV Converter")
+        print("3. Return to Main Menu")
+        print("----------------------------------------")
+
+        menu_choice = input("Enter choice (1-3): ").strip()
+
+        if menu_choice == "1":
+            print("\n--- Shopping List JSON Editor ---")
+            list_file = input("Enter list file name: ").strip()
+            current_list = load_list(list_file)
+
+            if current_list:
+                print(f"Current list: {', '.join(current_list)}")
+            else:
+                print("Current list: (empty)")
+
+            while True:
+                item = input("Item to add (blank to finish): ").strip()
+                if item == "":
+                    break
+
+                cleaned_item = item.lower()
+                if add_item_to_file(list_file, cleaned_item):
+                    print(f"[SAVED] '{cleaned_item}' added to {list_file}.")
+                else:
+                    print(f"[INFO] '{cleaned_item}' is already on the list.")
+
+            print("\n[Final List]")
+            final_list = load_list(list_file)
+            for index, item in enumerate(final_list, start=1):
+                print(f"{index}. {item}")
+
+        elif menu_choice == "2":
+            print("\n--- Temperature CSV Converter ---")
+            in_file = input("Enter input CSV file name: ").strip()
+            out_file = input("Enter output CSV file name: ").strip()
+
+            if in_file == out_file:
+                print("Error: Input and output file names cannot be the same.")
+                continue
+
+            result = convert_temperature_file(in_file, out_file)
+            print("\n[Conversion Summary]")
+            print(result)
+            if "Error:" not in result:
+                print(f"Saved to {out_file}")
+
+        elif menu_choice == "3":
+            return
+
+        else:
+            print("Invalid choice. Please enter 1, 2, or 3.")
 
 
 def level_3_menu():
     """Display and drive the Level 3 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 3)
-    pass
+    while True:
+        print("\n----------------------------------------")
+        print("   LEVEL 3: CSV Reports")
+        print("----------------------------------------")
+        print("1. Gradebook CSV Report")
+        print("2. Word Frequency CSV Report")
+        print("3. Return to Main Menu")
+        print("----------------------------------------")
+
+        menu_choice = input("Enter choice (1-3): ").strip()
+
+        if menu_choice == "3":
+            return
+        print("This feature is not implemented yet.")
 
 
 def level_4_menu():
     """Display and drive the Level 4 submenu until the user returns."""
-    # TODO: implement per PRD Section 3 (Submenu 4)
-    pass
+    while True:
+        print("\n----------------------------------------")
+        print("   LEVEL 4: JSON & Format Conversion")
+        print("----------------------------------------")
+        print("1. Inventory JSON Save & Load")
+        print("2. Student Records CSV to JSON Converter")
+        print("3. Planet Data Report")
+        print("4. Roster Comparer with JSON Files")
+        print("5. Return to Main Menu")
+        print("----------------------------------------")
+
+        menu_choice = input("Enter choice (1-5): ").strip()
+
+        if menu_choice == "5":
+            return
+        print("This feature is not implemented yet.")
 
 
 def main_menu():
@@ -459,20 +576,21 @@ def main_menu():
         print("4. JSON & Format Conversion (Level 4)")
         print("5. Exit Application")
         print("========================================")
-        menu_choice = input("Enter menu choice (1-5): ")
+        menu_choice = input("Enter menu choice (1-5): ").strip()
 
-        if menu_choice == 5:
+        if menu_choice == "5":
             print("Thank you for using the File Input/Output Lab!")
             return
-        if menu_choice == 1:
+        elif menu_choice == "1":
             level_1_menu()
-        elif menu_choice == 2:
+        elif menu_choice == "2":
             level_2_menu()
-        elif menu_choice == 3:
+        elif menu_choice == "3":
             level_3_menu()
-        elif menu_choice == 4:
+        elif menu_choice == "4":
             level_4_menu()
-        else: return 
+        else:
+            print("Invalid choice. Please enter a number from 1 to 5.")
         
 def main() -> None:
     """Application entry point."""
