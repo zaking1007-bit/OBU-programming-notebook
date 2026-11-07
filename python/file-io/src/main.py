@@ -137,8 +137,11 @@ def load_list(path):
         >>> load_list("data/shopping.json")
         ['milk', 'eggs']
     """
-    # TODO: implement per PRD Feature 2.1
-    raise NotImplementedError("TODO: implement load_list")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
 
 
 def save_list(path, items):
@@ -155,8 +158,9 @@ def save_list(path, items):
         >>> save_list("data/my_list.json", ["milk", "eggs", "bread"])
         3
     """
-    # TODO: implement per PRD Feature 2.1
-    raise NotImplementedError("TODO: implement save_list")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=2)
+        return len(items)
 
 
 def add_item_to_file(path, item):
@@ -174,8 +178,14 @@ def add_item_to_file(path, item):
         >>> add_item_to_file("data/my_list.json", "butter")
         True
     """
-    # TODO: implement per PRD Feature 2.1
-    raise NotImplementedError("TODO: implement add_item_to_file")
+    current_list = load_list(path)
+
+    if item in current_list:
+        return False
+    else:
+        current_list.append(item)
+        save_list(path, current_list)  
+        return True
 
 
 def convert_temperature_file(in_path, out_path):
@@ -193,8 +203,39 @@ def convert_temperature_file(in_path, out_path):
         >>> convert_temperature_file("data/temps.csv", "data/temps_celsius.csv")
         'Rows Converted: 3\\nRows Skipped: 1'
     """
-    # TODO: implement per PRD Feature 2.2
-    raise NotImplementedError("TODO: implement convert_temperature_file")
+    converted = 0
+    skipped = 0
+
+    try:
+        with open(in_path, "r", newline="", encoding="utf-8") as in_file:
+            reader = csv.DictReader(in_file)
+
+            with open(out_path, "w", newline="", encoding="utf-8") as out_file:
+                writer = csv.writer(out_file)
+                writer.writerow(["city", "fahrenheit", "celsius"])
+
+                for row in reader:
+                    city = row["city"]
+                    raw_fahrenheit = row["fahrenheit"]
+
+                    if raw_fahrenheit is None:
+                        skipped += 1
+                        continue
+
+                    try:
+                        float_value = float(raw_fahrenheit)
+                    except ValueError:
+                        skipped += 1
+                        continue
+
+                    celsius = round((float_value - 32) * 5 / 9, 2)
+                    writer.writerow([city, raw_fahrenheit.strip(), celsius])
+                    converted += 1
+                    
+    except FileNotFoundError:
+        return f"Error: File '{in_path}' not found."
+
+    return f"Rows Converted: {converted}\nRows Skipped: {skipped}"
 
 
 # ---------------------------------------------------------------------------
