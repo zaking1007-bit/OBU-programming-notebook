@@ -22,21 +22,21 @@ const usersFilePath = path.join(process.env.DATA_DIR || path.join(__dirname, '..
  * Load users from JSON file
  */
 function loadUsers() {
-  try {
-    if (fs.existsSync(usersFilePath)) {
-      const data = fs.readFileSync(usersFilePath, 'utf8');
-      return JSON.parse(data);
-    }
-  } catch (error) {
-    console.error('Error loading users:', error);
+  if (!fs.existsSync(usersFilePath)) {
+    return { users: {} };
   }
-  return { users: {} };
+
+  const data = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
+  if (!data || !data.users || typeof data.users !== 'object' || Array.isArray(data.users)) {
+    throw new Error('users.json must contain a users object');
+  }
+  return data;
 }
 
 /**
- * Save users to JSON file
+ * Save the in-memory user catalog to JSON after a successful change.
  */
-function saveUsers(usersData) {
+function saveUsers() {
   try {
     fs.writeFileSync(usersFilePath, JSON.stringify(usersData, null, 2));
     return true;
@@ -45,6 +45,9 @@ function saveUsers(usersData) {
     return false;
   }
 }
+
+// Load once when the service starts; route handlers then share this catalog.
+const usersData = loadUsers();
 
 /**
  * Generate JWT token for user
@@ -73,9 +76,6 @@ router.post('/register', (req, res) => {
     });
   }
 
-  // Load existing users
-  const usersData = loadUsers();
-
   // Check if user already exists
   if (usersData.users[username]) {
     return res.status(409).json({
@@ -99,7 +99,7 @@ router.post('/register', (req, res) => {
 
   usersData.users[username] = newUser;
 
-  if (saveUsers(usersData)) {
+  if (saveUsers()) {
     res.status(201).json({
       message: 'User registered successfully',
       user: {
@@ -109,6 +109,7 @@ router.post('/register', (req, res) => {
       }
     });
   } else {
+    delete usersData.users[username];
     res.status(500).json({ error: 'Failed to save user' });
   }
 });
@@ -129,9 +130,6 @@ router.post('/login', (req, res) => {
     });
   }
 
-  // Load users
-  const usersData = loadUsers();
-
   // Check if user exists
   if (!usersData.users[username]) {
     return res.status(401).json({
@@ -151,8 +149,12 @@ router.post('/login', (req, res) => {
   }
 
   // Update last login time
+  const previousLastLogin = user.lastLogin;
   user.lastLogin = new Date().toISOString();
-  saveUsers(usersData);
+  if (!saveUsers()) {
+    user.lastLogin = previousLastLogin;
+    return res.status(500).json({ error: 'Failed to save login time' });
+  }
 
   // Generate JWT token
   const token = generateToken(username);

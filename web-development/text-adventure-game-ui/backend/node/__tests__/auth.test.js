@@ -77,7 +77,7 @@ describe('Auth Routes', () => {
     describe('persistence errors', () => {
       const usersFile = path.join(process.env.DATA_DIR, 'users.json');
 
-      it('uses the empty-user fallback when the users file cannot be read', async () => {
+      it('uses the in-memory user catalog without rereading users.json per request', async () => {
         const readFileSync = fs.readFileSync;
         const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
           if (file === usersFile) {
@@ -102,7 +102,7 @@ describe('Auth Routes', () => {
         }
       });
 
-      it('uses the empty-user fallback when users.json contains malformed JSON', async () => {
+      it('fails service initialization when users.json is malformed', () => {
         const readFileSync = fs.readFileSync;
         const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
           if (file === usersFile) {
@@ -112,16 +112,9 @@ describe('Auth Routes', () => {
         });
 
         try {
-          const response = await request(app)
-            .post('/api/auth/register')
-            .send({
-              username: 'malformedusersfile',
-              password: 'password123',
-              email: 'malformed@example.com'
-            });
-
-          expect(response.status).toBe(201);
-          expect(response.body.user.username).toBe('malformedusersfile');
+          jest.isolateModules(() => {
+            expect(() => require('../src/routes/auth')).toThrow(SyntaxError);
+          });
         } finally {
           readSpy.mockRestore();
         }
@@ -150,6 +143,15 @@ describe('Auth Routes', () => {
         } finally {
           writeSpy.mockRestore();
         }
+
+        const retry = await request(app)
+          .post('/api/auth/register')
+          .send({
+            username: 'writefailureuser',
+            password: 'password123',
+            email: 'writefailure@example.com'
+          });
+        expect(retry.status).toBe(201);
       });
     });
   });

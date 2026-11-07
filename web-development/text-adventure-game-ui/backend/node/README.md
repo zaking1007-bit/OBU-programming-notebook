@@ -16,7 +16,7 @@ This Node.js service is one half of a two-backend system for the OBU Campus Adve
 ```mermaid
 flowchart TB
     B["<b>Browser</b>"]
-    B -->|"HTTP: login, save, load<br/>(with Bearer token)"| N["<b>Node.js :3000</b><br/>accounts + saved games"]
+    B -->|"HTTPS: register, login, save, load<br/>(with Bearer token)"| N["<b>Node.js :3000</b><br/>accounts + saved games"]
     B -->|"HTTP: move, collect, combat...<br/>(with Bearer token)"| F["<b>FastAPI :8000</b><br/>the live game"]
     N -.-|"same JWT_SECRET"| F
     N --> UJ[("users.json")]
@@ -59,11 +59,36 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `PORT` | `3000` | Port the server listens on |
+| `TLS_KEY_PATH` | `../fastapi/certs/localhost-key.pem` | Local HTTPS private-key path, relative to `backend/node` when configured |
+| `TLS_CERT_PATH` | `../fastapi/certs/localhost.pem` | Local HTTPS certificate path, relative to `backend/node` when configured |
 | `JWT_SECRET` | a fallback string in the source code | The secret key that signs tokens. **Always set it.** If it's missing, the server prints a warning at startup, because anyone who has read the code can forge tokens. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
 | `JWT_EXPIRY` | `24h` | How long a token lasts, such as `24h` or `30s` |
 | `DATA_DIR` | `data/` | Folder for `users.json` and `sessions.json`. The tests use this to work in a temporary folder |
 
 `.env` is listed in `.gitignore`. Never commit it.
+
+### Local HTTPS certificate
+
+The Node service reuses FastAPI's local certificate under `backend/fastapi/certs/`. These files are intentionally ignored by Git, so generate them once on each machine if they are missing. From `backend/node`, the recommended option is `mkcert`:
+
+```bash
+mkdir -p ../fastapi/certs
+mkcert -install
+mkcert -cert-file ../fastapi/certs/localhost.pem -key-file ../fastapi/certs/localhost-key.pem localhost 127.0.0.1 ::1
+```
+
+Alternatively, create a self-signed certificate with OpenSSL:
+
+```bash
+mkdir -p ../fastapi/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
+  -keyout ../fastapi/certs/localhost-key.pem \
+  -out ../fastapi/certs/localhost.pem \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1"
+```
+
+The certificate must cover `localhost`; the browser must trust it before the UI can call the Node service. The same files can be configured for FastAPI.
 
 ## Running the Server
 
@@ -72,8 +97,11 @@ npm start
 ```
 
 Stop it with Ctrl+C. Restart it after you change code or `.env`.
+The service now listens over HTTPS on port 3000. Stop any older Node process already using that port before starting this version.
 
-`npm run dev` also works: it uses `nodemon` to restart automatically when files change. But this server writes `data/users.json` and `data/sessions.json` on almost every request, so `nodemon` restarts it after almost every request too. Use `npm start` while working through the tutorial.
+`npm run dev` also works: it uses `nodemon` to restart automatically when files change. The service loads users into memory at startup and writes changes to `users.json`; session routes also persist to `sessions.json`. Use `npm start` while working through the tutorial.
+
+The Node service uses local HTTPS by default, sharing the development certificate with FastAPI. If you use a browser to call the service, open `https://localhost:3000/` first and trust the local certificate when prompted. For curl examples with this self-signed certificate, use `curl -k` (or configure curl to trust the certificate).
 
 ## Testing
 
@@ -85,7 +113,8 @@ This runs every test and prints a coverage report. The tests use a temporary dat
 
 | File | What it tests |
 |------|---------------|
-| `__tests__/auth.test.js` | Register, login, and verify routes |
+| `__tests__/auth.test.js` | Register, login, verify routes, and startup user loading |
+| `__tests__/server.test.js` | Service status and route catalog |
 | `__tests__/sessions.test.js` | Saved-game routes, including missing, invalid, expired, and wrong-user tokens |
 | `__tests__/integration.test.js` | A full register → login → save → load → update → clear flow, and several users at once |
 | `__tests__/data.test.js` | The JSON files the routes write |
@@ -332,7 +361,7 @@ This backend is built for learning. [AUTHENTICATION.md](AUTHENTICATION.md) Part 
 1. **Set `JWT_SECRET`.** Without it, anyone who has read the code can forge a token for any user.
 2. **Passwords** are stored as bcrypt hashes (cost factor 10), never as plain text.
 3. **Tokens expire** after 24 hours by default, and can't be cancelled before that.
-4. **Use HTTPS** in production. Local development uses plain HTTP.
+4. **Use HTTPS.** Node runs over local HTTPS with the development certificate. Production must use a trusted certificate.
 5. **Two servers hold the secret.** From Milestone 7, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
 
 ## License

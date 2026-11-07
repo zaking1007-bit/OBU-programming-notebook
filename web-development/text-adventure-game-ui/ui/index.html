@@ -30,8 +30,46 @@
   <input class="state-input" type="radio" id="screen-gameover" name="screen" form="odyssey">
 
   <form id="odyssey" autocomplete="off">
-    <a class="skip-link" href="#game">Skip to game</a>
-    <div class="app-shell">
+    <!-- M7 auth gate: the game shell stays hidden until Node accepts a login. -->
+    <main id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+      <section class="gba-window auth-card">
+        <a class="brand auth-brand" href="#auth-screen" aria-label="OBU Campus Odyssey">
+          <span class="brand-mark" aria-hidden="true">OBU</span>
+          <span><strong>Campus Odyssey</strong><small>Road to Graduation</small></span>
+        </a>
+        <p class="eyebrow">STUDENT ACCESS // MILESTONE 07</p>
+        <h1 id="auth-title">YOUR CAMPUS STORY STARTS HERE</h1>
+        <p class="auth-intro">Sign in to begin your journey across OBU campus.</p>
+
+        <section id="login-panel" class="auth-panel" aria-labelledby="login-title">
+          <h2 id="login-title">LOG IN</h2>
+          <label for="login-username">USERNAME</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" required>
+          <label for="login-password">PASSWORD</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="pixel-btn auth-submit" id="login-submit" type="button">ENTER CAMPUS</button>
+          <p class="auth-switch">New to campus? <button class="text-button" id="show-register" type="button">Create an account</button></p>
+        </section>
+
+        <section id="register-panel" class="auth-panel" aria-labelledby="register-title" hidden>
+          <h2 id="register-title">CREATE YOUR STUDENT ACCOUNT</h2>
+          <label for="register-username">USERNAME</label>
+          <input id="register-username" name="new-username" type="text" autocomplete="username" required>
+          <label for="register-email">EMAIL</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required>
+          <label for="register-password">PASSWORD</label>
+          <input id="register-password" name="new-password" type="password" autocomplete="new-password" required>
+          <button class="pixel-btn auth-submit" id="register-submit" type="button">REGISTER</button>
+          <p class="auth-switch">Already enrolled? <button class="text-button" id="show-login" type="button">Return to login</button></p>
+        </section>
+        <p id="auth-status" class="auth-status" role="status" aria-live="polite">Connecting to campus services…</p>
+        <p class="auth-footnote">LOCAL SECURE SIGN-IN // PASSWORDS ARE STORED AS BCRYPT HASHES</p>
+      </section>
+    </main>
+
+    <!-- The campus game is revealed only after auth succeeds and its world data loads. -->
+    <div id="game-app" class="app-shell" hidden>
+      <a class="skip-link" id="skip-link" href="#game">Skip to game</a>
       <header class="site-header">
         <a class="brand" href="#game" aria-label="OBU Campus Odyssey home">
           <span class="brand-mark" aria-hidden="true">OBU</span>
@@ -62,7 +100,7 @@
                   <span class="student-sprite" aria-hidden="true"><span class="student-pixel"></span></span>
                   <span class="avatar-level">LVL 2</span>
                 </div>
-                <div><h3>Campus Explorer</h3><p class="telemetry">LEVEL 02 // STUDENT</p></div>
+                <div><h3 id="player-name">Campus Explorer</h3><p class="telemetry">LEVEL 02 // STUDENT</p></div>
               </div>
               <section class="stat-group" aria-label="Player progress">
                 <div class="stat-row"><span>HP</span><strong id="hp-value">— / —</strong></div>
@@ -207,11 +245,19 @@
       </footer>
 
       <section class="combat-overlay" role="dialog" aria-modal="true" aria-labelledby="combat-dialog-title">
-        <div class="gba-window dialog-card"><p class="eyebrow">FIELD ENCOUNTER</p><h2 id="combat-dialog-title">PROCRASTINATION MONSTER</h2><p id="battle-stats">ENEMY HP 40 / 40 // ATTACK 8 // YOUR HP 100</p><div class="enemy-meter" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><span id="battle-enemy-fill"></span></div><div class="combat-actions"><button class="pixel-btn" type="button" id="battle-attack">STUDY / ATTACK</button><button class="pixel-btn" type="button" id="battle-flee">FLEE</button></div><div class="combat-actions battle-items"><label class="telemetry" for="battle-item">ITEM</label><select id="battle-item" class="battle-select"></select><button class="pixel-btn" type="button" id="battle-use">USE ITEM</button></div><p class="combat-log" id="battle-log">LOG // A crumpled-paper creature blinks behind its phone screen.</p></div>
+        <div class="gba-window dialog-card battle-card"><p class="eyebrow">FIELD ENCOUNTER // NO WAY OUT BUT THROUGH</p><span class="enemy-avatar enemy-monster battle-avatar" id="battle-avatar" aria-hidden="true"></span><h2 id="combat-dialog-title">PROCRASTINATION MONSTER</h2><p id="battle-stats">ENEMY HP 40 / 40 // ATTACK 8 // YOUR HP 100</p><div class="enemy-meter" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><span id="battle-enemy-fill"></span></div><div class="combat-actions"><button class="pixel-btn" type="button" id="battle-attack">STUDY / ATTACK</button><button class="pixel-btn" type="button" id="battle-flee">FLEE</button></div><div class="combat-actions battle-items"><label class="telemetry" for="battle-item">ITEM</label><select id="battle-item" class="battle-select"></select><button class="pixel-btn" type="button" id="battle-use">USE ITEM</button></div><p class="combat-log" id="battle-log">LOG // A crumpled-paper creature blinks behind its phone screen.</p></div>
       </section>
 
       <section class="graduation-overlay" role="dialog" aria-modal="true" aria-labelledby="graduation-title">
-        <div class="gba-window dialog-card graduation-card"><span class="scene-mark" aria-hidden="true">OBU<small>GRADUATE</small></span><p class="eyebrow">THURMOND HALL // REGISTRAR</p><h2 id="graduation-title">CONGRATULATIONS, BISON!</h2><p>You reached the Registrar's Office with 8 Chapel Credits and your Diploma Application. Your Campus Odyssey ends in graduation!</p><p class="telemetry" id="graduation-message"></p><button class="pixel-btn reset-button" type="button" id="graduation-close">PLAY AGAIN</button></div>
+        <div class="gba-window dialog-card graduation-card">
+          <div class="celebration-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="scene-mark graduation-seal" aria-hidden="true">OBU<small>CLASS OF 2026</small></span>
+          <p class="eyebrow">THURMOND HALL // YOUR NEXT CHAPTER</p>
+          <h2 id="graduation-title">YOU DID IT, BISON!</h2>
+          <p>You reached the Registrar's Office with 8 Chapel Credits and your Diploma Application. The campus is celebrating your graduation!</p>
+          <p class="telemetry" id="graduation-message"></p>
+          <button class="pixel-btn reset-button" type="button" id="graduation-close">PLAY AGAIN</button>
+        </div>
       </section>
 
       <section class="defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="defeat-title">

@@ -15,6 +15,16 @@ function loadGameApi(fetch, search = '') {
   return context.__GameApiForTest;
 }
 
+function loadAuthApi(fetch) {
+  const context = { fetch, window: { location: { search: '' } }, URLSearchParams };
+  vm.runInNewContext(
+    `${apiSource}\n;globalThis.__AuthApiForTest = AuthApi;`,
+    context,
+    { filename: apiSourcePath }
+  );
+  return context.__AuthApiForTest;
+}
+
 function response({
   ok = true,
   status = 200,
@@ -144,7 +154,7 @@ describe('UI server API adapter', () => {
 
     await expect(api.getLandmarks()).rejects.toMatchObject({
       status: 0,
-      detail: "Can't reach the server at http://localhost:8000. Is uvicorn running?"
+      detail: "Can't reach the game server at http://localhost:8000. Is uvicorn running?"
     });
   });
 
@@ -178,5 +188,51 @@ describe('UI server API adapter', () => {
     await api.getItems();
 
     expect(fetch).toHaveBeenCalledWith('https://localhost:8000/api/items');
+  });
+
+  it('sends registration and login credentials to the Node HTTPS service', async () => {
+    const fetch = jest.fn()
+      .mockResolvedValueOnce(response({ status: 201, body: { message: 'registered' } }))
+      .mockResolvedValueOnce(response({ body: { token: 'signed-token', user: { username: 'alice' } } }));
+    const api = loadAuthApi(fetch);
+
+    await expect(api.register({ username: 'alice', email: 'alice@example.com', password: 'secret' }))
+      .resolves.toEqual({ message: 'registered' });
+    await expect(api.login({ username: 'alice', password: 'secret' }))
+      .resolves.toEqual({ token: 'signed-token', user: { username: 'alice' } });
+
+    expect(fetch.mock.calls).toEqual([
+      [
+        'https://localhost:3000/api/auth/register',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'alice', email: 'alice@example.com', password: 'secret' })
+        }
+      ],
+      [
+        'https://localhost:3000/api/auth/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'alice', password: 'secret' })
+        }
+      ]
+    ]);
+  });
+
+  it('shows Node authentication errors to the UI', async () => {
+    const fetch = jest.fn().mockResolvedValue(response({
+      ok: false,
+      status: 401,
+      statusText: 'Unauthorized',
+      body: { error: 'Invalid credentials' }
+    }));
+    const api = loadAuthApi(fetch);
+
+    await expect(api.login({ username: 'alice', password: 'wrong' })).rejects.toMatchObject({
+      status: 401,
+      detail: 'Invalid credentials'
+    });
   });
 });

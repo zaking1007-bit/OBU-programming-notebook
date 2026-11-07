@@ -5,6 +5,7 @@
 
 const express = require('express');
 const cors = require('cors');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
@@ -39,7 +40,8 @@ app.get('/', (req, res) => {
     endpoints: {
       auth: {
         register: `${API_PREFIX}/auth/register`,
-        login: `${API_PREFIX}/auth/login`
+        login: `${API_PREFIX}/auth/login`,
+        verify: `${API_PREFIX}/auth/verify/:token`
       },
       sessions: {
         get: `${API_PREFIX}/sessions/:username`,
@@ -68,21 +70,35 @@ app.use((err, req, res, next) => {
 
 // Start server
 if (require.main === module) {
-  app.listen(PORT, () => {
+  const dataDirectory = path.resolve(process.env.DATA_DIR || path.join(__dirname, '../data'));
+  const usersPath = path.join(dataDirectory, 'users.json');
+  const keyPath = process.env.TLS_KEY_PATH
+    ? path.resolve(process.env.TLS_KEY_PATH)
+    : path.join(__dirname, '../../fastapi/certs/localhost-key.pem');
+  const certificatePath = process.env.TLS_CERT_PATH
+    ? path.resolve(process.env.TLS_CERT_PATH)
+    : path.join(__dirname, '../../fastapi/certs/localhost.pem');
+
+  fs.mkdirSync(dataDirectory, { recursive: true });
+  if (!fs.existsSync(usersPath)) {
+    fs.writeFileSync(usersPath, JSON.stringify({ users: {} }, null, 2));
+    console.log('Created initial users.json file');
+  }
+
+  // Local HTTPS is required so credentials and JWTs are not sent over HTTP.
+  const tlsOptions = {
+    key: fs.readFileSync(keyPath),
+    cert: fs.readFileSync(certificatePath)
+  };
+  https.createServer(tlsOptions, app).listen(PORT, () => {
     console.log(`Node.js Backend running on port ${PORT}`);
+    console.log(`HTTPS certificate: ${certificatePath}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 
     // Warn loudly when tokens are signed with the publicly known fallback secret
     if (!process.env.JWT_SECRET) {
       console.warn('WARNING: JWT_SECRET is not set. Tokens are signed with the fallback secret in the source code,');
       console.warn('         so anyone who has read the code can forge a token for any user. Set JWT_SECRET in .env.');
-    }
-    
-    // Initialize users file if it doesn't exist
-    const usersPath = path.join(process.env.DATA_DIR || path.join(__dirname, '../data'), 'users.json');
-    if (!fs.existsSync(usersPath)) {
-      fs.writeFileSync(usersPath, JSON.stringify({ users: {} }, null, 2));
-      console.log('Created initial users.json file');
     }
   });
 }

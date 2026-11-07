@@ -17,7 +17,7 @@
   "use strict";
 
   const api = GameApi;
-  const USERNAME = "freshman"; // Milestone 8 replaces this with the logged-in user.
+  const authApi = AuthApi;
   const SATCHEL_SLOTS = 6;
 
   // Landmark id -> the short name styles.css uses (#loc-raley, body.is-at-raley, .scene-raley).
@@ -37,11 +37,13 @@
     items: {},          // itemId -> item
     enemies: {},        // enemyId -> enemy
     session: null,      // GET /api/game/session/{username}
+    username: null,    // Set only after the Node.js login endpoint accepts the credentials.
     room: null,         // the room the player is in (PRD §7.3) plus landmarkId
     previousRoom: null, // where a flee sends the player back to
     combat: null,       // { enemy, enemyHp, lastLog } while a fight is active
     screen: "overworld",
-    busy: false
+    busy: false,
+    worldReady: false
   };
 
   const $ = (id) => document.getElementById(id);
@@ -76,7 +78,72 @@
   }
 
   async function refreshSession() {
-    state.session = await api.getSession(USERNAME);
+    state.session = await api.getSession(state.username);
+  }
+
+  function setAuthStatus(message, isError = false) {
+    $("auth-status").textContent = message;
+    $("auth-status").classList.toggle("is-error", isError);
+  }
+
+  function showAuthPanel(panel) {
+    const showRegister = panel === "register";
+    $("login-panel").hidden = showRegister;
+    $("register-panel").hidden = !showRegister;
+    $(showRegister ? "register-username" : "login-username").focus();
+    setAuthStatus(showRegister ? "Create your student account to get started." : "Enter your campus credentials to continue.");
+  }
+
+  async function registerAccount() {
+    const username = $("register-username");
+    const email = $("register-email");
+    const password = $("register-password");
+    if (![username, email, password].every((field) => field.reportValidity())) return;
+
+    $("register-submit").disabled = true;
+    setAuthStatus("Creating your student account…");
+    try {
+      await authApi.register({ username: username.value.trim(), email: email.value.trim(), password: password.value });
+      $("login-username").value = username.value.trim();
+      $("login-password").value = "";
+      password.value = "";
+      showAuthPanel("login");
+      setAuthStatus("Account created. Log in to start your campus journey.");
+    } catch (error) {
+      setAuthStatus(error.detail || "Registration failed. Check the Node.js service and try again.", true);
+    } finally {
+      $("register-submit").disabled = false;
+    }
+  }
+
+  async function loginAccount() {
+    const username = $("login-username");
+    const password = $("login-password");
+    if (![username, password].every((field) => field.reportValidity())) return;
+    if (!state.worldReady) {
+      setAuthStatus("The campus game service is not ready yet. Start FastAPI and try again.", true);
+      return;
+    }
+
+    $("login-submit").disabled = true;
+    setAuthStatus("Verifying your credentials…");
+    try {
+      const result = await authApi.login({ username: username.value.trim(), password: password.value });
+      state.username = result.user.username;
+      sessionStorage.setItem("obu-campus-token", result.token);
+      await startGameForUser(state.username);
+      password.value = "";
+      $("auth-screen").hidden = true;
+      $("game-app").hidden = false;
+      $("skip-link").focus();
+    } catch (error) {
+      state.username = null;
+      sessionStorage.removeItem("obu-campus-token");
+      password.value = "";
+      setAuthStatus(error.detail || "Login failed. Check both campus services and try again.", true);
+    } finally {
+      $("login-submit").disabled = false;
+    }
   }
 
   // ---------- The current room ----------
@@ -116,7 +183,7 @@
 
   function travel(destination) {
     run(async () => {
-      const room = await api.move(USERNAME, destination);
+      const room = await api.move(state.username, destination);
       state.previousRoom = state.room;
       state.room = { landmarkId: destination, ...room };
       say(room.activeEnemy ? `${upper(room.roomName)}! ${room.activeEnemy.name} blocks the path.` : `You arrive at ${room.roomName}. What will you do?`);
@@ -127,7 +194,7 @@
   function collect(itemIds) {
     run(async () => {
       const heldBefore = heldItemIds();
-      const result = await api.collect(USERNAME, itemIds);
+      const result = await api.collect(state.username, itemIds);
       state.room = { ...state.room, items: itemsLeftAfterCollect(state.room.items, itemIds, heldBefore) };
       await refreshSession();
       say(`${result.message}. Chapel Credits: ${result.chapelCredits} / 8.`);
@@ -137,7 +204,7 @@
 
   function useItem(itemId) {
     run(async () => {
-      const result = await api.useItem(USERNAME, itemId);
+      const result = await api.useItem(state.username, itemId);
       await refreshSession();
       say(result.message);
       render();
@@ -146,7 +213,7 @@
 
   function dropItem(itemId) {
     run(async () => {
-      const result = await api.dropItem(USERNAME, itemId);
+      const result = await api.dropItem(state.username, itemId);
       state.room = { ...state.room, items: result.roomItems };
       await refreshSession();
       say(result.message);
@@ -156,7 +223,7 @@
 
   function startCombat() {
     run(async () => {
-      const result = await api.combatStart(USERNAME);
+      const result = await api.combatStart(state.username);
       state.combat = { enemy: state.room.activeEnemy, enemyHp: result.enemyHp, lastLog: result.log };
       state.screen = "battle";
       say(result.log);
@@ -168,7 +235,7 @@
   // action is "attack", "use_item" or "flee"; itemId only for "use_item".
   function combatTurn(action, itemId) {
     run(async () => {
-      const result = await api.combatTurn(USERNAME, action, itemId);
+      const result = await api.combatTurn(state.username, action, itemId);
       say(result.log, result.outcome === "defeat");
 
       if (result.outcome === "ongoing") {
@@ -201,7 +268,7 @@
 
   function graduate() {
     run(async () => {
-      const result = await api.graduate(USERNAME);
+      const result = await api.graduate(state.username);
       $("graduation-message").textContent = result.message;
       state.screen = "graduate";
       say(result.message);
@@ -210,26 +277,28 @@
     });
   }
 
+  async function startGameForUser(username) {
+    const result = await api.startGame(username);
+    const { landmark, items, activeEnemy } = result.location;
+    state.username = username;
+    state.combat = null;
+    state.previousRoom = null;
+    state.screen = "overworld";
+    state.room = {
+      landmarkId: landmark.id,
+      roomName: landmark.name,
+      description: landmark.description,
+      adjacentRooms: [...landmark.adjacentNodes],
+      items,
+      activeEnemy
+    };
+    await refreshSession();
+    say(`${result.message} WHAT WILL YOU DO? The campus is waiting, Bison.`);
+    render();
+  }
+
   function startNewGame() {
-    return run(async () => {
-      const result = await api.startGame(USERNAME);
-      const { landmark, items, activeEnemy } = result.location;
-      state.combat = null;
-      state.previousRoom = null;
-      state.screen = "overworld";
-      state.room = {
-        landmarkId: landmark.id,
-        roomName: landmark.name,
-        description: landmark.description,
-        adjacentRooms: [...landmark.adjacentNodes],
-        items,
-        activeEnemy
-      };
-      say(`${result.message} WHAT WILL YOU DO? The campus is waiting, Bison.`);
-      render();
-      await refreshSession();
-      render();
-    });
+    return run(() => startGameForUser(state.username));
   }
 
   // ---------- Rendering ----------
@@ -257,6 +326,7 @@
   // Keeps styles.css in sync: the state inputs and the matching body classes.
   function renderState() {
     const here = STATE_NAMES[state.room.landmarkId];
+    $("player-name").textContent = state.username;
     $(`loc-${here}`).checked = true;
     $(`screen-${state.screen}`).checked = true;
     Object.values(STATE_NAMES).forEach((name) => document.body.classList.toggle(`is-at-${name}`, name === here));
@@ -378,6 +448,7 @@
     const { enemyHp, lastLog } = state.combat;
     const session = state.session || { hp: "—", inventory: [] };
     $("combat-dialog-title").textContent = upper(enemy.name);
+    $("battle-avatar").className = `enemy-avatar battle-avatar ${ENEMY_AVATARS[enemy.enemyId] || "enemy-monster"}`;
     $("battle-stats").textContent = `ENEMY HP ${enemyHp} / ${enemy.hp} // ATTACK ${enemy.attack} // YOUR HP ${session.hp}`;
     $("battle-enemy-fill").style.width = `${(enemyHp / enemy.hp) * 100}%`;
     $("battle-flee").textContent = `FLEE (-${state.enemies[enemy.enemyId].fleeCost} HP)`;
@@ -425,6 +496,12 @@
     });
 
     $("odyssey").addEventListener("submit", (event) => event.preventDefault());
+    $("show-register").addEventListener("click", () => showAuthPanel("register"));
+    $("show-login").addEventListener("click", () => showAuthPanel("login"));
+    $("register-submit").addEventListener("click", registerAccount);
+    $("login-submit").addEventListener("click", loginAccount);
+    $("login-password").addEventListener("keydown", (event) => { if (event.key === "Enter") loginAccount(); });
+    $("register-password").addEventListener("keydown", (event) => { if (event.key === "Enter") registerAccount(); });
     $("new-game").addEventListener("click", startNewGame);
     $("start-combat").addEventListener("click", startCombat);
     $("battle-attack").addEventListener("click", () => combatTurn("attack"));
@@ -437,18 +514,21 @@
 
   async function init() {
     bindEvents();
-    // Show which backend is in use.
+    // Load public world catalogs before allowing a successful login into the game.
     $("data-mode").textContent = USE_SERVER ? `Live: requests go to ${API_BASE}.` : "Mock data: responses come from mock-api.js, not the FastAPI server.";
-
-    await run(async () => {
-      // getLandmarks() goes first: it reports "can't reach the server" clearly.
+    try {
       const landmarks = await api.getLandmarks();
       const [items, enemies] = await Promise.all([api.getItems(), api.getEnemies()]);
       landmarks.forEach((landmark) => { state.landmarks[landmark.id] = landmark; });
       items.forEach((item) => { state.items[item.itemId] = item; });
       enemies.forEach((enemy) => { state.enemies[enemy.enemyId] = enemy; });
-    });
-    if (Object.keys(state.landmarks).length) await startNewGame();
+      state.worldReady = Object.keys(state.landmarks).length > 0;
+      setAuthStatus(state.worldReady
+        ? "Campus services are ready. Log in or create your student account."
+        : "The campus map is empty. Check the game server data.", !state.worldReady);
+    } catch (error) {
+      setAuthStatus(error.detail || "Campus game data could not be loaded. Start FastAPI and try again.", true);
+    }
   }
 
   init();
