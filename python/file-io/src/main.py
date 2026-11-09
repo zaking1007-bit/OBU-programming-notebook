@@ -257,8 +257,28 @@ def load_gradebook(path):
         >>> load_gradebook("data/grades.csv")["Ben"]
         [100.0, 95.0]
     """
-    # TODO: implement per PRD Feature 3.1
-    raise NotImplementedError("TODO: implement load_gradebook")
+    gradebook = {}
+    try: 
+        with open(path, "r", newline="", encoding="utf-8") as f:
+            reader = csv.reader(f) # this is a reader without headers
+            for row in reader:
+                if len(row) == 0:
+                    continue # skip blank lines
+        
+                student_name = row[0].strip() # this is the student's name
+
+
+                # list comprehension 
+                # row[1:] selects the score fields.
+                # score.strip() != "" skips empty and whitespace-only fields.
+                # float(score) converts each retained score.
+                scores = [float(score) for score in row[1:] if score.strip() != ""]  
+        
+                gradebook[student_name] = scores
+    except FileNotFoundError:
+        return {} 
+
+    return gradebook
 
 
 def average(scores):
@@ -268,8 +288,10 @@ def average(scores):
         >>> average([100.0, 95.0])
         97.5
     """
-    # TODO: implement per PRD Feature 3.1
-    raise NotImplementedError("TODO: implement average")
+    if scores == []:
+        return 0.0
+    else:
+        return round(sum(scores) / len(scores), 2)
 
 
 def save_averages(gradebook, path):
@@ -286,9 +308,16 @@ def save_averages(gradebook, path):
         >>> save_averages({"Ben": [100.0, 95.0]}, "data/averages.csv")
         1
     """
-    # TODO: implement per PRD Feature 3.1
-    raise NotImplementedError("TODO: implement save_averages")
 
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["name", "average"])
+
+        for name, scores in gradebook.items():
+            writer.writerow([name, average(scores)])
+
+    return len(gradebook)
+        
 
 def word_frequency_file(in_path, out_path, min_count):
     """Count the words in a text file and save the frequent ones as a CSV report.
