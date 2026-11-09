@@ -335,8 +335,36 @@ def word_frequency_file(in_path, out_path, min_count):
         >>> word_frequency_file("data/story.txt", "data/story_counts.csv", 2)
         'Total Words: 13\\nUnique Words: 8\\nRows Written: 2'
     """
-    # TODO: implement per PRD Feature 3.2
-    raise NotImplementedError("TODO: implement word_frequency_file")
+    try:
+        with open(in_path, "r", encoding="utf-8") as f:
+            text = f.read()
+    except FileNotFoundError:
+        return f"Error: File '{in_path}' not found."
+
+    text = text.lower()
+    words = text.replace(".","").replace(",","").replace("!","").replace("?","").split()
+
+    counts = {}
+
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+
+    frequent_words = {
+        word: count
+        for word, count in counts.items()
+        if count >= min_count
+    }
+
+    with open(out_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["word", "count"])
+        writer.writerows(frequent_words.items())
+
+    return (
+        f"Total Words: {len(words)}\n"
+        f"Unique Words: {len(counts)}\n"
+        f"Rows Written: {len(frequent_words)}"
+    )
 
 
 # ---------------------------------------------------------------------------
