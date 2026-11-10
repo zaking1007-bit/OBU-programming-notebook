@@ -56,9 +56,24 @@ rather than just (darts inside) / n?
 **9.** Find `test_estimate_pi_scripted` in `test_logic.py`. For each of the four darts it scripts,
 show the arithmetic that decides whether it lands inside the quarter circle.
 
-**Answer:**
+**Answer:** 
+Dart 1: (0.1, 0.2)
+0.12+0.22=0.01+0.04=0.05
+0.05 ≤1 → inside
+
+Dart 2: (0.9, 0.9)
+0.92+0.92=0.81+0.81=1.62
+1.62 >1 → outside
+
+Dart 3: (0.5, 0.5)
+0.52+0.52=0.25+0.25=0.5
+0.5 ≤1 → inside
+
+Dart 4: (0.99, 0.1)
+0.992+0.12=0.9801+0.01=0.9901
+0.9901 ≤1 → inside
 
 **10.** A test can't check that `estimate_pi(1000)` equals some exact number, because the darts are
 random. Describe the two ways the tests get around this.
 
-**Answer:**
+**Answer:** One way is that the tests use small numbers rather than large ones. Using smaller numbers gives it a chance to make sure the function is running rather than trying to guess randomly through a large number. The other way is that `test_estimate_pi_seeded_close` makes the random number the same random number every time so that it can still test a "random" number. 
