@@ -190,7 +190,7 @@ def dice_sums(num_dice, trials):
         
         for die in range(num_dice): # roll the die and add it to total 
             roll_total += random.randint(1, 6)
-        
+    
         counts[roll_total] += 1
     return counts
 
