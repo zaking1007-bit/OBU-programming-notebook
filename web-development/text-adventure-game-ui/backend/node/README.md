@@ -24,7 +24,7 @@ flowchart TB
     F --> M[("user_sessions<br/>(in memory)")]
 ```
 
-The two backends don't talk to each other; the browser calls both. From Milestone 7, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](AUTHENTICATION.md) Part 10 for how they fit together; Task 10.4 walks through the FastAPI change.
+The two backends don't talk to each other; the browser calls both. From Milestone 8, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](AUTHENTICATION.md) Part 10 for how they fit together; Task 10.4 and `FASTAPI_AUTHORIZATION.md` walk through the FastAPI change.
 
 ## Prerequisites
 
@@ -95,7 +95,7 @@ This runs every test and prints a coverage report. The tests use a temporary dat
 
 ### `GET /`
 
-Service status and a list of routes.
+Service status and a list of every auth and session route, each with its method (FR-RTE-NODE-01).
 
 ### Authentication
 
@@ -151,7 +151,7 @@ Log in and receive a JWT.
 }
 ```
 
-**Errors:** 400 if a field is missing, 401 `Invalid credentials` for a wrong username **or** wrong password.
+**Errors:** 401 `Missing required fields` if a field is missing, 401 `Invalid credentials` for a wrong username **or** wrong password (FR-RTE-NODE-03). 500 if the new `lastLogin` time can't be written to `users.json`; no token is issued then.
 
 #### `GET /api/auth/verify/:token`
 
@@ -176,7 +176,7 @@ Otherwise the route answers **401 Unauthorized**.
 
 #### `GET /api/sessions/:username`
 
-Get the saved game, or a fresh starting state if there's no save yet.
+Get the saved game, or a fresh starting state if there's no save yet. Any valid token for `:username` gets one or the other, never a 404 (FR-RTE-NODE-05).
 
 **Response (200):**
 ```json
@@ -319,9 +319,9 @@ backend/node/
 
 | Code | When |
 |------|------|
-| 400 Bad Request | A required field is missing |
-| 401 Unauthorized | Wrong username/password; missing, forged, or expired token; token for a different user |
-| 404 Not Found | The user or saved game doesn't exist |
+| 400 Bad Request | A required field is missing when registering, or `gameState` is missing when saving |
+| 401 Unauthorized | Wrong username/password; a missing field when logging in; missing, forged, or expired token; token for a different user |
+| 404 Not Found | `DELETE` found no saved game to clear |
 | 409 Conflict | Username already taken |
 | 500 Internal Server Error | The server couldn't read or write its data |
 
@@ -333,7 +333,7 @@ This backend is built for learning. [AUTHENTICATION.md](AUTHENTICATION.md) Part 
 2. **Passwords** are stored as bcrypt hashes (cost factor 10), never as plain text.
 3. **Tokens expire** after 24 hours by default, and can't be cancelled before that.
 4. **Use HTTPS** in production. Local development uses plain HTTP.
-5. **Two servers hold the secret.** From Milestone 7, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
+5. **Two servers hold the secret.** From Milestone 8, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
 
 ## License
 

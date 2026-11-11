@@ -13,24 +13,8 @@ const router = express.Router();
 // JWT Secret - must match auth routes
 const JWT_SECRET = process.env.JWT_SECRET || 'obu-campus-adventure-secret-key-2024';
 
-// Data file paths
-const usersFilePath = path.join(process.env.DATA_DIR || path.join(__dirname, '../../data'), 'users.json');
+// Data file path
 const sessionsFilePath = path.join(process.env.DATA_DIR || path.join(__dirname, '../../data'), 'sessions.json');
-
-/**
- * Load users from JSON file
- */
-function loadUsers() {
-  try {
-    if (fs.existsSync(usersFilePath)) {
-      const data = fs.readFileSync(usersFilePath, 'utf8');
-      return JSON.parse(data);
-    }
-  } catch (error) {
-    console.error('Error loading users:', error);
-  }
-  return { users: {} };
-}
 
 /**
  * Load sessions from JSON file
@@ -95,16 +79,6 @@ router.get('/:username', (req, res) => {
     return res.status(401).json({
       error: 'Unauthorized',
       message: 'Valid authentication token required'
-    });
-  }
-
-  // Load user data
-  const usersData = loadUsers();
-  
-  if (!usersData.users[username]) {
-    return res.status(404).json({
-      error: 'User not found',
-      username
     });
   }
 
