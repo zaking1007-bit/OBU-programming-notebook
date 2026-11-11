@@ -87,8 +87,17 @@ def birthday_sim(people, trials):
     Example: with 23 people the answer is close to 0.507, so it's slightly more likely than
     not that two people in a room of 23 share a birthday.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("birthday_sim")
+    shared_count = 0
+
+    for _ in range(trials):
+        birthdays = []
+        for _ in range(people):
+            birthdays.append(random.randint(1, DAYS_IN_YEAR))
+        
+        if has_shared_birthday(birthdays): # check if trial had a shared birthday
+            shared_count += 1
+
+    return shared_count / trials
 
 
 def birthday_exact(people):
@@ -172,9 +181,18 @@ def dice_sums(num_dice, trials):
     Example: rolling 2 dice 3 times and getting (1, 1), (6, 6) and (3, 4) returns
         {2: 1, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1, 8: 0, 9: 0, 10: 0, 11: 0, 12: 1}
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("dice_sums")
+    counts = {}
+    for total in range(num_dice, 6 * num_dice + 1): # every possibility
+        counts[total] = 0
 
+    for trial in range(trials): # repeat the whole experiment `trials` times
+        roll_total = 0 
+        
+        for die in range(num_dice): # roll the die and add it to total 
+            roll_total += random.randint(1, 6)
+        
+        counts[roll_total] += 1
+    return counts
 
 # ---------------------------------------------------------------------------
 # Provided: experiments built from your functions (read these; you don't need to change them)
