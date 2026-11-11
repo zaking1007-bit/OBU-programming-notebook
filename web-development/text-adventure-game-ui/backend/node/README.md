@@ -2,7 +2,7 @@
 
 A Node.js (Express) server for the OBU Campus Adventure game. It handles user accounts, logins (JSON Web Tokens), and saved games.
 
-**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](AUTHENTICATION.md). This README is the quick reference.
+**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md). This README is the quick reference.
 
 ## Overview
 
@@ -24,14 +24,14 @@ flowchart TB
     F --> M[("user_sessions<br/>(in memory)")]
 ```
 
-The two backends don't talk to each other; the browser calls both. From Milestone 8, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](AUTHENTICATION.md) Part 10 for how they fit together; Task 10.4 and `FASTAPI_AUTHORIZATION.md` walk through the FastAPI change.
+The two backends don't talk to each other; the browser calls both. From Milestone 8, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) Part 10 for how they fit together; [FASTAPI_AUTHORIZATION.md](../../../authentication/FASTAPI_AUTHORIZATION.md) walks through the FastAPI change.
 
 ## Prerequisites
 
 - Node.js 18 or newer (comes with npm)
 - A Bash terminal: Terminal on macOS or Linux, **Git Bash** on Windows
 
-See the Prerequisites section of [AUTHENTICATION.md](AUTHENTICATION.md) for install steps.
+See the Prerequisites section of [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) for install steps.
 
 ## Installation
 
@@ -307,7 +307,6 @@ backend/node/
 │       └── sessions.js        # Saved-game routes (need a token)
 ├── data/                      # users.json and sessions.json (not committed)
 ├── __tests__/                 # Jest tests
-├── AUTHENTICATION.md          # Hands-on tutorial
 ├── .env.example               # Settings to copy into .env
 ├── jest.config.js             # Jest settings
 ├── jest.setup.js              # Gives each test file a temporary data folder
@@ -327,7 +326,7 @@ backend/node/
 
 ## Security Notes
 
-This backend is built for learning. [AUTHENTICATION.md](AUTHENTICATION.md) Part 12 lists what a production system would change. In short:
+This backend is built for learning. [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) Part 12 lists what a production system would change. In short:
 
 1. **Set `JWT_SECRET` to a long random string.** The server won't start without one. Whoever knows the secret can forge a token for any user, so never use a value that's written down somewhere else, such as the placeholder in `.env.example`.
 2. **Passwords** are stored as bcrypt hashes (cost factor 10), never as plain text.
