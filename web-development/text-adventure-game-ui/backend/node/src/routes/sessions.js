@@ -10,8 +10,8 @@ const path = require('path');
 
 const router = express.Router();
 
-// JWT Secret - must match auth routes
-const JWT_SECRET = process.env.JWT_SECRET || 'obu-campus-adventure-secret-key-2024';
+// JWT Secret from .env - must match auth routes. No fallback (see server.js).
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Data file path
 const sessionsFilePath = path.join(process.env.DATA_DIR || path.join(__dirname, '../../data'), 'sessions.json');

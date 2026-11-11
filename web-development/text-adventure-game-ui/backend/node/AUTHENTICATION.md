@@ -131,7 +131,7 @@ npm start
 
 **Check:** the terminal prints `Node.js Backend running on port 3000` and then waits. The server is now running, waiting for requests.
 
-If it also prints `WARNING: JWT_SECRET is not set`, the server didn't find your `.env`. Check that the file is named exactly `.env` (with the dot, and no `.txt` on the end) and that it's in `backend/node`, then restart. Part 7 shows why that warning matters.
+If it prints `ERROR: JWT_SECRET is not set` and stops, the server didn't find a secret in your `.env`. Check that the file is named exactly `.env` (with the dot, and no `.txt` on the end), that it's in `backend/node`, and that there's a value after `JWT_SECRET=`, then start it again. Part 7 shows why the server refuses to run without one.
 
 Leave this terminal open. This is your **server terminal**. Watch it during the tutorial, because the server prints messages there when something goes wrong.
 
@@ -967,15 +967,15 @@ The first command splits your token into header, payload, and signature, builds 
 Look at [src/routes/auth.js:15](src/routes/auth.js#L15):
 
 ```js
-const JWT_SECRET = process.env.JWT_SECRET || 'obu-campus-adventure-secret-key-2024';
+const JWT_SECRET = process.env.JWT_SECRET;
 ```
 
 - `process.env` is how Node code reads **environment variables**. A library called `dotenv` copies the settings from `.env` into `process.env` when the server starts ([src/server.js](src/server.js) calls `require('dotenv').config()`).
-- `a || b` means "use `a`, but if `a` is missing, use `b`." So if `.env` doesn't set `JWT_SECRET`, the code falls back to the string `'obu-campus-adventure-secret-key-2024'`.
+- There's no backup value. If `.env` doesn't set `JWT_SECRET`, [src/server.js](src/server.js) prints an error and refuses to start. This is called **failing closed**: when a security setting is missing, stop, rather than carry on with something weaker.
 
-That fallback string is in the source code, so everyone who has read this file knows it, including you.
+Many tutorials don't do that. They write a **fallback**: `process.env.JWT_SECRET || 'some-string'`, where `a || b` means "use `a`, but if `a` is missing, use `b`." An earlier version of this server did exactly that, with the string `'obu-campus-adventure-secret-key-2024'`. That string is in the course's Git history, so everyone in the class knows it. This task shows what a server running on a well-known secret like that gives away.
 
-**Do:** sign your own `eagle7` token with that fallback string:
+**Do:** sign your own `eagle7` token with that well-known string:
 
 ```bash
 FAKE=$(node -e "console.log(require('jsonwebtoken').sign({ username: 'eagle7' }, 'obu-campus-adventure-secret-key-2024'))")
@@ -993,11 +993,17 @@ mv .env .env.off
 npm start
 ```
 
-**Check:** this time the server prints `WARNING: JWT_SECRET is not set`. It's warning you about exactly what you're about to do.
+**Check:** the server prints `ERROR: JWT_SECRET is not set` and stops. It won't run without a secret.
+
+Now pretend the server had a fallback: start it with the well-known string as its secret. Putting `NAME=value` in front of a command sets an environment variable for that one command:
+
+```bash
+JWT_SECRET=obu-campus-adventure-secret-key-2024 npm start
+```
 
 Then, in the client terminal, run the same `curl` with `$FAKE` again.
 
-**Check:** `200`, with `eagle7`'s saved game. You just got into someone else's account without their password. **Anyone who knows the secret key can make a valid token for any user.**
+**Check:** `200`, with `eagle7`'s saved game. You just got into someone else's account without their password. **Anyone who knows the secret key can make a valid token for any user.** A fallback secret written in the code is a secret everyone who reads the code knows.
 
 **Do:** put things back: stop the server, then run:
 
@@ -1012,7 +1018,7 @@ Things to remember about `JWT_SECRET`:
 
 - **Whoever has the secret can create a valid token for any user.** Treat it like a master key.
 - `.env` is listed in [.gitignore](.gitignore), a file that tells Git which files never to commit. **Never commit a real secret to Git.** Commit `.env.example` with placeholder values instead.
-- The fallback string after `||` is only a convenience for development. A server that runs on it is open to anyone who has read the code, as you just showed.
+- **Fail closed.** A server with no secret should refuse to start, not fall back to a value written in the code. A server running on a well-known secret looks like it works, which is why the mistake is easy to miss.
 - `auth.js` signs tokens and `sessions.js` verifies them, so **both must use the same secret**. Each file reads the same `JWT_SECRET` environment variable, so they always agree.
 
 ---
@@ -1460,15 +1466,19 @@ from jose import JWTError, jwt
 import os
 ```
 
-Then, after the imports, load `.env` and read the secret. This mirrors line 15 of Node's `auth.js`, including the same fallback and a warning like the one in Task 7.2:
+Then, after the imports, load `.env` and read the secret. Like Node (Task 7.2), FastAPI refuses to start without one:
 
 ```python
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
-JWT_SECRET = os.environ.get("JWT_SECRET", "obu-campus-adventure-secret-key-2024")
-if "JWT_SECRET" not in os.environ:
-    print("WARNING: JWT_SECRET is not set. Using the fallback secret from the source code,")
-    print("         so anyone who has read the code can forge a token. Set JWT_SECRET in .env.")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "JWT_SECRET is not set. Copy .env.example to .env and paste in the same "
+        "JWT_SECRET as backend/node/.env."
+    )
 ```
+
+If your `main.py` already reads the secret with a fallback string, replace that part with this.
 
 (`os.path.dirname(os.path.abspath(__file__))` is the folder `main.py` is in, so `.env` is found no matter which folder you start uvicorn from.)
 
@@ -1566,7 +1576,7 @@ Now copy the provided **`test_auth.py`** into your `tests/` folder. It's in the 
 
 #### Step 7: Try it with the real servers
 
-Start Node (`npm start` in `backend/node`) and FastAPI (`uvicorn main:app --reload` in `backend/fastapi`). Make sure neither prints the `JWT_SECRET` warning. Log in as `bison42` with the Task 4.1 one-liner to set `$TOKEN`, then:
+Start Node (`npm start` in `backend/node`) and FastAPI (`uvicorn main:app --reload` in `backend/fastapi`). Both must start; neither runs without `JWT_SECRET`. Log in as `bison42` with the Task 4.1 one-liner to set `$TOKEN`, then:
 
 ```bash
 # With bison42's token: 200

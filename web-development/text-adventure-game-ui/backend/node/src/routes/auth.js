@@ -11,8 +11,8 @@ const path = require('path');
 
 const router = express.Router();
 
-// JWT Secret - use environment variable in production
-const JWT_SECRET = process.env.JWT_SECRET || 'obu-campus-adventure-secret-key-2024';
+// JWT Secret from .env. There is no fallback: server.js refuses to start without it.
+const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRY = process.env.JWT_EXPIRY || '24h';
 
 // Data file path

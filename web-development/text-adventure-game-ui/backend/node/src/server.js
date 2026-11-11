@@ -11,6 +11,13 @@ const path = require('path');
 // Load environment variables
 require('dotenv').config();
 
+// Fail closed: without a real JWT_SECRET, refuse to start. A fallback secret
+// written in the code would let anyone who has read the code forge tokens.
+if (!process.env.JWT_SECRET) {
+  console.error('ERROR: JWT_SECRET is not set. Copy .env.example to .env and set JWT_SECRET to a long random string.');
+  process.exit(1);
+}
+
 // Import routes
 const authRoutes = require('./routes/auth');
 const sessionRoutes = require('./routes/sessions');
@@ -74,12 +81,6 @@ if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Node.js Backend running on port ${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-
-    // Warn loudly when tokens are signed with the publicly known fallback secret
-    if (!process.env.JWT_SECRET) {
-      console.warn('WARNING: JWT_SECRET is not set. Tokens are signed with the fallback secret in the source code,');
-      console.warn('         so anyone who has read the code can forge a token for any user. Set JWT_SECRET in .env.');
-    }
     
     // Initialize users file if it doesn't exist
     const usersPath = path.join(process.env.DATA_DIR || path.join(__dirname, '../data'), 'users.json');

@@ -59,7 +59,7 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `PORT` | `3000` | Port the server listens on |
-| `JWT_SECRET` | a fallback string in the source code | The secret key that signs tokens. **Always set it.** If it's missing, the server prints a warning at startup, because anyone who has read the code can forge tokens. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
+| `JWT_SECRET` | none (**required**) | The secret key that signs tokens. If it's missing or empty, the server refuses to start (`ERROR: JWT_SECRET is not set`). There is no fallback secret in the code, because anyone who had read the code could forge tokens with it. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
 | `JWT_EXPIRY` | `24h` | How long a token lasts, such as `24h` or `30s` |
 | `DATA_DIR` | `data/` | Folder for `users.json` and `sessions.json`. The tests use this to work in a temporary folder |
 
@@ -329,7 +329,7 @@ backend/node/
 
 This backend is built for learning. [AUTHENTICATION.md](AUTHENTICATION.md) Part 12 lists what a production system would change. In short:
 
-1. **Set `JWT_SECRET`.** Without it, anyone who has read the code can forge a token for any user.
+1. **Set `JWT_SECRET` to a long random string.** The server won't start without one. Whoever knows the secret can forge a token for any user, so never use a value that's written down somewhere else, such as the placeholder in `.env.example`.
 2. **Passwords** are stored as bcrypt hashes (cost factor 10), never as plain text.
 3. **Tokens expire** after 24 hours by default, and can't be cancelled before that.
 4. **Use HTTPS** in production. Local development uses plain HTTP.
