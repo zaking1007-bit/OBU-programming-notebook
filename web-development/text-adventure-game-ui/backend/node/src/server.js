@@ -38,12 +38,15 @@ app.get('/', (req, res) => {
     version: '1.0.0',
     endpoints: {
       auth: {
-        register: `${API_PREFIX}/auth/register`,
-        login: `${API_PREFIX}/auth/login`
+        register: `POST ${API_PREFIX}/auth/register`,
+        login: `POST ${API_PREFIX}/auth/login`,
+        verify: `GET ${API_PREFIX}/auth/verify/:token`
       },
       sessions: {
-        get: `${API_PREFIX}/sessions/:username`,
-        save: `${API_PREFIX}/sessions/:username`
+        get: `GET ${API_PREFIX}/sessions/:username`,
+        save: `POST ${API_PREFIX}/sessions/:username`,
+        update: `PUT ${API_PREFIX}/sessions/:username`,
+        clear: `DELETE ${API_PREFIX}/sessions/:username`
       }
     }
   });

@@ -12,7 +12,7 @@ You'll do this tutorial **in class, over two 50-minute class periods**. Your ins
 |-----|-------|----------------|
 | **Day 1** | 0–4 | Set up and start the server, read a raw HTTP request, learn how passwords are hashed and stored, register two users, and log in to get a token |
 | **Day 2** | 5–8, 11 | Take a token apart, use it on protected routes, try to forge one, remove the authorization check, and fix two bugs in the server |
-| Milestones 7–8 | 9–10 | How the browser and the FastAPI server fit in. Part 10 ends with **Task 10.4, your Milestone 7 change to your FastAPI server**: making it check the token. That's milestone work, outside the two class days |
+| Milestones 7–8 | 9–10 | How the browser and the FastAPI server fit in. Part 10 ends with **Task 10.4, your Milestone 8 change to your FastAPI server**: making it check the token. That's milestone work, outside the two class days |
 
 Tasks marked **(optional)** are for when you finish a day's other tasks early. Everything else is part of the day's work.
 
@@ -50,7 +50,7 @@ Check these before class. Installing Node.js takes about 10 minutes, so don't le
 | **curl** | Sending requests to the server | `curl --version` |
 | **Your project repository** on your laptop | The code in `backend/node` | `ls backend/node` from the project folder shows `package.json` |
 | A browser with DevTools (Chrome, Edge, or Firefox) | Part 9 | Press F12 on any page |
-| Your FastAPI server from earlier milestones | Part 10 only (Task 10.4 is Milestone 7) | `uvicorn main:app --reload` starts it |
+| Your FastAPI server from earlier milestones | Part 10 only (Task 10.4 is Milestone 8) | `uvicorn main:app --reload` starts it |
 
 **Node.js** runs JavaScript outside the browser, which is how you write a server in JavaScript. **npm** (Node Package Manager) downloads the libraries a project needs. **curl** is a command-line program that sends a web request and prints the answer, like a browser with no window.
 
@@ -227,7 +227,7 @@ curl -sv http://localhost:3000/
 < HTTP/1.1 200 OK
 < X-Powered-By: Express
 < Content-Type: application/json; charset=utf-8
-< Content-Length: 246
+< Content-Length: 384
 <
 {"message":"OBU Campus Adventure Node.js Backend","status":"running", ...}
 ```
@@ -790,10 +790,10 @@ These are the protected routes. "`gameState`" is the player's saved game: curren
 
 | Route | Code | What it does once you're allowed in |
 |-------|------|-------------------------------------|
-| `GET /api/sessions/:username` | [sessions.js:88](src/routes/sessions.js#L88) | Returns the saved `gameState`, or a fresh starting state if there's no save |
-| `POST /api/sessions/:username` | [sessions.js:132](src/routes/sessions.js#L132) | Replaces the whole saved `gameState` |
-| `PUT /api/sessions/:username` | [sessions.js:179](src/routes/sessions.js#L179) | Changes only the parts of `gameState` you send |
-| `DELETE /api/sessions/:username` | [sessions.js:225](src/routes/sessions.js#L225) | Deletes the saved `gameState` |
+| `GET /api/sessions/:username` | [sessions.js:72](src/routes/sessions.js#L72) | Returns the saved `gameState`, or a fresh starting state if there's no save |
+| `POST /api/sessions/:username` | [sessions.js:106](src/routes/sessions.js#L106) | Replaces the whole saved `gameState` |
+| `PUT /api/sessions/:username` | [sessions.js:153](src/routes/sessions.js#L153) | Changes only the parts of `gameState` you send |
+| `DELETE /api/sessions/:username` | [sessions.js:199](src/routes/sessions.js#L199) | Deletes the saved `gameState` |
 
 ### Task 6.1: Load, save, update
 
@@ -824,11 +824,11 @@ curl -X PUT http://localhost:3000/api/sessions/bison42 \
 
 **Do:** run the `GET` again, and open `data/sessions.json`.
 
-**Check:** `raley_chapel` and `70`. `POST` replaced the whole `gameState`. `PUT` changed only the field you sent; the code merges your update into the old save with `{ ...oldState, ...update }` ([sessions.js:202](src/routes/sessions.js#L202)), where `...` copies all the properties of an object, and later ones win.
+**Check:** `raley_chapel` and `70`. `POST` replaced the whole `gameState`. `PUT` changed only the field you sent; the code merges your update into the old save with `{ ...oldState, ...update }` ([sessions.js:176](src/routes/sessions.js#L176)), where `...` copies all the properties of an object, and later ones win.
 
 ### Task 6.2: Read the lock
 
-The checking happens in two steps. First, a function named `verifyToken` at [src/routes/sessions.js:66](src/routes/sessions.js#L66) does the **authentication**: it finds the token and checks that it's genuine.
+The checking happens in two steps. First, a function named `verifyToken` at [src/routes/sessions.js:50](src/routes/sessions.js#L50) does the **authentication**: it finds the token and checks that it's genuine.
 
 ```js
 function verifyToken(req) {
@@ -866,7 +866,7 @@ Line by line:
 - `try { ... } catch (error) { ... }` runs the code in `try`, and if anything in it throws an error, jumps to `catch` instead of crashing the server.
 - `console.error(...)` prints the reason to your **server terminal**. The client never sees it.
 
-Second, every session route starts with the same **guard**, an `if` that sends an error and stops if the request isn't allowed. For example, [src/routes/sessions.js:94](src/routes/sessions.js#L94). This does the **authorization**:
+Second, every session route starts with the same **guard**, an `if` that sends an error and stops if the request isn't allowed. For example, [src/routes/sessions.js:78](src/routes/sessions.js#L78). This does the **authorization**:
 
 ```js
 const decoded = verifyToken(req);
@@ -906,10 +906,10 @@ flowchart TD
 
 | # | Command | Status? | Stopped by? | Server terminal prints |
 |---|---------|---------|-------------|------------------------|
-| 1 | No token at all | 401 | header | |
-| 2 | Forgot the word `Bearer ` | 401 | header | |
-| 3 | One extra character on the end of the token | 401 | signature | |
-| 4 | Your token, `eagle7`'s URL | 401 | username | |
+| 1 | No token at all | | | |
+| 2 | Forgot the word `Bearer ` | | | |
+| 3 | One extra character on the end of the token | | | |
+| 4 | Your token, `eagle7`'s URL | | | |
 
 **Do:**
 
@@ -1023,7 +1023,7 @@ Things to remember about `JWT_SECRET`:
 
 The guard in Task 6.2 has two halves. You've seen the first half (`!decoded`) block bad tokens. Now see what the second half does by taking it away.
 
-**Do:** in [src/routes/sessions.js](src/routes/sessions.js), change the guard in the **GET** route only ([line 94](src/routes/sessions.js#L94)) from:
+**Do:** in [src/routes/sessions.js](src/routes/sessions.js), change the guard in the **GET** route only ([line 78](src/routes/sessions.js#L78)) from:
 
 ```js
 if (!decoded || decoded.username !== username) {
@@ -1088,7 +1088,7 @@ curl http://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN
 
 **Check:** the verify route says `{"valid":false,"error":"Token expired"}`. The session route gives the usual `401 Unauthorized`, and the server terminal prints `jwt expired`.
 
-The verify route ([auth.js:176](src/routes/auth.js#L176)) exists for testing. It gives a different message for an expired token (`Token expired`) and a forged or garbled one (`Invalid token`). It takes the token **in the URL path**, which is a weaker design than the `Authorization` header (see the limits list in Part 12).
+The verify route ([auth.js:178](src/routes/auth.js#L178)) exists for testing. It gives a different message for an expired token (`Token expired`) and a forged or garbled one (`Invalid token`). It takes the token **in the URL path**, which is a weaker design than the `Authorization` header (see the limits list in Part 12).
 
 **Do:** change `.env` back to `JWT_EXPIRY=24h`, restart the server, and log in again to get a 24-hour token.
 
@@ -1185,7 +1185,7 @@ If you see an error in the console that mentions **CORS**, the request usually r
 
 ## Part 10: How Node Works With the FastAPI Backend
 
-The game runs on **two** servers. So far you've used only the Node one. This part explains how the two fit together and which one protects what, and it ends with **Task 10.4, your Milestone 7 change**: making FastAPI check the same token (PRD FR-AUTH-05). For Tasks 10.1, 10.3 and 10.4, start your FastAPI server in a third terminal (`uvicorn main:app --reload` in your FastAPI folder).
+The game runs on **two** servers. So far you've used only the Node one. This part explains how the two fit together and which one protects what, and it ends with **Task 10.4, your Milestone 8 change**: making FastAPI check the same token (PRD FR-AUTH-05). For Tasks 10.1, 10.3 and 10.4, start your FastAPI server in a third terminal (`uvicorn main:app --reload` in your FastAPI folder).
 
 ### Two servers, two jobs
 
@@ -1195,7 +1195,7 @@ The game runs on **two** servers. So far you've used only the Node one. This par
 | Job | **Who you are** and **your save file** | **The live game**: map, items, combat |
 | Stores data in | `data/users.json`, `data/sessions.json` (files on disk) | The `user_sessions` dictionary in `user_session.py` (**in memory only**) |
 | Survives a server restart? | Yes, the data is in files | **No.** Stop uvicorn and every player's game is gone |
-| Checks the JWT? | Yes, on every `/api/sessions` route | From Milestone 7: yes, on every route that ends in `/{username}` (Task 10.4) |
+| Checks the JWT? | Yes, on every `/api/sessions` route | From Milestone 8: yes, on every route that ends in `/{username}` (Task 10.4) |
 
 "**In memory**" means the data lives in a variable inside the running program. When the program stops, its memory is wiped. Data written to a file on disk **persists**: it's still there after a restart.
 
@@ -1229,7 +1229,7 @@ curl http://localhost:8000/api/game/session/bison42 -H "Authorization: Bearer $T
 
 ### The two servers never talk to each other
 
-This surprises a lot of people. **Node never sends requests to FastAPI, and FastAPI never sends requests to Node.** The **browser** is the only thing that talks to both. This diagram shows the system after Milestone 7, when FastAPI checks the token too:
+This surprises a lot of people. **Node never sends requests to FastAPI, and FastAPI never sends requests to Node.** The **browser** is the only thing that talks to both. This diagram shows the system after Milestone 8, when FastAPI checks the token too:
 
 ```mermaid
 flowchart TB
@@ -1251,8 +1251,8 @@ Notice there is no solid arrow between Node and FastAPI. The dotted line is a sh
 | Create an account | Node | `POST /api/auth/register` | No (they don't have one yet) |
 | Log in | Node | `POST /api/auth/login` | No (this is where they *get* it) |
 | Load their saved game | Node | `GET /api/sessions/:username` | **Yes** |
-| Start a game, move, collect, fight, use/drop items, graduate | FastAPI | `/api/game/...`, `/api/map/...`, `/api/items/...`, `/api/combat/...` | **Yes**, from Milestone 7 |
-| Read the current live state (to save it) | FastAPI | `GET /api/game/session/{username}` | **Yes**, from Milestone 7 |
+| Start a game, move, collect, fight, use/drop items, graduate | FastAPI | `/api/game/...`, `/api/map/...`, `/api/items/...`, `/api/combat/...` | **Yes**, from Milestone 8 |
+| Read the current live state (to save it) | FastAPI | `GET /api/game/session/{username}` | **Yes**, from Milestone 8 |
 | Look up the map, items or enemies | FastAPI | `/api/map/landmarks`, `/api/items`, `/api/enemies` | No (these don't belong to a player) |
 | Save their game | Node | `POST` or `PUT /api/sessions/:username` | **Yes** |
 | Log out | (neither) | Delete the token from `sessionStorage` | — |
@@ -1384,7 +1384,7 @@ There's a second reason this would be hard. FastAPI tracks things the save file 
 
 ### Task 10.3: See the hole (optional, before Task 10.4)
 
-Until Milestone 7, only Node checks the token, so the token only protects **the save file**. FastAPI trusts whatever username is in the URL.
+Until Milestone 8, only Node checks the token, so the token only protects **the save file**. FastAPI trusts whatever username is in the URL.
 
 **Do:** with no token at all, move `eagle7`'s character:
 
@@ -1404,9 +1404,9 @@ There are two common ways to close this gap:
 
 The project uses **option 1**. You build it in Task 10.4.
 
-### Task 10.4: Make FastAPI check the token (Milestone 7)
+### Task 10.4: Make FastAPI check the token (Milestone 8)
 
-This is your Milestone 7 change to **your own FastAPI server** (PRD FR-AUTH-05). When you're done:
+This is your Milestone 8 change to **your own FastAPI server** (PRD FR-AUTH-05). When you're done:
 
 - every FastAPI route whose path ends in `/{username}` needs `Authorization: Bearer <token>` with a JWT **for that same player**, or it answers `401` with `{"detail": "Valid authentication token required"}`;
 - the routes without `{username}` (`/`, `/api/map/landmarks`, `/api/map/landmark/{landmark_id}`, `/api/items`, `/api/enemies`) stay public;
@@ -1586,7 +1586,7 @@ curl http://localhost:8000/api/items
 
 **Write down:** FastAPI just accepted a token it has never seen before, from a server it never talked to. What exactly did it check, and what did it need in order to check it?
 
-> **Your game page after Milestone 7.** The UI's server mode calls FastAPI's player routes without a token, so it now gets `401`s. That's expected: in Milestone 8 you connect the login screen and send the token with every FastAPI player request (FR-INT-04). Until then, test FastAPI with pytest, `curl` or the `/docs` page, where each player route has an `authorization` box: type `Bearer ` followed by your token.
+> **Your game page after this task.** The UI's server mode calls FastAPI's player routes without a token, so it now gets `401`s. That's expected: the next part of Milestone 8 is connecting the login screen and sending the token with every FastAPI player request (FR-INT-04). Until then, test FastAPI with pytest, `curl` or the `/docs` page, where each player route has an `authorization` box: type `Bearer ` followed by your token.
 
 ---
 
@@ -1687,7 +1687,7 @@ cp data/users.backup.json data/users.json
 
 Hint: you don't need a `try`/`catch` at all. If `JSON.parse` throws and nothing catches it, the error travels up out of the route, and Express answers **500 Internal Server Error** without running the rest of the route, so nothing gets written.
 
-`loadSessions` in [src/routes/sessions.js](src/routes/sessions.js#L38) has the same bug: a broken `sessions.json` would let one save wipe out everyone else's saved games. Fix it the same way.
+`loadSessions` in [src/routes/sessions.js](src/routes/sessions.js#L22) has the same bug: a broken `sessions.json` would let one save wipe out everyone else's saved games. Fix it the same way.
 
 **Check:** restart the server. Break `data/users.json` again (back it up first), and register again. This time you should get a `500` response, and `data/users.json` should still contain everyone. Restore your backup when you're done, and delete the backup files:
 
@@ -1708,9 +1708,9 @@ rm data/users.backup.json
 |------|------|----------------------------|
 | 200 | OK | Login succeeded; saved game read or saved |
 | 201 | Created | Registration succeeded |
-| 400 | Bad Request | A required field is missing |
-| **401** | **Unauthorized** | Wrong username/password; missing, forged, or expired token; token for a different user |
-| 404 | Not Found | The user or saved game doesn't exist |
+| 400 | Bad Request | A required field is missing when registering, or `gameState` is missing when saving |
+| **401** | **Unauthorized** | Wrong username/password; a missing field when logging in; missing, forged, or expired token; token for a different user |
+| 404 | Not Found | `DELETE` found no saved game to clear |
 | 409 | Conflict | Username already taken |
 | 500 | Internal Server Error | The server couldn't write its data file |
 
@@ -1783,5 +1783,5 @@ This backend is meant for learning. It works, but a production system (one real 
 10. You restart the FastAPI server in the middle of a game. What happens to your progress? What would still be there?
 11. Which server do you send the token to when you move to a new room? Why?
 12. Your save code sends FastAPI's `inventory` array straight to Node without converting it. Does Node reject it? What problem might it cause later?
-13. After Milestone 7, FastAPI checks JWTs without ever contacting Node. What does it need, and why does that work?
+13. After Milestone 8, FastAPI checks JWTs without ever contacting Node. What does it need, and why does that work?
 14. In Task 11.1 the server echoed a password back in an error message. Name two places that error message could end up where someone else might read it.
