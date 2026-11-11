@@ -544,8 +544,38 @@ def compare_roster_files(path_a, path_b, out_path):
         >>> compare_roster_files("data/roster_a.json", "data/roster_b.json", "data/comparison.json")
         'In Both: 2\\nOnly in A: 1\\nOnly in B: 1\\nAll Students: 4'
     """
-    # TODO: implement per PRD Feature 4.4
-    raise NotImplementedError("TODO: implement compare_roster_files")
+    try:
+        with open(path_a, "r", encoding="utf-8") as f:
+            a_reader = json.load(f)
+    except FileNotFoundError:
+        return f"Error: File '{path_a}' not found."
+
+    try:
+        with open(path_b, "r", encoding="utf-8") as f:
+            b_reader = json.load(f)
+    except FileNotFoundError:
+        return f"Error: File '{path_b}' not found."
+
+    cleaned_a = {name.strip().title() for name in a_reader if name.strip() != ""}
+    cleaned_b = {name.strip().title() for name in b_reader if name.strip() != ""}
+
+    result = {
+        "both": sorted(cleaned_a & cleaned_b),
+        "only_a": sorted(cleaned_a - cleaned_b),
+        "only_b": sorted(cleaned_b - cleaned_a),
+        "all": sorted(cleaned_a | cleaned_b),
+    }
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=2)
+
+    return (
+        f"In Both: {len(result['both'])}\n"
+        f"Only in A: {len(result['only_a'])}\n"
+        f"Only in B: {len(result['only_b'])}\n"
+        f"All Students: {len(result['all'])}"
+    )
+
 
 
 # ---------------------------------------------------------------------------
@@ -564,6 +594,34 @@ def _get_csv_columns(path):
         return []
 
 
+def _prompt_nonempty(prompt, error_message):
+    """Re-prompt until the user enters a non-empty value."""
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print(f"[ERROR] {error_message}")
+
+
+def _prompt_menu_choice(prompt, minimum, maximum):
+    """Validate and return a menu choice between minimum and maximum."""
+    while True:
+        choice = input(prompt).strip()
+        if choice.isdigit() and minimum <= int(choice) <= maximum:
+            return choice
+        print(f"[ERROR] Invalid input! Please enter a number between {minimum} and {maximum}.")
+
+
+def _print_result_or_error(result, label=None):
+    """Print a pure-function result, prefixed with [ERROR] if it is an error."""
+    if result.startswith("Error:"):
+        print(f"[ERROR] {result}")
+    else:
+        if label:
+            print(f"\n[{label}]")
+        print(result)
+
+
 def level_1_menu():
     """Display and drive the Level 1 submenu until the user returns."""
     while True:
@@ -575,16 +633,32 @@ def level_1_menu():
         print("3. Return to Main Menu")
         print("----------------------------------------")
 
-        menu_choice = input("Enter choice (1-3): ").strip()
+        menu_choice = _prompt_menu_choice("Enter choice (1-3): ", 1, 3)
 
         if menu_choice == "1":
             print("\n--- Text File Inspector ---")
-            file_name = input("Enter file name: ").strip()
-            print(inspect_file(file_name))
+            file_name = _prompt_nonempty("Enter file name: ", "File name cannot be empty.")
+            print("\n[Inspection Results]")
+            result = inspect_file(file_name)
+            if result.startswith("Error:"):
+                print(f"[ERROR] {result}")
+            else:
+                lines = result.split("\n")
+                for line in lines:
+                    if line.startswith("Lines:"):
+                        print(f"- {line.replace(':', ' :', 1)}")
+                    elif line.startswith("Words:"):
+                        print(f"- {line.replace(':', ' :', 1)}")
+                    elif line.startswith("Characters:"):
+                        print(f"- {line.replace(':', ' :', 1)}")
+                    elif line.startswith("Longest Line:"):
+                        print(f"- {line.replace(':', ' :', 1)}")
+                    else:
+                        print(line)
 
         elif menu_choice == "2":
             print("\n--- CSV Column Statistics ---")
-            file_name = input("Enter CSV file name: ").strip()
+            file_name = _prompt_nonempty("Enter CSV file name: ", "File name cannot be empty.")
 
             columns = _get_csv_columns(file_name)
             if columns:
@@ -592,14 +666,18 @@ def level_1_menu():
             else:
                 print("Available columns: none")
 
-            column_name = input("Enter column name: ").strip()
-            print(csv_column_stats(file_name, column_name))
+            column_name = _prompt_nonempty("Enter column name: ", "Column name cannot be empty.")
+            result = csv_column_stats(file_name, column_name)
+            if result.startswith("Error:"):
+                print(f"[ERROR] {result}")
+            else:
+                print("\n[Statistics]")
+                for line in result.split("\n"):
+                    label, _, value = line.partition(": ")
+                    print(f"- {label:<8}: {value}")
 
         elif menu_choice == "3":
             return
-
-        else:
-            print("Invalid choice. Please enter 1, 2, or 3.")
 
 
 def level_2_menu():
@@ -613,11 +691,11 @@ def level_2_menu():
         print("3. Return to Main Menu")
         print("----------------------------------------")
 
-        menu_choice = input("Enter choice (1-3): ").strip()
+        menu_choice = _prompt_menu_choice("Enter choice (1-3): ", 1, 3)
 
         if menu_choice == "1":
             print("\n--- Shopping List JSON Editor ---")
-            list_file = input("Enter list file name: ").strip()
+            list_file = _prompt_nonempty("Enter list file name: ", "File name cannot be empty.")
             current_list = load_list(list_file)
 
             if current_list:
@@ -630,7 +708,7 @@ def level_2_menu():
                 if item == "":
                     break
 
-                cleaned_item = item.lower()
+                cleaned_item = item.strip().lower()
                 if add_item_to_file(list_file, cleaned_item):
                     print(f"[SAVED] '{cleaned_item}' added to {list_file}.")
                 else:
@@ -643,24 +721,23 @@ def level_2_menu():
 
         elif menu_choice == "2":
             print("\n--- Temperature CSV Converter ---")
-            in_file = input("Enter input CSV file name: ").strip()
-            out_file = input("Enter output CSV file name: ").strip()
+            in_file = _prompt_nonempty("Enter input CSV file name: ", "File name cannot be empty.")
+            out_file = _prompt_nonempty("Enter output CSV file name: ", "File name cannot be empty.")
 
             if in_file == out_file:
-                print("Error: Input and output file names cannot be the same.")
+                print("[ERROR] The output file must be different from the input file.")
                 continue
 
             result = convert_temperature_file(in_file, out_file)
             print("\n[Conversion Summary]")
-            print(result)
-            if "Error:" not in result:
+            if result.startswith("Error:"):
+                print(f"[ERROR] {result}")
+            else:
+                print(result)
                 print(f"Saved to {out_file}")
 
         elif menu_choice == "3":
             return
-
-        else:
-            print("Invalid choice. Please enter 1, 2, or 3.")
 
 
 def level_3_menu():
@@ -674,11 +751,54 @@ def level_3_menu():
         print("3. Return to Main Menu")
         print("----------------------------------------")
 
-        menu_choice = input("Enter choice (1-3): ").strip()
+        menu_choice = _prompt_menu_choice("Enter choice (1-3): ", 1, 3)
 
-        if menu_choice == "3":
+        if menu_choice == "1":
+            print("\n--- Gradebook CSV Report ---")
+            grade_file = _prompt_nonempty("Enter gradebook CSV file name: ", "File name cannot be empty.")
+            gradebook = load_gradebook(grade_file)
+            if not gradebook:
+                print(f"[INFO] No students found in {grade_file}.")
+                continue
+            print(f"Loaded {len(gradebook)} students.")
+
+            report_file = _prompt_nonempty("Enter report file name: ", "File name cannot be empty.")
+            if grade_file == report_file:
+                print("[ERROR] The output file must be different from the input file.")
+                continue
+
+            save_averages(gradebook, report_file)
+            print("\n[Student Averages]")
+            for name, scores in gradebook.items():
+                average = round(sum(scores) / len(scores), 2) if scores else 0.0
+                print(f"- {name:<6}: {average}")
+            print(f"Saved to {report_file}")
+
+        elif menu_choice == "2":
+            print("\n--- Word Frequency CSV Report ---")
+            in_file = _prompt_nonempty("Enter text file name: ", "File name cannot be empty.")
+            out_file = _prompt_nonempty("Enter report file name: ", "File name cannot be empty.")
+            if in_file == out_file:
+                print("[ERROR] The output file must be different from the input file.")
+                continue
+
+            while True:
+                raw_min = input("Enter minimum count to include: ").strip()
+                if raw_min.isdigit():
+                    min_count = int(raw_min)
+                    break
+                print("[ERROR] Invalid integer provided. Please enter numeric digits only.")
+
+            result = word_frequency_file(in_file, out_file, min_count)
+            print("\n[Report Summary]")
+            if result.startswith("Error:"):
+                print(f"[ERROR] {result}")
+            else:
+                print(result)
+                print(f"Saved to {out_file}")
+
+        elif menu_choice == "3":
             return
-        print("This feature is not implemented yet.")
 
 
 def level_4_menu():
@@ -694,11 +814,99 @@ def level_4_menu():
         print("5. Return to Main Menu")
         print("----------------------------------------")
 
-        menu_choice = input("Enter choice (1-5): ").strip()
+        menu_choice = _prompt_menu_choice("Enter choice (1-5): ", 1, 5)
 
-        if menu_choice == "5":
+        if menu_choice == "1":
+            print("\n--- Inventory JSON Save & Load ---")
+            action = input("(s)ave a new inventory or (l)oad an existing one? ").strip().lower()
+            inventory_file = _prompt_nonempty("Enter file name: ", "File name cannot be empty.")
+
+            if action == "s":
+                inventory = {}
+                while True:
+                    item = input("Enter item name (blank to finish): ").strip()
+                    if item == "":
+                        break
+                    while True:
+                        qty = input(f"Enter quantity for {item}: ").strip()
+                        if qty.isdigit():
+                            break
+                        print("[ERROR] Invalid integer provided. Please enter numeric digits only.")
+                    while True:
+                        unit_price = input(f"Enter unit price for {item}: ").strip()
+                        try:
+                            price = float(unit_price)
+                            break
+                        except ValueError:
+                            print("[ERROR] Invalid decimal provided. Please enter a valid number.")
+                    inventory[item] = (int(qty), price)
+                save_inventory(inventory, inventory_file)
+                print(f"\n[Saved]\n{len(inventory)} items written to {inventory_file}")
+
+            elif action == "l":
+                loaded = load_inventory(inventory_file)
+                if not loaded:
+                    print(f"[INFO] No inventory found in {inventory_file}.")
+                    continue
+                print("\n[Inventory]")
+                for name, pair in loaded.items():
+                    qty, price = pair
+                    print(f"- {name:<10}: {qty} @ ${price:.2f}")
+
+            else:
+                print("[ERROR] Please choose 's' for save or 'l' for load.")
+
+        elif menu_choice == "2":
+            print("\n--- Student Records CSV to JSON Converter ---")
+            in_file = _prompt_nonempty("Enter input CSV file name: ", "File name cannot be empty.")
+            out_file = _prompt_nonempty("Enter output JSON file name: ", "File name cannot be empty.")
+            if in_file == out_file:
+                print("[ERROR] The output file must be different from the input file.")
+                continue
+
+            result = records_csv_to_json(in_file, out_file)
+            print("\n[Conversion Summary]")
+            if result.startswith("Error:"):
+                print(f"[ERROR] {result}")
+            else:
+                print(result)
+                print(f"Saved to {out_file}")
+
+        elif menu_choice == "3":
+            print("\n--- Planet Data Report ---")
+            in_file = _prompt_nonempty("Enter planet CSV file name: ", "File name cannot be empty.")
+            out_file = _prompt_nonempty("Enter report file name: ", "File name cannot be empty.")
+            if in_file == out_file:
+                print("[ERROR] The output file must be different from the input file.")
+                continue
+
+            result = planet_report(in_file, out_file)
+            print("\n[Report Summary]")
+            if result.startswith("Error:"):
+                print(f"[ERROR] {result}")
+            else:
+                print(result)
+                print(f"Saved to {out_file}")
+
+        elif menu_choice == "4":
+            print("\n--- Roster Comparer with JSON Files ---")
+            path_a = _prompt_nonempty("Enter Class A roster file name: ", "File name cannot be empty.")
+            path_b = _prompt_nonempty("Enter Class B roster file name: ", "File name cannot be empty.")
+            out_file = _prompt_nonempty("Enter output JSON file name: ", "File name cannot be empty.")
+            if path_a == out_file or path_b == out_file:
+                print("[ERROR] The output file must be different from both input files.")
+                continue
+
+            result = compare_roster_files(path_a, path_b, out_file)
+            if result.startswith("Error:"):
+                print(f"[ERROR] {result}")
+            else:
+                print("\n[Roster Comparison]")
+                print(result)
+                print(f"Saved to {out_file}")
+
+        elif menu_choice == "5":
             return
-        print("This feature is not implemented yet.")
 
 
 def main_menu():
@@ -713,7 +921,7 @@ def main_menu():
         print("4. JSON & Format Conversion (Level 4)")
         print("5. Exit Application")
         print("========================================")
-        menu_choice = input("Enter menu choice (1-5): ").strip()
+        menu_choice = _prompt_menu_choice("Enter menu choice (1-5): ", 1, 5)
 
         if menu_choice == "5":
             print("Thank you for using the File Input/Output Lab!")
@@ -726,9 +934,8 @@ def main_menu():
             level_3_menu()
         elif menu_choice == "4":
             level_4_menu()
-        else:
-            print("Invalid choice. Please enter a number from 1 to 5.")
-        
+
+
 def main() -> None:
     """Application entry point."""
     main_menu()
