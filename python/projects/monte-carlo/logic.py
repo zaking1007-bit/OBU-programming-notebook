@@ -143,8 +143,17 @@ def monty_hall_once(switch):
     Example: car = 2 and pick = 1. The host opens door 3. Switching moves the player to door 2,
     so monty_hall_once(True) wins and monty_hall_once(False) loses.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("monty_hall_once")
+    car = random.randint(1, 3)
+    pick = random.randint(1, 3)
+
+    opened = min(door for door in DOORS if door != pick and door != car)
+
+    if switch:
+        final = 6 - pick - opened   # the third door: 1+2+3 == 6
+    else:
+        final = pick
+
+    return final == car
 
 
 def monty_hall(trials, switch):
@@ -153,8 +162,13 @@ def monty_hall(trials, switch):
     Example: monty_hall(10000, True) is close to 2/3, and monty_hall(10000, False) is close
     to 1/3. Switching really does win twice as often.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("monty_hall")
+    wins = 0
+
+    for _ in range(trials):
+        if monty_hall_once(switch):
+            wins += 1
+
+    return wins / trials
 
 
 def random_walk(steps):
