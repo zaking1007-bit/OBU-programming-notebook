@@ -88,9 +88,30 @@ visits_b = [
 ]
 
 # Paste your partner's data here. It should be ONLY these three lines:
-#     boxes = [...]
-#     locations_a = {...}
-#     visits_a = [...]
+boxes = ['Box 14', 'Box 6', 'Box 27', 'Box 2', 'Box 19', 'Box 33']
+
+locations_a = {
+'Box 2': 'Room 103',
+'Box 6': 'Room 210',
+'Box 14': 'Room 103',
+'Box 19': 'Room 115',
+'Box 27': 'Room 208',
+'Box 33': 'Room 210',
+}
+
+visits_a = [
+('Nora', 'Room 119'),
+('Hannah', 'Room 210'),
+('Lydia', 'Room 119'),
+('Micah', 'Room 208'),
+('Nora', 'Room 119'),
+('Hannah', 'Room 103'),
+('Lydia', 'Room 119'),
+('Hannah', 'Room 210'),
+('Nora', 'Room 119'),
+('Hannah', 'Room 115'),
+('Silas', 'Room 119'),
+]
 # Anything else (import, open(, os., a function call)? DON'T run it.
 # Tell the game master.
 
@@ -110,18 +131,80 @@ visits_b = [
 # ======================================================================
 
 # Your code for Clue 1 goes here:
+oldest_box = ""
+oldest_year = 9999
 
+for box, year in zip(boxes, years):
+    if year < oldest_year:
+        oldest_year = year
+        oldest_box = box
+print (oldest_box)
 
+unlock(1, oldest_box)
 
 # ======================================================================
 # CLUE 2 - paste the unlocked clue text here as a comment
 # ======================================================================
 
+#CLUE 2 - The Two Catalogs
 
+#Your Clue 1 box isn't where it used to be. The archive keeps two catalogs
+#of where each box is shelved:
+
+#Half A has `locations_a`: the OLD catalog, from 2019.
+#Half B has `locations_b`: the NEW catalog, from 2024.
+
+#When a box is in both catalogs, the NEW one is right. Combine them into
+#ONE dictionary with update(), so the new entries win. Then look up your
+#Clue 1 box. Which room is it in now?
+
+#Answer type: str, like 'Room 999'.  Check it with:  unlock(2, your_answer)
+
+locations_a.update(locations_b)
+
+room = locations_a['Box 27']
+
+unlock(2, room)
 
 # ======================================================================
 # CLUE 3 - paste the unlocked clue text here as a comment
 # ======================================================================
+
+#CLUE 3 - The Visitor Log
+
+#Someone has been visiting that room a lot. Student workers logged every
+#visit to the archive as a (name, room) tuple:
+
+#Half A has `visits_a`: Monday to Wednesday.
+#Half B has `visits_b`: Thursday and Friday.
+
+#Join the two lists into one. Then use a dictionary to count the visits to
+#your Clue 2 room ONLY. Who visited that room the MOST times all week?
+
+#Answer type: str, a first name.  Check it with:  unlock(3, your_answer)
+
+joined = visits_a + visits_b
+
+room = 'Room 119'
+counts = {}
+
+for name, visit_room in joined:
+    if visit_room == room:
+        if name not in counts:
+            counts[name] = 0
+        counts[name] += 1
+
+print(counts)
+
+most_visits = 0
+answer = None
+
+for name in counts:
+    if counts[name] > most_visits:
+        most_visits = counts[name]
+        answer = name
+
+print(answer)
 
 
 
