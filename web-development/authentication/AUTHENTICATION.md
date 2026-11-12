@@ -12,7 +12,7 @@ You'll do this tutorial **in class, over two 50-minute class periods**. Your ins
 |-----|-------|----------------|
 | **Day 1** | 0–4 | Set up and start the server, read a raw HTTP request, learn how passwords are hashed and stored, register two users, and log in to get a token |
 | **Day 2** | 5–8, 11 | Take a token apart, use it on protected routes, try to forge one, remove the authorization check, and fix two bugs in the server |
-| Milestones 7–8 | 9–10 | How the browser and the FastAPI server fit in. Part 10 ends with **Task 10.4, your Milestone 7 change to your FastAPI server**: making it check the token. That's milestone work, outside the two class days |
+| Milestones 7–8 | 9–10 | How the browser and the FastAPI server fit in. Part 10 ends with **Task 10.4, your Milestone 8 change to your FastAPI server**: making it check the token. That's milestone work, outside the two class days |
 
 Tasks marked **(optional)** are for when you finish a day's other tasks early. Everything else is part of the day's work.
 
@@ -22,9 +22,9 @@ All the code is in three files:
 
 | File | What it does |
 |------|--------------|
-| [src/server.js](src/server.js) | Starts the web server. It uses **Express**, a Node.js library (code someone else wrote that you install with `npm`) for building web servers |
-| [src/routes/auth.js](src/routes/auth.js) | `register`, `login`, and `verify`: the code that creates users and hands out tokens |
-| [src/routes/sessions.js](src/routes/sessions.js) | Save and load a player's game. This code **requires** a token |
+| [src/server.js](../text-adventure-game-ui/backend/node/src/server.js) | Starts the web server. It uses **Express**, a Node.js library (code someone else wrote that you install with `npm`) for building web servers |
+| [src/routes/auth.js](../text-adventure-game-ui/backend/node/src/routes/auth.js) | `register`, `login`, and `verify`: the code that creates users and hands out tokens |
+| [src/routes/sessions.js](../text-adventure-game-ui/backend/node/src/routes/sessions.js) | Save and load a player's game. This code **requires** a token |
 
 ### How each task works
 
@@ -50,7 +50,7 @@ Check these before class. Installing Node.js takes about 10 minutes, so don't le
 | **curl** | Sending requests to the server | `curl --version` |
 | **Your project repository** on your laptop | The code in `backend/node` | `ls backend/node` from the project folder shows `package.json` |
 | A browser with DevTools (Chrome, Edge, or Firefox) | Part 9 | Press F12 on any page |
-| Your FastAPI server from earlier milestones | Part 10 only (Task 10.4 is Milestone 7) | `uvicorn main:app --reload` starts it |
+| Your FastAPI server from earlier milestones | Part 10 only (Task 10.4 is Milestone 8) | `uvicorn main:app --reload` starts it |
 
 **Node.js** runs JavaScript outside the browser, which is how you write a server in JavaScript. **npm** (Node Package Manager) downloads the libraries a project needs. **curl** is a command-line program that sends a web request and prints the answer, like a browser with no window.
 
@@ -131,7 +131,7 @@ npm start
 
 **Check:** the terminal prints `Node.js Backend running on port 3000` and then waits. The server is now running, waiting for requests.
 
-If it also prints `WARNING: JWT_SECRET is not set`, the server didn't find your `.env`. Check that the file is named exactly `.env` (with the dot, and no `.txt` on the end) and that it's in `backend/node`, then restart. Part 7 shows why that warning matters.
+If it prints `ERROR: JWT_SECRET is not set` and stops, the server didn't find a secret in your `.env`. Check that the file is named exactly `.env` (with the dot, and no `.txt` on the end), that it's in `backend/node`, and that there's a value after `JWT_SECRET=`, then start it again. Part 7 shows why the server refuses to run without one.
 
 Leave this terminal open. This is your **server terminal**. Watch it during the tutorial, because the server prints messages there when something goes wrong.
 
@@ -227,7 +227,7 @@ curl -sv http://localhost:3000/
 < HTTP/1.1 200 OK
 < X-Powered-By: Express
 < Content-Type: application/json; charset=utf-8
-< Content-Length: 246
+< Content-Length: 384
 <
 {"message":"OBU Campus Adventure Node.js Backend","status":"running", ...}
 ```
@@ -262,7 +262,7 @@ The single quotes around the body keep the shell from changing anything inside t
 
 On the server, each combination of method and path is handled by a **route**: a function that runs when a matching request arrives. A set of routes is called an **API** (Application Programming Interface): the list of requests a server understands. Each method-and-path pair is also called an **endpoint**.
 
-Here's the shape of every route in this project, simplified from the register route in [src/routes/auth.js](src/routes/auth.js#L65):
+Here's the shape of every route in this project, simplified from the register route in [src/routes/auth.js](../text-adventure-game-ui/backend/node/src/routes/auth.js#L65):
 
 ```js
 router.post('/register', (req, res) => {
@@ -284,7 +284,7 @@ router.post('/register', (req, res) => {
 - `return res.status(...)...` sends the answer **and stops the function**, so nothing after it runs. You'll see this pattern for every error.
 - `const { username, password, email } = req.body;` pulls three properties out of the body into three variables. It's short for `const username = req.body.username;` and so on.
 
-The file [src/server.js](src/server.js) adds a prefix to each group of routes, so the `/register` route above is reached at `/api/auth/register`.
+The file [src/server.js](../text-adventure-game-ui/backend/node/src/server.js) adds a prefix to each group of routes, so the `/register` route above is reached at `/api/auth/register`.
 
 Some paths have a **path parameter**, a part that changes from request to request. In Express it's written with a colon: `/api/sessions/:username`. A request for `/api/sessions/bison42` runs that route with `req.params.username` equal to `"bison42"`.
 
@@ -486,11 +486,11 @@ node -e "const b = require('bcryptjs'); for (const c of [8, 10, 12, 14]) { const
 
 ### Task 3.5: Register two users through the API
 
-Now see the server use bcrypt. Open [src/routes/auth.js](src/routes/auth.js) and find the register route at [line 65](src/routes/auth.js#L65). It does four things in order:
+Now see the server use bcrypt. Open [src/routes/auth.js](../text-adventure-game-ui/backend/node/src/routes/auth.js) and find the register route at [line 65](../text-adventure-game-ui/backend/node/src/routes/auth.js#L65). It does four things in order:
 
 1. **Validate** (check the input): if `username`, `password`, or `email` is missing, answer **400 Bad Request** and stop.
 2. **Reject duplicates:** the users are stored in `data/users.json` as one object whose property names are usernames, so `usersData.users[username]` finds a user in one step. If the name is taken, answer **409 Conflict**.
-3. **Hash** the password ([lines 88-89](src/routes/auth.js#L88-L89)):
+3. **Hash** the password ([lines 88-89](../text-adventure-game-ui/backend/node/src/routes/auth.js#L88-L89)):
    ```js
    const salt = bcrypt.genSaltSync(10);                 // make a random salt, cost 10
    const hashedPassword = bcrypt.hashSync(password, salt);
@@ -525,7 +525,7 @@ curl -X POST http://localhost:3000/api/auth/register \
 
 ## Part 4: Login
 
-The login route is at [src/routes/auth.js:121](src/routes/auth.js#L121). It:
+The login route is at [src/routes/auth.js:121](../text-adventure-game-ui/backend/node/src/routes/auth.js#L121). It:
 
 1. Looks up the user by username.
 2. Checks the password with `bcrypt.compareSync`, the same call you used in Task 3.3.
@@ -604,7 +604,7 @@ curl -X POST http://localhost:3000/api/auth/login \
 
 ### Task 4.3: Read `generateToken`
 
-The token is made by `generateToken` at [src/routes/auth.js:52](src/routes/auth.js#L52). It uses the `jsonwebtoken` library, loaded as `jwt`:
+The token is made by `generateToken` at [src/routes/auth.js:52](../text-adventure-game-ui/backend/node/src/routes/auth.js#L52). It uses the `jsonwebtoken` library, loaded as `jwt`:
 
 ```js
 function generateToken(username) {
@@ -767,7 +767,7 @@ That's also why the server needs no list of logged-in users. The token **proves 
 
 ## Part 6: Using the Token on Protected Routes
 
-A **protected route** is one that only answers if you send a valid token. Every route in [src/routes/sessions.js](src/routes/sessions.js) is protected.
+A **protected route** is one that only answers if you send a valid token. Every route in [src/routes/sessions.js](../text-adventure-game-ui/backend/node/src/routes/sessions.js) is protected.
 
 To send the token, the client adds a request **header** named `Authorization`, with the word `Bearer` and a space in front of the token:
 
@@ -790,10 +790,10 @@ These are the protected routes. "`gameState`" is the player's saved game: curren
 
 | Route | Code | What it does once you're allowed in |
 |-------|------|-------------------------------------|
-| `GET /api/sessions/:username` | [sessions.js:88](src/routes/sessions.js#L88) | Returns the saved `gameState`, or a fresh starting state if there's no save |
-| `POST /api/sessions/:username` | [sessions.js:132](src/routes/sessions.js#L132) | Replaces the whole saved `gameState` |
-| `PUT /api/sessions/:username` | [sessions.js:179](src/routes/sessions.js#L179) | Changes only the parts of `gameState` you send |
-| `DELETE /api/sessions/:username` | [sessions.js:225](src/routes/sessions.js#L225) | Deletes the saved `gameState` |
+| `GET /api/sessions/:username` | [sessions.js:72](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L72) | Returns the saved `gameState`, or a fresh starting state if there's no save |
+| `POST /api/sessions/:username` | [sessions.js:106](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L106) | Replaces the whole saved `gameState` |
+| `PUT /api/sessions/:username` | [sessions.js:153](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L153) | Changes only the parts of `gameState` you send |
+| `DELETE /api/sessions/:username` | [sessions.js:199](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L199) | Deletes the saved `gameState` |
 
 ### Task 6.1: Load, save, update
 
@@ -824,11 +824,11 @@ curl -X PUT http://localhost:3000/api/sessions/bison42 \
 
 **Do:** run the `GET` again, and open `data/sessions.json`.
 
-**Check:** `raley_chapel` and `70`. `POST` replaced the whole `gameState`. `PUT` changed only the field you sent; the code merges your update into the old save with `{ ...oldState, ...update }` ([sessions.js:202](src/routes/sessions.js#L202)), where `...` copies all the properties of an object, and later ones win.
+**Check:** `raley_chapel` and `70`. `POST` replaced the whole `gameState`. `PUT` changed only the field you sent; the code merges your update into the old save with `{ ...oldState, ...update }` ([sessions.js:176](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L176)), where `...` copies all the properties of an object, and later ones win.
 
 ### Task 6.2: Read the lock
 
-The checking happens in two steps. First, a function named `verifyToken` at [src/routes/sessions.js:66](src/routes/sessions.js#L66) does the **authentication**: it finds the token and checks that it's genuine.
+The checking happens in two steps. First, a function named `verifyToken` at [src/routes/sessions.js:50](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L50) does the **authentication**: it finds the token and checks that it's genuine.
 
 ```js
 function verifyToken(req) {
@@ -866,7 +866,7 @@ Line by line:
 - `try { ... } catch (error) { ... }` runs the code in `try`, and if anything in it throws an error, jumps to `catch` instead of crashing the server.
 - `console.error(...)` prints the reason to your **server terminal**. The client never sees it.
 
-Second, every session route starts with the same **guard**, an `if` that sends an error and stops if the request isn't allowed. For example, [src/routes/sessions.js:94](src/routes/sessions.js#L94). This does the **authorization**:
+Second, every session route starts with the same **guard**, an `if` that sends an error and stops if the request isn't allowed. For example, [src/routes/sessions.js:78](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L78). This does the **authorization**:
 
 ```js
 const decoded = verifyToken(req);
@@ -906,10 +906,10 @@ flowchart TD
 
 | # | Command | Status? | Stopped by? | Server terminal prints |
 |---|---------|---------|-------------|------------------------|
-| 1 | No token at all | 401 | header | |
-| 2 | Forgot the word `Bearer ` | 401 | header | |
-| 3 | One extra character on the end of the token | 401 | signature | |
-| 4 | Your token, `eagle7`'s URL | 401 | username | |
+| 1 | No token at all | | | |
+| 2 | Forgot the word `Bearer ` | | | |
+| 3 | One extra character on the end of the token | | | |
+| 4 | Your token, `eagle7`'s URL | | | |
 
 **Do:**
 
@@ -960,22 +960,22 @@ The first command splits your token into header, payload, and signature, builds 
 
 **Check:** the decoded payload really does say `eagle7`. The server still answers `401`, and the server terminal prints `invalid signature`. The signature was computed for *your* payload, not this one, and you can't make a new one without the secret key.
 
-**Write down:** which line of code in [src/routes/sessions.js](src/routes/sessions.js) actually stops you?
+**Write down:** which line of code in [src/routes/sessions.js](../text-adventure-game-ui/backend/node/src/routes/sessions.js) actually stops you?
 
 ### Task 7.2: The master key
 
-Look at [src/routes/auth.js:15](src/routes/auth.js#L15):
+Look at [src/routes/auth.js:15](../text-adventure-game-ui/backend/node/src/routes/auth.js#L15):
 
 ```js
-const JWT_SECRET = process.env.JWT_SECRET || 'obu-campus-adventure-secret-key-2024';
+const JWT_SECRET = process.env.JWT_SECRET;
 ```
 
-- `process.env` is how Node code reads **environment variables**. A library called `dotenv` copies the settings from `.env` into `process.env` when the server starts ([src/server.js](src/server.js) calls `require('dotenv').config()`).
-- `a || b` means "use `a`, but if `a` is missing, use `b`." So if `.env` doesn't set `JWT_SECRET`, the code falls back to the string `'obu-campus-adventure-secret-key-2024'`.
+- `process.env` is how Node code reads **environment variables**. A library called `dotenv` copies the settings from `.env` into `process.env` when the server starts ([src/server.js](../text-adventure-game-ui/backend/node/src/server.js) calls `require('dotenv').config()`).
+- There's no backup value. If `.env` doesn't set `JWT_SECRET`, [src/server.js](../text-adventure-game-ui/backend/node/src/server.js) prints an error and refuses to start. This is called **failing closed**: when a security setting is missing, stop, rather than carry on with something weaker.
 
-That fallback string is in the source code, so everyone who has read this file knows it, including you.
+Many tutorials don't do that. They write a **fallback**: `process.env.JWT_SECRET || 'some-string'`, where `a || b` means "use `a`, but if `a` is missing, use `b`." An earlier version of this server did exactly that, with the string `'obu-campus-adventure-secret-key-2024'`. That string is in the course's Git history, so everyone in the class knows it. This task shows what a server running on a well-known secret like that gives away.
 
-**Do:** sign your own `eagle7` token with that fallback string:
+**Do:** sign your own `eagle7` token with that well-known string:
 
 ```bash
 FAKE=$(node -e "console.log(require('jsonwebtoken').sign({ username: 'eagle7' }, 'obu-campus-adventure-secret-key-2024'))")
@@ -993,11 +993,17 @@ mv .env .env.off
 npm start
 ```
 
-**Check:** this time the server prints `WARNING: JWT_SECRET is not set`. It's warning you about exactly what you're about to do.
+**Check:** the server prints `ERROR: JWT_SECRET is not set` and stops. It won't run without a secret.
+
+Now pretend the server had a fallback: start it with the well-known string as its secret. Putting `NAME=value` in front of a command sets an environment variable for that one command:
+
+```bash
+JWT_SECRET=obu-campus-adventure-secret-key-2024 npm start
+```
 
 Then, in the client terminal, run the same `curl` with `$FAKE` again.
 
-**Check:** `200`, with `eagle7`'s saved game. You just got into someone else's account without their password. **Anyone who knows the secret key can make a valid token for any user.**
+**Check:** `200`, with `eagle7`'s saved game. You just got into someone else's account without their password. **Anyone who knows the secret key can make a valid token for any user.** A fallback secret written in the code is a secret everyone who reads the code knows.
 
 **Do:** put things back: stop the server, then run:
 
@@ -1011,8 +1017,8 @@ Your `$TOKEN` from Part 4 works again (try Task 6.1's `GET`), because it was sig
 Things to remember about `JWT_SECRET`:
 
 - **Whoever has the secret can create a valid token for any user.** Treat it like a master key.
-- `.env` is listed in [.gitignore](.gitignore), a file that tells Git which files never to commit. **Never commit a real secret to Git.** Commit `.env.example` with placeholder values instead.
-- The fallback string after `||` is only a convenience for development. A server that runs on it is open to anyone who has read the code, as you just showed.
+- `.env` is listed in [.gitignore](../text-adventure-game-ui/backend/node/.gitignore), a file that tells Git which files never to commit. **Never commit a real secret to Git.** Commit `.env.example` with placeholder values instead.
+- **Fail closed.** A server with no secret should refuse to start, not fall back to a value written in the code. A server running on a well-known secret looks like it works, which is why the mistake is easy to miss.
 - `auth.js` signs tokens and `sessions.js` verifies them, so **both must use the same secret**. Each file reads the same `JWT_SECRET` environment variable, so they always agree.
 
 ---
@@ -1023,7 +1029,7 @@ Things to remember about `JWT_SECRET`:
 
 The guard in Task 6.2 has two halves. You've seen the first half (`!decoded`) block bad tokens. Now see what the second half does by taking it away.
 
-**Do:** in [src/routes/sessions.js](src/routes/sessions.js), change the guard in the **GET** route only ([line 94](src/routes/sessions.js#L94)) from:
+**Do:** in [src/routes/sessions.js](../text-adventure-game-ui/backend/node/src/routes/sessions.js), change the guard in the **GET** route only ([line 78](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L78)) from:
 
 ```js
 if (!decoded || decoded.username !== username) {
@@ -1088,7 +1094,7 @@ curl http://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN
 
 **Check:** the verify route says `{"valid":false,"error":"Token expired"}`. The session route gives the usual `401 Unauthorized`, and the server terminal prints `jwt expired`.
 
-The verify route ([auth.js:176](src/routes/auth.js#L176)) exists for testing. It gives a different message for an expired token (`Token expired`) and a forged or garbled one (`Invalid token`). It takes the token **in the URL path**, which is a weaker design than the `Authorization` header (see the limits list in Part 12).
+The verify route ([auth.js:178](../text-adventure-game-ui/backend/node/src/routes/auth.js#L178)) exists for testing. It gives a different message for an expired token (`Token expired`) and a forged or garbled one (`Invalid token`). It takes the token **in the URL path**, which is a weaker design than the `Authorization` header (see the limits list in Part 12).
 
 **Do:** change `.env` back to `JWT_EXPIRY=24h`, restart the server, and log in again to get a 24-hour token.
 
@@ -1174,7 +1180,7 @@ An **origin** is the scheme, host, and port a page came from, such as `http://lo
 
 For safety, browsers block JavaScript from reading responses from a **different** origin unless that server says it's allowed. This rule is called **CORS** (Cross-Origin Resource Sharing). Both servers allow it:
 
-- Node: `app.use(cors())` in [src/server.js](src/server.js) adds **middleware** (code that runs on every request before the routes) that allows every origin.
+- Node: `app.use(cors())` in [src/server.js](../text-adventure-game-ui/backend/node/src/server.js) adds **middleware** (code that runs on every request before the routes) that allows every origin.
 - FastAPI: `CORSMiddleware` with `allow_origins=["*"]` in `main.py`.
 
 When a cross-origin request carries an `Authorization` header, the browser first sends a quick **preflight** request (method `OPTIONS`) to ask the server whether that header is allowed. The `cors()` middleware answers it for you. You'll see these `OPTIONS` requests in the Network tab next to your real requests once your game page calls Node.
@@ -1185,7 +1191,7 @@ If you see an error in the console that mentions **CORS**, the request usually r
 
 ## Part 10: How Node Works With the FastAPI Backend
 
-The game runs on **two** servers. So far you've used only the Node one. This part explains how the two fit together and which one protects what, and it ends with **Task 10.4, your Milestone 7 change**: making FastAPI check the same token (PRD FR-AUTH-05). For Tasks 10.1, 10.3 and 10.4, start your FastAPI server in a third terminal (`uvicorn main:app --reload` in your FastAPI folder).
+The game runs on **two** servers. So far you've used only the Node one. This part explains how the two fit together and which one protects what, and it ends with **Task 10.4, your Milestone 8 change**: making FastAPI check the same token (PRD FR-AUTH-05). For Tasks 10.1, 10.3 and 10.4, start your FastAPI server in a third terminal (`uvicorn main:app --reload` in your FastAPI folder).
 
 ### Two servers, two jobs
 
@@ -1195,7 +1201,7 @@ The game runs on **two** servers. So far you've used only the Node one. This par
 | Job | **Who you are** and **your save file** | **The live game**: map, items, combat |
 | Stores data in | `data/users.json`, `data/sessions.json` (files on disk) | The `user_sessions` dictionary in `user_session.py` (**in memory only**) |
 | Survives a server restart? | Yes, the data is in files | **No.** Stop uvicorn and every player's game is gone |
-| Checks the JWT? | Yes, on every `/api/sessions` route | From Milestone 7: yes, on every route that ends in `/{username}` (Task 10.4) |
+| Checks the JWT? | Yes, on every `/api/sessions` route | From Milestone 8: yes, on every route that ends in `/{username}` (Task 10.4) |
 
 "**In memory**" means the data lives in a variable inside the running program. When the program stops, its memory is wiped. Data written to a file on disk **persists**: it's still there after a restart.
 
@@ -1229,7 +1235,7 @@ curl http://localhost:8000/api/game/session/bison42 -H "Authorization: Bearer $T
 
 ### The two servers never talk to each other
 
-This surprises a lot of people. **Node never sends requests to FastAPI, and FastAPI never sends requests to Node.** The **browser** is the only thing that talks to both. This diagram shows the system after Milestone 7, when FastAPI checks the token too:
+This surprises a lot of people. **Node never sends requests to FastAPI, and FastAPI never sends requests to Node.** The **browser** is the only thing that talks to both. This diagram shows the system after Milestone 8, when FastAPI checks the token too:
 
 ```mermaid
 flowchart TB
@@ -1251,8 +1257,8 @@ Notice there is no solid arrow between Node and FastAPI. The dotted line is a sh
 | Create an account | Node | `POST /api/auth/register` | No (they don't have one yet) |
 | Log in | Node | `POST /api/auth/login` | No (this is where they *get* it) |
 | Load their saved game | Node | `GET /api/sessions/:username` | **Yes** |
-| Start a game, move, collect, fight, use/drop items, graduate | FastAPI | `/api/game/...`, `/api/map/...`, `/api/items/...`, `/api/combat/...` | **Yes**, from Milestone 7 |
-| Read the current live state (to save it) | FastAPI | `GET /api/game/session/{username}` | **Yes**, from Milestone 7 |
+| Start a game, move, collect, fight, use/drop items, graduate | FastAPI | `/api/game/...`, `/api/map/...`, `/api/items/...`, `/api/combat/...` | **Yes**, from Milestone 8 |
+| Read the current live state (to save it) | FastAPI | `GET /api/game/session/{username}` | **Yes**, from Milestone 8 |
 | Look up the map, items or enemies | FastAPI | `/api/map/landmarks`, `/api/items`, `/api/enemies` | No (these don't belong to a player) |
 | Save their game | Node | `POST` or `PUT /api/sessions/:username` | **Yes** |
 | Log out | (neither) | Delete the token from `sessionStorage` | — |
@@ -1384,7 +1390,7 @@ There's a second reason this would be hard. FastAPI tracks things the save file 
 
 ### Task 10.3: See the hole (optional, before Task 10.4)
 
-Until Milestone 7, only Node checks the token, so the token only protects **the save file**. FastAPI trusts whatever username is in the URL.
+Until Milestone 8, only Node checks the token, so the token only protects **the save file**. FastAPI trusts whatever username is in the URL.
 
 **Do:** with no token at all, move `eagle7`'s character:
 
@@ -1404,9 +1410,11 @@ There are two common ways to close this gap:
 
 The project uses **option 1**. You build it in Task 10.4.
 
-### Task 10.4: Make FastAPI check the token (Milestone 7)
+### Task 10.4: Make FastAPI check the token (Milestone 8)
 
-This is your Milestone 7 change to **your own FastAPI server** (PRD FR-AUTH-05). When you're done:
+> **Use `FASTAPI_AUTHORIZATION.md` for this task.** That tutorial is the full, step-by-step version of the change below, with the in-class activities, and it's the one to follow when the two differ. The summary here shows how the change fits the rest of this tutorial.
+
+This is your Milestone 8 change to **your own FastAPI server** (PRD FR-AUTH-05). When you're done:
 
 - every FastAPI route whose path ends in `/{username}` needs `Authorization: Bearer <token>` with a JWT **for that same player**, or it answers `401` with `{"detail": "Valid authentication token required"}`;
 - the routes without `{username}` (`/`, `/api/map/landmarks`, `/api/map/landmark/{landmark_id}`, `/api/items`, `/api/enemies`) stay public;
@@ -1460,15 +1468,19 @@ from jose import JWTError, jwt
 import os
 ```
 
-Then, after the imports, load `.env` and read the secret. This mirrors line 15 of Node's `auth.js`, including the same fallback and a warning like the one in Task 7.2:
+Then, after the imports, load `.env` and read the secret. Like Node (Task 7.2), FastAPI refuses to start without one:
 
 ```python
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
-JWT_SECRET = os.environ.get("JWT_SECRET", "obu-campus-adventure-secret-key-2024")
-if "JWT_SECRET" not in os.environ:
-    print("WARNING: JWT_SECRET is not set. Using the fallback secret from the source code,")
-    print("         so anyone who has read the code can forge a token. Set JWT_SECRET in .env.")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "JWT_SECRET is not set. Copy .env.example to .env and paste in the same "
+        "JWT_SECRET as backend/node/.env."
+    )
 ```
+
+If your `main.py` already reads the secret with a fallback string, replace that part with this.
 
 (`os.path.dirname(os.path.abspath(__file__))` is the folder `main.py` is in, so `.env` is found no matter which folder you start uvicorn from.)
 
@@ -1566,7 +1578,7 @@ Now copy the provided **`test_auth.py`** into your `tests/` folder. It's in the 
 
 #### Step 7: Try it with the real servers
 
-Start Node (`npm start` in `backend/node`) and FastAPI (`uvicorn main:app --reload` in `backend/fastapi`). Make sure neither prints the `JWT_SECRET` warning. Log in as `bison42` with the Task 4.1 one-liner to set `$TOKEN`, then:
+Start Node (`npm start` in `backend/node`) and FastAPI (`uvicorn main:app --reload` in `backend/fastapi`). Both must start; neither runs without `JWT_SECRET`. Log in as `bison42` with the Task 4.1 one-liner to set `$TOKEN`, then:
 
 ```bash
 # With bison42's token: 200
@@ -1586,7 +1598,7 @@ curl http://localhost:8000/api/items
 
 **Write down:** FastAPI just accepted a token it has never seen before, from a server it never talked to. What exactly did it check, and what did it need in order to check it?
 
-> **Your game page after Milestone 7.** The UI's server mode calls FastAPI's player routes without a token, so it now gets `401`s. That's expected: in Milestone 8 you connect the login screen and send the token with every FastAPI player request (FR-INT-04). Until then, test FastAPI with pytest, `curl` or the `/docs` page, where each player route has an `authorization` box: type `Bearer ` followed by your token.
+> **Your game page after this task.** The UI's server mode calls FastAPI's player routes without a token, so it now gets `401`s. That's expected: the next part of Milestone 8 is connecting the login screen and sending the token with every FastAPI player request (FR-INT-04). Until then, test FastAPI with pytest, `curl` or the `/docs` page, where each player route has an `authorization` box: type `Bearer ` followed by your token.
 
 ---
 
@@ -1614,7 +1626,7 @@ curl -X POST http://localhost:3000/api/auth/register \
 
 The error response echoes every field it received, including the password. Error messages often end up in browser consoles, server logs, and screenshots, so this leaks the one thing the server works hardest to protect.
 
-**Do:** fix it in [src/routes/auth.js](src/routes/auth.js). Change the 400 response in the register route so it lists the **names** of the missing fields instead of echoing their values. For the request above, a good response is:
+**Do:** fix it in [src/routes/auth.js](../text-adventure-game-ui/backend/node/src/routes/auth.js). Change the 400 response in the register route so it lists the **names** of the missing fields instead of echoing their values. For the request above, a good response is:
 
 ```json
 {"error":"Missing required fields","missing":["email"]}
@@ -1622,13 +1634,13 @@ The error response echoes every field it received, including the password. Error
 
 Hint: start from the array `['username', 'password', 'email']` and keep only the names whose value in `req.body` is missing. The array method `filter` does this in one line: `array.filter((name) => ...)` keeps each item for which the function returns `true`.
 
-The login route at [line 125](src/routes/auth.js#L125) has the same problem. Fix it the same way.
+The login route at [line 125](../text-adventure-game-ui/backend/node/src/routes/auth.js#L125) has the same problem. Fix it the same way.
 
 **Check:** restart the server (Ctrl+C, then `npm start`) and run the command again. The password should no longer appear anywhere in the response.
 
 ### Task 11.2: Find and fix a data-loss bug
 
-Look at `loadUsers` in [src/routes/auth.js](src/routes/auth.js#L24):
+Look at `loadUsers` in [src/routes/auth.js](../text-adventure-game-ui/backend/node/src/routes/auth.js#L24):
 
 ```js
 function loadUsers() {
@@ -1687,7 +1699,7 @@ cp data/users.backup.json data/users.json
 
 Hint: you don't need a `try`/`catch` at all. If `JSON.parse` throws and nothing catches it, the error travels up out of the route, and Express answers **500 Internal Server Error** without running the rest of the route, so nothing gets written.
 
-`loadSessions` in [src/routes/sessions.js](src/routes/sessions.js#L38) has the same bug: a broken `sessions.json` would let one save wipe out everyone else's saved games. Fix it the same way.
+`loadSessions` in [src/routes/sessions.js](../text-adventure-game-ui/backend/node/src/routes/sessions.js#L22) has the same bug: a broken `sessions.json` would let one save wipe out everyone else's saved games. Fix it the same way.
 
 **Check:** restart the server. Break `data/users.json` again (back it up first), and register again. This time you should get a `500` response, and `data/users.json` should still contain everyone. Restore your backup when you're done, and delete the backup files:
 
@@ -1708,9 +1720,9 @@ rm data/users.backup.json
 |------|------|----------------------------|
 | 200 | OK | Login succeeded; saved game read or saved |
 | 201 | Created | Registration succeeded |
-| 400 | Bad Request | A required field is missing |
-| **401** | **Unauthorized** | Wrong username/password; missing, forged, or expired token; token for a different user |
-| 404 | Not Found | The user or saved game doesn't exist |
+| 400 | Bad Request | A required field is missing when registering, or `gameState` is missing when saving |
+| **401** | **Unauthorized** | Wrong username/password; a missing field when logging in; missing, forged, or expired token; token for a different user |
+| 404 | Not Found | `DELETE` found no saved game to clear |
 | 409 | Conflict | Username already taken |
 | 500 | Internal Server Error | The server couldn't write its data file |
 
@@ -1783,5 +1795,5 @@ This backend is meant for learning. It works, but a production system (one real 
 10. You restart the FastAPI server in the middle of a game. What happens to your progress? What would still be there?
 11. Which server do you send the token to when you move to a new room? Why?
 12. Your save code sends FastAPI's `inventory` array straight to Node without converting it. Does Node reject it? What problem might it cause later?
-13. After Milestone 7, FastAPI checks JWTs without ever contacting Node. What does it need, and why does that work?
+13. After Milestone 8, FastAPI checks JWTs without ever contacting Node. What does it need, and why does that work?
 14. In Task 11.1 the server echoed a password back in an error message. Name two places that error message could end up where someone else might read it.

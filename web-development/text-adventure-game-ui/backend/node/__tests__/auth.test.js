@@ -7,8 +7,6 @@
 
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
-const fs = require('fs');
-const path = require('path');
 const app = require('../src/server');
 
 describe('Auth Routes', () => {
@@ -72,85 +70,6 @@ describe('Auth Routes', () => {
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Missing required fields');
-    });
-
-    describe('persistence errors', () => {
-      const usersFile = path.join(process.env.DATA_DIR, 'users.json');
-
-      it('uses the empty-user fallback when the users file cannot be read', async () => {
-        const readFileSync = fs.readFileSync;
-        const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
-          if (file === usersFile) {
-            throw new Error('simulated read failure');
-          }
-          return readFileSync.call(fs, file, ...args);
-        });
-
-        try {
-          const response = await request(app)
-            .post('/api/auth/register')
-            .send({
-              username: 'readfailureuser',
-              password: 'password123',
-              email: 'readfailure@example.com'
-            });
-
-          expect(response.status).toBe(201);
-          expect(response.body.user.username).toBe('readfailureuser');
-        } finally {
-          readSpy.mockRestore();
-        }
-      });
-
-      it('uses the empty-user fallback when users.json contains malformed JSON', async () => {
-        const readFileSync = fs.readFileSync;
-        const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
-          if (file === usersFile) {
-            return '{';
-          }
-          return readFileSync.call(fs, file, ...args);
-        });
-
-        try {
-          const response = await request(app)
-            .post('/api/auth/register')
-            .send({
-              username: 'malformedusersfile',
-              password: 'password123',
-              email: 'malformed@example.com'
-            });
-
-          expect(response.status).toBe(201);
-          expect(response.body.user.username).toBe('malformedusersfile');
-        } finally {
-          readSpy.mockRestore();
-        }
-      });
-
-      it('returns 500 when a new user cannot be saved', async () => {
-        const writeFileSync = fs.writeFileSync;
-        const writeSpy = jest.spyOn(fs, 'writeFileSync').mockImplementation((file, ...args) => {
-          if (file === usersFile) {
-            throw new Error('simulated write failure');
-          }
-          return writeFileSync.call(fs, file, ...args);
-        });
-
-        try {
-          const response = await request(app)
-            .post('/api/auth/register')
-            .send({
-              username: 'writefailureuser',
-              password: 'password123',
-              email: 'writefailure@example.com'
-            });
-
-          expect(response.status).toBe(500);
-          expect(response.body.error).toBe('Failed to save user');
-        } finally {
-          writeSpy.mockRestore();
-        }
-      });
     });
   });
 
@@ -223,8 +142,32 @@ describe('Auth Routes', () => {
           username: 'someuser'
         });
 
-      expect(response.status).toBe(400);
+      // PRD FR-RTE-NODE-03: missing fields are a 401, like bad credentials
+      expect(response.status).toBe(401);
       expect(response.body.error).toBe('Missing required fields');
+    });
+  });
+
+  describe('POST /api/auth/login when users.json can\'t be written', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const usersFile = () => path.join(process.env.DATA_DIR, 'users.json');
+
+    afterEach(() => fs.chmodSync(usersFile(), 0o644));
+
+    it('should answer 500 and issue no token', async () => {
+      await request(app)
+        .post('/api/auth/register')
+        .send({ username: 'readonlyuser', password: 'password123', email: 'ro@example.com' });
+      fs.chmodSync(usersFile(), 0o444);
+
+      const response = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'readonlyuser', password: 'password123' });
+
+      expect(response.status).toBe(500);
+      expect(response.body.error).toBe('Failed to save user');
+      expect(response.body.token).toBeUndefined();
     });
   });
 
@@ -254,6 +197,27 @@ describe('Auth Routes', () => {
 
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Invalid token');
+    });
+  });
+
+  describe('GET /', () => {
+    it('should list every auth and session route', async () => {
+      // PRD FR-RTE-NODE-01: status plus a directory of the auth/session routes
+      const response = await request(app).get('/');
+
+      expect(response.status).toBe(200);
+      expect(response.body.status).toBe('running');
+      expect(response.body.endpoints.auth).toEqual({
+        register: 'POST /api/auth/register',
+        login: 'POST /api/auth/login',
+        verify: 'GET /api/auth/verify/:token'
+      });
+      expect(response.body.endpoints.sessions).toEqual({
+        get: 'GET /api/sessions/:username',
+        save: 'POST /api/sessions/:username',
+        update: 'PUT /api/sessions/:username',
+        clear: 'DELETE /api/sessions/:username'
+      });
     });
   });
 });

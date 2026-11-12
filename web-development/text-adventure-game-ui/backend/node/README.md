@@ -2,7 +2,7 @@
 
 A Node.js (Express) server for the OBU Campus Adventure game. It handles user accounts, logins (JSON Web Tokens), and saved games.
 
-**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](AUTHENTICATION.md). This README is the quick reference.
+**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md). This README is the quick reference.
 
 ## Overview
 
@@ -24,14 +24,14 @@ flowchart TB
     F --> M[("user_sessions<br/>(in memory)")]
 ```
 
-The two backends don't talk to each other; the browser calls both. From Milestone 7, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](AUTHENTICATION.md) Part 10 for how they fit together; Task 10.4 walks through the FastAPI change.
+The two backends don't talk to each other; the browser calls both. From Milestone 8, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) Part 10 for how they fit together; [FASTAPI_AUTHORIZATION.md](../../../authentication/FASTAPI_AUTHORIZATION.md) walks through the FastAPI change.
 
 ## Prerequisites
 
 - Node.js 18 or newer (comes with npm)
 - A Bash terminal: Terminal on macOS or Linux, **Git Bash** on Windows
 
-See the Prerequisites section of [AUTHENTICATION.md](AUTHENTICATION.md) for install steps.
+See the Prerequisites section of [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) for install steps.
 
 ## Installation
 
@@ -59,7 +59,7 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `PORT` | `3000` | Port the server listens on |
-| `JWT_SECRET` | a fallback string in the source code | The secret key that signs tokens. **Always set it.** If it's missing, the server prints a warning at startup, because anyone who has read the code can forge tokens. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
+| `JWT_SECRET` | none (**required**) | The secret key that signs tokens. If it's missing or empty, the server refuses to start (`ERROR: JWT_SECRET is not set`). There is no fallback secret in the code, because anyone who had read the code could forge tokens with it. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
 | `JWT_EXPIRY` | `24h` | How long a token lasts, such as `24h` or `30s` |
 | `DATA_DIR` | `data/` | Folder for `users.json` and `sessions.json`. The tests use this to work in a temporary folder |
 
@@ -95,7 +95,7 @@ This runs every test and prints a coverage report. The tests use a temporary dat
 
 ### `GET /`
 
-Service status and a list of routes.
+Service status and a list of every auth and session route, each with its method (FR-RTE-NODE-01).
 
 ### Authentication
 
@@ -151,7 +151,7 @@ Log in and receive a JWT.
 }
 ```
 
-**Errors:** 400 if a field is missing, 401 `Invalid credentials` for a wrong username **or** wrong password.
+**Errors:** 401 `Missing required fields` if a field is missing, 401 `Invalid credentials` for a wrong username **or** wrong password (FR-RTE-NODE-03). 500 if the new `lastLogin` time can't be written to `users.json`; no token is issued then.
 
 #### `GET /api/auth/verify/:token`
 
@@ -176,7 +176,7 @@ Otherwise the route answers **401 Unauthorized**.
 
 #### `GET /api/sessions/:username`
 
-Get the saved game, or a fresh starting state if there's no save yet.
+Get the saved game, or a fresh starting state if there's no save yet. Any valid token for `:username` gets one or the other, never a 404 (FR-RTE-NODE-05).
 
 **Response (200):**
 ```json
@@ -307,7 +307,6 @@ backend/node/
 │       └── sessions.js        # Saved-game routes (need a token)
 ├── data/                      # users.json and sessions.json (not committed)
 ├── __tests__/                 # Jest tests
-├── AUTHENTICATION.md          # Hands-on tutorial
 ├── .env.example               # Settings to copy into .env
 ├── jest.config.js             # Jest settings
 ├── jest.setup.js              # Gives each test file a temporary data folder
@@ -319,21 +318,21 @@ backend/node/
 
 | Code | When |
 |------|------|
-| 400 Bad Request | A required field is missing |
-| 401 Unauthorized | Wrong username/password; missing, forged, or expired token; token for a different user |
-| 404 Not Found | The user or saved game doesn't exist |
+| 400 Bad Request | A required field is missing when registering, or `gameState` is missing when saving |
+| 401 Unauthorized | Wrong username/password; a missing field when logging in; missing, forged, or expired token; token for a different user |
+| 404 Not Found | `DELETE` found no saved game to clear |
 | 409 Conflict | Username already taken |
 | 500 Internal Server Error | The server couldn't read or write its data |
 
 ## Security Notes
 
-This backend is built for learning. [AUTHENTICATION.md](AUTHENTICATION.md) Part 12 lists what a production system would change. In short:
+This backend is built for learning. [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) Part 12 lists what a production system would change. In short:
 
-1. **Set `JWT_SECRET`.** Without it, anyone who has read the code can forge a token for any user.
+1. **Set `JWT_SECRET` to a long random string.** The server won't start without one. Whoever knows the secret can forge a token for any user, so never use a value that's written down somewhere else, such as the placeholder in `.env.example`.
 2. **Passwords** are stored as bcrypt hashes (cost factor 10), never as plain text.
 3. **Tokens expire** after 24 hours by default, and can't be cancelled before that.
 4. **Use HTTPS** in production. Local development uses plain HTTP.
-5. **Two servers hold the secret.** From Milestone 7, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
+5. **Two servers hold the secret.** From Milestone 8, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
 
 ## License
 

@@ -11,8 +11,8 @@ const path = require('path');
 
 const router = express.Router();
 
-// JWT Secret - use environment variable in production
-const JWT_SECRET = process.env.JWT_SECRET || 'obu-campus-adventure-secret-key-2024';
+// JWT Secret from .env. There is no fallback: server.js refuses to start without it.
+const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRY = process.env.JWT_EXPIRY || '24h';
 
 // Data file path
@@ -121,9 +121,9 @@ router.post('/register', (req, res) => {
 router.post('/login', (req, res) => {
   const { username, password } = req.body;
 
-  // Validate input
+  // Validate input (PRD FR-RTE-NODE-03: missing fields are a 401)
   if (!username || !password) {
-    return res.status(400).json({
+    return res.status(401).json({
       error: 'Missing required fields',
       fields: { username, password }
     });
@@ -150,9 +150,11 @@ router.post('/login', (req, res) => {
     });
   }
 
-  // Update last login time
+  // Update last login time. Answer only after it's on disk (PRD §8).
   user.lastLogin = new Date().toISOString();
-  saveUsers(usersData);
+  if (!saveUsers(usersData)) {
+    return res.status(500).json({ error: 'Failed to save user' });
+  }
 
   // Generate JWT token
   const token = generateToken(username);

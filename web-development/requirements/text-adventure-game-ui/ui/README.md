@@ -23,7 +23,7 @@ Pick your path.
 
 ### Path A: your own Milestone 4 UI (most of you)
 
-You'll keep building on this UI through login (M8) and the React refactor (M9–M10), so it's worth getting it right now. Do these steps **before the lab session**. Step 1 can take a while.
+You'll keep building on this UI through login (M8), so it's worth getting it right now. Do these steps **before the lab session**. Step 1 can take a while.
 
 1. **Prepare your UI.** Follow [`UI_INTEGRATION_PREP_PROMPT.md`](UI_INTEGRATION_PREP_PROMPT.md):
    1. Commit your UI.
