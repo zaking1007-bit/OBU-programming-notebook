@@ -181,10 +181,17 @@ def random_walk(steps):
     random_walk(3) returns (1, 2).
     random_walk(0) returns (0, 0).
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("random_walk")
+    x = 0
+    y = 0 
 
+    for _ in range(steps): 
+        dx, dy = random.choice(DIRECTIONS)
+        x = x + dx
+        y = y + dy
+        pass 
+    return x,y
 
+        
 def dice_sums(num_dice, trials):
     """Roll `num_dice` dice, `trials` times. Return a dict counting how often each total came up.
 
