@@ -1,13 +1,13 @@
 # File I/O Lab Feedback — Zach King
 
 **Assignment:** File Input/Output Lab, Part 1 (Levels 1–2: Features 1.1, 1.2, 2.1, 2.2)  
-**Reviewed version:** `king-zach/obu-programming-notebook`, branch `file-io-002`, commit `e12e728` (2026-11-10)  
+**Reviewed version:** `king-zach/obu-programming-notebook`, branch `file-io-002`, commit `d44afcb` (2026-11-11)  
 **Project folder:** `python/file-io/`  
 **Your tests:** 18 of the 18 Level 1–2 tests in `tests/test_001.py` pass.
 
 This part of the lab is about the required functions (`inspect_file`, `csv_column_stats`, `load_list`, `save_list`, `add_item_to_file` and `convert_temperature_file`) and the tests in `tests/test_001.py`. The menus are optional, so they aren't reviewed here.
 
-All file paths are relative to `python/file-io/`, and the line numbers refer to commit `e12e728`. Your local `main` doesn't have this code yet; to see these lines run `git show e12e728:python/file-io/src/main.py`.
+All file paths are relative to `python/file-io/`, and the line numbers refer to commit `d44afcb`. Your local `main` doesn't have this code yet; to see these lines run `git show d44afcb:python/file-io/src/main.py`.
 
 ## Defects
 
