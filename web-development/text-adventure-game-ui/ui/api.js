@@ -34,6 +34,7 @@ const API_PROTOCOL =
         ? "https"
         : "http";
 const API_BASE = `${API_PROTOCOL}://localhost:8000`;
+const AUTH_BASE = "http://localhost:3000";
 
 // The error every route function throws on failure. `status` is the HTTP
 // status (0 if the server couldn't be reached); `detail` is the message.
@@ -91,11 +92,45 @@ function notConnected(todo, route) {
     throw new ApiError(0, `${todo}: connect this to ${route} in api.js.`);
 }
 
+async function authRequest(method, path, body) {
+    const options = { method, headers: {} };
+    if (body !== undefined) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    let response;
+    try {
+        response = await fetch(`${AUTH_BASE}${path}`, options);
+    } catch {
+        throw new ApiError(0, `Can't reach Node authentication at ${AUTH_BASE}. Is the HTTP service running?`);
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const detail = data.error || data.detail || `${response.status} ${response.statusText}`;
+        throw new ApiError(response.status, detail);
+    }
+    return data;
+}
+
 // Usernames go in the URL path, so encode them in case they contain spaces or "/".
 const user = (username) => encodeURIComponent(username);
 
 const server = {
     ApiError,
+
+    register(credentials) {
+        return authRequest("POST", "/api/auth/register", credentials);
+    },
+
+    login(credentials) {
+        return authRequest("POST", "/api/auth/login", credentials);
+    },
+
+    verifyToken(token) {
+        return authRequest("GET", `/api/auth/verify/${encodeURIComponent(token)}`);
+    },
 
     // ---------- WORKED EXAMPLE: fetch() by hand ----------
     // GET /api/items (FR-RTE-FAST-11) returns the item catalog.
@@ -198,3 +233,4 @@ const server = {
 
 // app.js uses GameApi for every call.
 const GameApi = USE_SERVER ? server : MockApi;
+const AuthApi = server;

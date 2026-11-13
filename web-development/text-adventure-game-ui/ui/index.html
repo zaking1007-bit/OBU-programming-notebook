@@ -30,8 +30,44 @@
   <input class="state-input" type="radio" id="screen-gameover" name="screen" form="odyssey">
 
   <form id="odyssey" autocomplete="off">
-    <a class="skip-link" href="#game">Skip to game</a>
-    <div class="app-shell">
+    <main id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+      <section class="gba-window auth-card">
+        <a class="brand auth-brand" href="#auth-screen" aria-label="OBU Campus Odyssey">
+          <span class="brand-mark" aria-hidden="true">OBU</span>
+          <span><strong>Campus Odyssey</strong><small>Road to Graduation</small></span>
+        </a>
+        <p class="eyebrow">STUDENT ACCESS // MILESTONE 07</p>
+        <h1 id="auth-title">YOUR CAMPUS STORY STARTS HERE</h1>
+        <p class="auth-intro">Sign in to begin your journey across OBU campus.</p>
+
+        <section id="login-panel" class="auth-panel" aria-labelledby="login-title">
+          <h2 id="login-title">LOG IN</h2>
+          <label for="login-username">USERNAME</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" required>
+          <label for="login-password">PASSWORD</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="pixel-btn auth-submit" id="login-submit" type="button">ENTER CAMPUS</button>
+          <p class="auth-switch">New to campus? <button class="text-button" id="show-register" type="button">Create an account</button></p>
+        </section>
+
+        <section id="register-panel" class="auth-panel" aria-labelledby="register-title" hidden>
+          <h2 id="register-title">CREATE YOUR STUDENT ACCOUNT</h2>
+          <label for="register-username">USERNAME</label>
+          <input id="register-username" name="new-username" type="text" autocomplete="username" required>
+          <label for="register-email">EMAIL</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required>
+          <label for="register-password">PASSWORD</label>
+          <input id="register-password" name="new-password" type="password" autocomplete="new-password" required>
+          <button class="pixel-btn auth-submit" id="register-submit" type="button">REGISTER</button>
+          <p class="auth-switch">Already enrolled? <button class="text-button" id="show-login" type="button">Return to login</button></p>
+        </section>
+        <p id="auth-status" class="auth-status" role="status" aria-live="polite">Connecting to campus services…</p>
+        <p class="auth-footnote">LOCAL SIGN-IN // BOTH CAMPUS SERVICES MUST BE RUNNING</p>
+      </section>
+    </main>
+
+    <div id="game-app" class="app-shell" hidden>
+      <a class="skip-link" id="skip-link" href="#game">Skip to game</a>
       <header class="site-header">
         <a class="brand" href="#game" aria-label="OBU Campus Odyssey home">
           <span class="brand-mark" aria-hidden="true">OBU</span>
@@ -62,7 +98,7 @@
                   <span class="student-sprite" aria-hidden="true"><span class="student-pixel"></span></span>
                   <span class="avatar-level">LVL 2</span>
                 </div>
-                <div><h3>Campus Explorer</h3><p class="telemetry">LEVEL 02 // STUDENT</p></div>
+                <div><h3 id="player-name">Campus Explorer</h3><p class="telemetry">LEVEL 02 // STUDENT</p></div>
               </div>
               <section class="stat-group" aria-label="Player progress">
                 <div class="stat-row"><span>HP</span><strong id="hp-value">— / —</strong></div>

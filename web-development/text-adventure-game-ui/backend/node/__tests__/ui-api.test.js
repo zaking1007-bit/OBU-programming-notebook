@@ -179,4 +179,56 @@ describe('UI server API adapter', () => {
 
     expect(fetch).toHaveBeenCalledWith('https://localhost:8000/api/items');
   });
+
+  it('sends registration and login to the Node HTTP service and verifies stored tokens', async () => {
+    const credentials = { username: 'alice', email: 'alice@example.com', password: 'secret' };
+    const fetch = jest.fn()
+      .mockResolvedValueOnce(response({ status: 201, body: { message: 'registered' } }))
+      .mockResolvedValueOnce(response({ body: { token: 'signed.token', user: { username: 'alice' } } }))
+      .mockResolvedValueOnce(response({ body: { valid: true, username: 'alice' } }));
+    const api = loadGameApi(fetch);
+
+    await expect(api.register(credentials)).resolves.toEqual({ message: 'registered' });
+    await expect(api.login({ username: 'alice', password: 'secret' }))
+      .resolves.toEqual({ token: 'signed.token', user: { username: 'alice' } });
+    await expect(api.verifyToken('signed.token')).resolves.toEqual({ valid: true, username: 'alice' });
+
+    expect(fetch.mock.calls).toEqual([
+      [
+        'http://localhost:3000/api/auth/register',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(credentials)
+        }
+      ],
+      [
+        'http://localhost:3000/api/auth/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'alice', password: 'secret' })
+        }
+      ],
+      [
+        'http://localhost:3000/api/auth/verify/signed.token',
+        { method: 'GET', headers: {} }
+      ]
+    ]);
+  });
+
+  it('shows Node authentication errors to the UI', async () => {
+    const fetch = jest.fn().mockResolvedValue(response({
+      ok: false,
+      status: 401,
+      statusText: 'Unauthorized',
+      body: { error: 'Invalid credentials' }
+    }));
+    const api = loadGameApi(fetch);
+
+    await expect(api.login({ username: 'alice', password: 'wrong' })).rejects.toMatchObject({
+      status: 401,
+      detail: 'Invalid credentials'
+    });
+  });
 });
