@@ -52,9 +52,15 @@ def load_words(filename):
     Example: a file containing the three lines "Crane", "" and "  slate " gives
         ["crane", "slate"]
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("load_words")
-
+    words = []
+    with open(filename, "r", encoding="utf-8") as f: #open the file
+        for line in f: 
+            cleaned = line.strip() # strip the line
+            if not cleaned: # shorthand, basically saying that if cleaned is empty, skip
+                continue
+            words.append(cleaned.lower()) # append cleaned.lower() to words to build the list
+    return words
+                
 
 def is_valid_guess(guess, words):
     """Return True if guess is allowed, otherwise False.
@@ -68,8 +74,11 @@ def is_valid_guess(guess, words):
         is_valid_guess("cr4ne", words)   returns False (not all letters)
         is_valid_guess("zzzzz", words)   returns False (not a word)
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("is_valid_guess")
+    if len(guess) == WORD_LENGTH and guess.isalpha() and guess in words:
+        return True 
+    else: 
+        return False
+
 
 
 def score_guess(guess, answer):
