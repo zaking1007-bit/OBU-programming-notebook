@@ -11,7 +11,7 @@ each answer on the **Answer:** line below its question.
 **1.** Run `main.py` and choose option 1. What happens? Why doesn't the program crash, even though
 `estimate_pi` isn't written yet?
 
-**Answer:** Because in `main.py` experiments are written so that the funcitons still run as an experiement with set values, rather than it running with my code where any code will work. 
+**Answer:** Option 1 calls pi_experiment(), which tries to run estimate_pi through a helper called call_logic(). estimate_pi just raises a NotImplementedError, but call_logic catches it in a try/except. It prints which function is missing and returns None. When pi_experiment gets None back, it stops and sends me back to the main menu, so nothing crashes.
 
 **2.** Run the tests with pytest. How many tests are there, and how many fail? What error do the
 failures show, and why?
@@ -23,12 +23,18 @@ failures show, and why?
 **3.** Find `MENU` in `main.py`. What three things does each entry hold? How does `main()` use it to
 decide which function to run when you type `4`? 
 
-**Answer:** `MENU` holds the input number (1, 2, 3, 4...), the text that the `MENU` prints, and then lastly the method that the menu calls if the user selects the number. When the user typess `4`, the `MENU ` will then run `monty_hall_experiment`.
+**Answer:** Each entry in MENU is a tuple with three things:
+
+the choice string the user types (“1”, “2”, etc.)
+the title that gets printed on the menu
+the experiment function to run
+
+When I type 4, main() loops through MENU until it finds the entry where choice == “4”. Then it runs monty_hall_experiment()
 
 **4.** Read `ask_int`. What happens if you just press Enter? What happens if you type `abc`? Which
 lines handle each case?
 
-**Answer:** If the user presses enter while in `ask_int`, the function will just return `default` from the method. 
+**Answer:** If I type abc, int(text) can’t convert it and raises a ValueError. The except ValueError: block catches it and prints “Please type a whole number.” Then the while True: loop starts over so I can try again. That’s lines 50–54.
 
 **5.** Read `set_seed`. What does setting a seed do, and why might a scientist want their random
 experiment to be repeatable?
@@ -45,11 +51,11 @@ many times, and what does it work out?
 **7.** Read the docstring for `estimate_pi`. Why does the function return 4 × (darts inside) / n,
 rather than just (darts inside) / n?
 
-**Answer:** Because the function only looks for the darts in a quarter square, but he dart board has 4 quarter squares rather than just one. 
+**Answer:** It comes down to area. The darts land in a 1×1 square, which has an area of 1. The quarter circle inside it only has an area of π/4. So (darts inside) / n estimates π/4, not π. Multiplying by 4 turns that into an estimate of π.
 
 **8.** Menu option 3 calls three of your functions. Which three, and which one calls another?
 
-**Answer:** Menu option 3 calls all of the birthday functions (`has_shared_birthday`, `birthday_sim`, and `birthday_exact`). `birthday_exact` calls the other birthday funcitons. 
+**Answer:** Option 3 (birthday_experiment) uses has_shared_birthday, birthday_sim, and birthday_exact. birthday_sim is the one that calls another function. It calls has_shared_birthday to check each room for a repeated birthday. birthday_exact doesn’t call either of the others. It just works out the answer straight from the math formula.
 
 ## The tests
 
@@ -76,4 +82,6 @@ Dart 4: (0.99, 0.1)
 **10.** A test can't check that `estimate_pi(1000)` equals some exact number, because the darts are
 random. Describe the two ways the tests get around this.
 
-**Answer:** One way is that the tests use small numbers rather than large ones. Using smaller numbers gives it a chance to make sure the function is running rather than trying to guess randomly through a large number. The other way is that `test_estimate_pi_seeded_close` makes the random number the same random number every time so that it can still test a "random" number. 
+**Answer:** Seeded test (test_estimate_pi_seeded_close): It sets a fixed seed so the same random numbers come out every time. Then it checks that the result is close to π, within a small tolerance.
+
+Scripted test (test_estimate_pi_scripted): It swaps out the random module for a fake one that gives back darts the test already chose (like the four above). Since the test knows exactly where every dart lands, it can check for an exact answer. Here that’s 3.0, because 3 of the 4 darts land inside.
