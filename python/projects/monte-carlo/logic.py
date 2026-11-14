@@ -20,7 +20,7 @@ import random
 
 DAYS_IN_YEAR = 365
 DOORS = [1, 2, 3]
-DIRECTIONS = [(0, 1), (1, 0), (0, -1), (-1, 0)]   # north, east, south, west
+DIRECTIONS = [(0, 1), (1, 0), (0, -1), (-1, 0)]   
 
 
 # ---------------------------------------------------------------------------
@@ -42,15 +42,15 @@ def estimate_pi(n):
     Example: if 3 of 4 darts land inside, estimate_pi(4) returns 4 * 3 / 4 = 3.0.
     With n = 1,000,000 the answer is usually within about 0.002 of pi.
     """
-    darts_inside = 0 
+    darts_inside = 0  # Start the counter at zero before any dart has landed inside the circle.
 
-    for dart in range(n):
-         x = random.random()
-         y = random.random()
-         if x*x + y*y <= 1:
-            darts_inside = darts_inside + 1 
+    for dart in range(n):  # Repeat the dart-throw step exactly n times.
+        x = random.random()  # Generate a random x-position from 0 to 1.
+        y = random.random()  # Generate a random y-position from 0 to 1.
+        if x * x + y * y <= 1:  # Check whether the dart falls inside the quarter-circle.
+            darts_inside = darts_inside + 1  # Count this dart as a successful hit inside the circle.
 
-    return 4 * (darts_inside) / n
+    return 4 * darts_inside / n  # Scale the inside fraction to estimate pi using the circle-to-square ratio.
 
 
 def has_shared_birthday(birthdays):
@@ -66,14 +66,14 @@ def has_shared_birthday(birthdays):
 
     Hint: a set keeps only one copy of each value.
     """
-    seen_birthdays = []
+    seen_birthdays = []  # Keep track of birthdays already encountered in this list.
 
-    for birthday in birthdays:
-        if birthday in seen_birthdays:
-            return True 
-        seen_birthdays.append(birthday)
-    return False 
-        
+    for birthday in birthdays:  # Look at each birthday one person at a time.
+        if birthday in seen_birthdays:  # If this birthday already appeared, two people share it.
+            return True  # Stop immediately because a match has been found.
+        seen_birthdays.append(birthday)  # Add this new birthday to the list of seen dates.
+    return False  # No duplicate birthday was found after checking every entry.
+
 
 def birthday_sim(people, trials):
     """Simulate the birthday problem. Return the fraction of trials with a shared birthday.
@@ -87,8 +87,17 @@ def birthday_sim(people, trials):
     Example: with 23 people the answer is close to 0.507, so it's slightly more likely than
     not that two people in a room of 23 share a birthday.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("birthday_sim")
+    shared_count = 0  # Track how many simulated groups contain at least one matching birthday.
+
+    for _ in range(trials):  # Run the simulation for the requested number of trials.
+        birthdays = []  # Create a new group of birthdays for this trial.
+        for _ in range(people):  # Assign one birthday to each person in the group.
+            birthdays.append(random.randint(1, DAYS_IN_YEAR))  # Randomly choose a day in the year.
+
+        if has_shared_birthday(birthdays):  # Check whether this group contains any duplicate birthdays.
+            shared_count += 1  # Count this trial as a shared-birthday success.
+
+    return shared_count / trials  # Return the fraction of successful trials.
 
 
 def birthday_exact(people):
@@ -110,12 +119,12 @@ def birthday_exact(people):
         birthday_exact(2)   returns 1/365, about 0.00274
         birthday_exact(23)  returns about 0.5073
     """
-    all_different = 1.0 # because 0 would ruin the multiplication 
+    all_different = 1.0  # Start with the probability of everyone being unique before multiplying fractions.
 
-    for k in range(people):
-        all_different *= (DAYS_IN_YEAR - k) / DAYS_IN_YEAR # Python computes (365 - i) / 365 then multiplies all_different by it.
+    for k in range(people):  # Multiply in the chance that each new person avoids all previous birthdays.
+        all_different *= (DAYS_IN_YEAR - k) / DAYS_IN_YEAR  # Update the probability that all birthdays stay distinct.
 
-    return 1 - all_different # all different has been growing and is being multiplied. -1 means that there is the one shared birthday 
+    return 1 - all_different  # Subtract the "all different" probability from 1 to get the shared-birthday probability.
 
 
 def monty_hall_once(switch):
@@ -134,8 +143,17 @@ def monty_hall_once(switch):
     Example: car = 2 and pick = 1. The host opens door 3. Switching moves the player to door 2,
     so monty_hall_once(True) wins and monty_hall_once(False) loses.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("monty_hall_once")
+    car = random.randint(1, 3)  # Place the car behind a random door.
+    pick = random.randint(1, 3)  # The player chooses a random starting door.
+
+    opened = min(door for door in DOORS if door != pick and door != car)  # Host reveals the lowest-numbered goat door that is not the player's pick or the car.
+
+    if switch:  # If the player switches, they take the only remaining unchosen, unopened door.
+        final = 6 - pick - opened  # Calculate the remaining unopened door using the sum of all door numbers.
+    else:  # If the player does not switch, they keep their original choice.
+        final = pick
+
+    return final == car  # Return True only if the player's final selected door is the car's door.
 
 
 def monty_hall(trials, switch):
@@ -144,8 +162,13 @@ def monty_hall(trials, switch):
     Example: monty_hall(10000, True) is close to 2/3, and monty_hall(10000, False) is close
     to 1/3. Switching really does win twice as often.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("monty_hall")
+    wins = 0  # Count how many rounds are won in the full simulation.
+
+    for _ in range(trials):  # Play the chosen number of independent Monty Hall rounds.
+        if monty_hall_once(switch):  # Count a win when the round ends with the car.
+            wins += 1  # Add one to the total number of wins.
+
+    return wins / trials  # Return the proportion of wins across all trials.
 
 
 def random_walk(steps):
@@ -158,8 +181,14 @@ def random_walk(steps):
     random_walk(3) returns (1, 2).
     random_walk(0) returns (0, 0).
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("random_walk")
+    x = 0  # Start the walk at the horizontal coordinate 0.
+    y = 0  # Start the walk at the vertical coordinate 0.
+
+    for _ in range(steps):  # Move once for each step requested.
+        dx, dy = random.choice(DIRECTIONS)  # Choose a direction as a (dx, dy) pair.
+        x = x + dx  # Shift the x-coordinate by the chosen horizontal movement.
+        y = y + dy  # Shift the y-coordinate by the chosen vertical movement.
+    return x, y  # Return the final location after all steps have been taken.
 
 
 def dice_sums(num_dice, trials):
@@ -172,9 +201,18 @@ def dice_sums(num_dice, trials):
     Example: rolling 2 dice 3 times and getting (1, 1), (6, 6) and (3, 4) returns
         {2: 1, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1, 8: 0, 9: 0, 10: 0, 11: 0, 12: 1}
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("dice_sums")
+    counts = {}  # Create a dictionary to hold the frequency of each total.
+    for total in range(num_dice, 6 * num_dice + 1):  # Add every possible total from the minimum roll to the maximum roll.
+        counts[total] = 0  # Initialize each total with a count of zero.
 
+    for trial in range(trials):  # Repeat the dice experiment for the requested number of trials.
+        roll_total = 0  # Start each trial's sum at zero before rolling the dice.
+
+        for die in range(num_dice):  # Roll each die in the set for this trial.
+            roll_total += random.randint(1, 6)  # Add the die's value to the running total.
+
+        counts[roll_total] += 1  # Record one more outcome for the total that just appeared.
+    return counts  # Return the frequency map for every possible sum.
 
 # ---------------------------------------------------------------------------
 # Provided: experiments built from your functions (read these; you don't need to change them)
@@ -183,16 +221,16 @@ def dice_sums(num_dice, trials):
 def average_distance(steps, trials):
     """Return the average straight-line distance from the start after `steps` random steps,
     averaged over `trials` separate walks."""
-    total = 0.0
-    for _ in range(trials):
-        x, y = random_walk(steps)
-        total += math.sqrt(x * x + y * y)
-    return total / trials
+    total = 0.0  
+    for _ in range(trials):  
+        x, y = random_walk(steps)  
+        total += math.sqrt(x * x + y * y)  
+    return total / trials  
 
 
 def average_pi_error(n, repeats):
     """Run estimate_pi(n) `repeats` times. Return the average size of the error, |estimate - pi|."""
-    total = 0.0
-    for _ in range(repeats):
-        total += abs(estimate_pi(n) - math.pi)
-    return total / repeats
+    total = 0.0  
+    for _ in range(repeats):  
+        total += abs(estimate_pi(n) - math.pi)  
+    return total / repeats  
