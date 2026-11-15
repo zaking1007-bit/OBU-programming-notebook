@@ -25,6 +25,10 @@ const sessionRoutes = require('./routes/sessions');
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Listen only on this computer by default, so nobody else on the network can
+// reach the server. Set HOST=0.0.0.0 only when other machines must connect
+// (for example, inside a Docker container when the project is deployed).
+const HOST = process.env.HOST || '127.0.0.1';
 
 // Middleware
 app.use(cors());
@@ -78,7 +82,7 @@ app.use((err, req, res, next) => {
 
 // Start server
 if (require.main === module) {
-  app.listen(PORT, () => {
+  app.listen(PORT, HOST, () => {
     console.log(`Node.js Backend running on port ${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     

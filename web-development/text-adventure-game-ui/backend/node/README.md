@@ -59,6 +59,7 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `PORT` | `3000` | Port the server listens on |
+| `HOST` | `127.0.0.1` | Network address the server listens on. The default accepts connections only from this computer, so nobody else on your network can reach it. Set `0.0.0.0` only when other machines must connect, such as inside a Docker container |
 | `JWT_SECRET` | none (**required**) | The secret key that signs tokens. If it's missing or empty, the server refuses to start (`ERROR: JWT_SECRET is not set`). There is no fallback secret in the code, because anyone who had read the code could forge tokens with it. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
 | `JWT_EXPIRY` | `24h` | How long a token lasts, such as `24h` or `30s` |
 | `DATA_DIR` | `data/` | Folder for `users.json` and `sessions.json`. The tests use this to work in a temporary folder |
