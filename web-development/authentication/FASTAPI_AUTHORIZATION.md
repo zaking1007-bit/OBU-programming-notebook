@@ -6,6 +6,8 @@ But the game itself doesn't run on Node. It runs on your **FastAPI** server, and
 
 This tutorial assumes you finished the Milestone 7 authentication tutorial (`AUTHENTICATION.md`). It reuses its words (token, JWT, claim, signature, secret key, authentication, authorization) without explaining them again. If one is fuzzy, look it up in Part 12 of that tutorial.
 
+**Version 1.1, 2026-11-15.** What changed in each version is in the [Revision History](#revision-history) at the end.
+
 | When | Parts | What you'll do |
 |---|---|---|
 | **In class** (one 50-minute period) | 0–4 | Start both servers, see the hole, share the secret, check a Node token by hand in Python, and wire a "spy" dependency into your routes |
@@ -1110,3 +1112,14 @@ FastAPI now authorizes every player action without talking to Node. It's a sound
 - [ ] The page sends `Authorization: Bearer <token>` on every FastAPI player request, including `getSession()`, and plays as the logged-in user
 - [ ] A `401` from a player route goes back to the login screen; a `401` from login shows "Invalid username or password."
 - [ ] The Part 3 checklist in `M8_UI_AND_NODE_CHANGES.md` passes, and you can point to where the page adds the header and handles a `401`
+
+---
+
+## Revision History
+
+Newest version first.
+
+| Version | Date | What Changed | What You Need to Do |
+|---|---|---|---|
+| 1.1 | 2026-11-15 | Part 9, limit 5: corrected what CORS does. It's a rule browsers enforce, not a lock on the server, so it never stops `curl` or scripts; the token check is what protects the player routes. Added this revision history. | Nothing to change in your code. |
+| 1.0 | 2026-11-11 | First version. | — |

@@ -2,7 +2,7 @@
 
 A Node.js (Express) server for the OBU Campus Adventure game. It handles user accounts, logins (JSON Web Tokens), and saved games.
 
-**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md). This README is the quick reference.
+**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md). This README is the quick reference. Its [Revision History](#revision-history) is at the end.
 
 ## Overview
 
@@ -334,6 +334,19 @@ This backend is built for learning. [AUTHENTICATION.md](../../../authentication/
 3. **Tokens expire** after 24 hours by default, and can't be cancelled before that.
 4. **Use HTTPS** in production. Local development uses plain HTTP.
 5. **Two servers hold the secret.** From Milestone 8, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
+
+## Revision History
+
+Newest version first.
+
+| Version | Date | What Changed | What You Need to Do |
+|---|---|---|---|
+| 1.5 | 2026-11-15 | The server listens only on `127.0.0.1` by default, so no other computer can reach it. New `HOST` setting for when other machines must connect. Added this revision history. | Nothing, unless you need other computers to connect: then set `HOST=0.0.0.0`. |
+| 1.4 | 2026-11-11 | The tutorial links point to `web-development/authentication/AUTHENTICATION.md` and `FASTAPI_AUTHORIZATION.md`; the tutorial is no longer in this folder. | Open the tutorials from `web-development/authentication/`. |
+| 1.3 | 2026-11-11 | `JWT_SECRET` is required: there's no fallback secret, and the server refuses to start without one. | Make sure `.env` has a long random `JWT_SECRET`. |
+| 1.2 | 2026-11-11 | Updated for Milestone 8 (PRD 2.10.0): login answers `401` for a missing field, `GET /` lists every route with its method, and reading a save with a valid token never answers `404`. | Pull the Node.js update. |
+| 1.1 | 2026-10-30 | From Milestone 7, FastAPI checks the same tokens with the same `JWT_SECRET` in its own `.env`. | Use the same `JWT_SECRET` in both `.env` files. |
+| 1.0 | 2026-10-30 | First version. | — |
 
 ## License
 

@@ -4,6 +4,8 @@ In this tutorial you run the Node.js service in `backend/node`, send it requests
 
 It assumes you have never built a login system before. Every new word is explained the first time it appears, and Part 12 has a vocabulary table you can come back to.
 
+**Version 1.6, 2026-11-15.** What changed in each version is in the [Revision History](#revision-history) at the end.
+
 You'll do this tutorial **in class, over two 50-minute class periods**. Your instructor presents short sections of slides, and you do the matching tasks in between. Do the parts in order, because later parts use the users and tokens you create in earlier ones. Finish the [Prerequisites](#before-you-start-prerequisites) **before Day 1**: installing Node.js can take 10 minutes, and that time isn't built into the schedule.
 
 **The concepts in this tutorial are on the final exam.** The **Write down** questions and the Check Your Understanding questions in Part 12 are good practice.
@@ -232,7 +234,7 @@ curl -sv http://localhost:3000/
 {"message":"OBU Campus Adventure Node.js Backend","status":"running", ...}
 ```
 
-Lines starting with `>` are the **request** curl sent: the method and path (`GET /`), then the headers. Lines starting with `<` are the **response**: the status code (`200 OK`), the headers, then, after a blank line, the body. (Lines starting with `*` are curl's own notes; ignore them.)
+Lines starting with `>` are the **request** curl sent: the method and path (`GET /`), then the headers. Lines starting with `<` are the **response**: the status code (`200 OK`), the headers, then, after a blank line, the body. (Lines starting with `*` are curl's own notes; ignore them. Among them you may see `connect to ::1 port 3000 ... failed: Connection refused`, then `Trying 127.0.0.1:3000...` and a connection. That's normal: `localhost` has two addresses, curl tries the newer IPv6 one (`::1`) first, and the server listens only on `127.0.0.1` so that no other computer can reach it.)
 
 **Write down:** which method, path, and status code did you see? What is the response's `Content-Type`?
 
@@ -1797,3 +1799,19 @@ This backend is meant for learning. It works, but a production system (one real 
 12. Your save code sends FastAPI's `inventory` array straight to Node without converting it. Does Node reject it? What problem might it cause later?
 13. After Milestone 8, FastAPI checks JWTs without ever contacting Node. What does it need, and why does that work?
 14. In Task 11.1 the server echoed a password back in an error message. Name two places that error message could end up where someone else might read it.
+
+---
+
+## Revision History
+
+Newest version first. If a change affects something you've already done, the last column tells you what to update.
+
+| Version | Date | What Changed | What You Need to Do |
+|---|---|---|---|
+| 1.6 | 2026-11-15 | Added this revision history. Task 1.1 explains the `Connection refused` line curl may print: the Node server now listens only on `127.0.0.1`, so curl's first try at the IPv6 address `::1` fails before it connects. | Pull the Node.js update (it changes `src/server.js`). Nothing else. |
+| 1.5 | 2026-11-11 | The tutorial moved to `web-development/authentication/`, next to `FASTAPI_AUTHORIZATION.md` and the slides. Its code links point to your `backend/node` folder. The old copy in `backend/node/` was removed. Task 10.4 now points to `FASTAPI_AUTHORIZATION.md` for the full step-by-step version. | Use this copy. Follow `FASTAPI_AUTHORIZATION.md` for the Milestone 8 FastAPI change. |
+| 1.4 | 2026-11-11 | The Node server no longer has a fallback secret: it refuses to start without `JWT_SECRET` (Part 0 shows the error). Task 7.2 now shows the same attack by starting the server with the old, well-known secret. Task 10.4 Step 3 makes FastAPI refuse to start without `JWT_SECRET` too. | If Node stops with `ERROR: JWT_SECRET is not set`, check your `.env`. In FastAPI, replace a fallback secret with the Step 3 code. |
+| 1.3 | 2026-11-11 | FastAPI's token check (Task 10.4) moved from Milestone 7 to **Milestone 8** (PRD 2.10.0). Code line links updated for the Node.js update. The status-code table now says login answers `401` for a missing field, and `404` only when `DELETE` finds no save. | Pull the Node.js update. Do Task 10.4 in Milestone 8. |
+| 1.2 | 2026-10-30 | Part 10: saves go one way, from FastAPI to Node. Loading a save back into FastAPI is out of scope (PRD 2.8.1). The lifecycle diagram shows when to save. | Don't build a way to load a save into FastAPI. |
+| 1.1 | 2026-10-30 | New Task 10.4: make FastAPI check the token (PRD 2.8.0). Task 10.3 is now "See the hole." Part 10 explains that both servers check the same token. | Do Task 10.4 when your milestone calls for it. |
+| 1.0 | 2026-10-30 | First version. | — |
