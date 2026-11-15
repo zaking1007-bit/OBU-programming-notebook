@@ -1061,7 +1061,7 @@ FastAPI now authorizes every player action without talking to Node. It's a sound
 2. **A token can't be taken back.** FastAPI never asks Node anything, so if Node wanted to cancel a token (a stolen laptop, a password change), FastAPI wouldn't know. The token works until `exp`, 24 hours. Real systems use short-lived tokens (minutes) plus **refresh tokens**, or a shared list of cancelled tokens. This is the price of option 2 in Part 1.
 3. **Tokens cross the network in plain text.** Local development uses HTTP. Anyone who can watch the network can copy a bearer token and use it. HTTPS (FR-AWS-05) fixes that.
 4. **The token sits in `sessionStorage`.** Any script on your page can read it (an **XSS** attack). Production apps often use `HttpOnly` cookies.
-5. **`allow_origins=["*"]`.** FastAPI lets **any** web page call it from a browser. That's fine while tokens live in `sessionStorage` (a page on another site can't read your page's storage), but a deployed app should list its own page's origin only.
+5. **`allow_origins=["*"]`.** FastAPI tells browsers that JavaScript on **any** website may read its responses. CORS is a rule browsers enforce, not a lock on the server: `curl` and scripts ignore it, which is why the token check, not CORS, is what protects the player routes. With tokens in `sessionStorage` (which another site's page can't read) the risk is small, but a deployed app should list its own page's origin only.
 
 ### Vocabulary
 
