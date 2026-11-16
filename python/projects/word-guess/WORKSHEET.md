@@ -44,19 +44,19 @@ the game keep working? Why does it print each note only once?
 **7.** Score the guess `geese` against the answer `those` by hand, following the two passes in the
 `score_guess` docstring. Why are the first two `e`s gray?
 
-**Answer:**
+**Answer:** The first two e's are gray because the first pass, the e and s match exactly, so the e would not be yellow, it would just be green. If another e was guessed, then that e would be yellow. 
 
 **8.** Look at the statistics dict described at the top of `logic.py`. After a player wins on
 their 4th guess, which number in `guess_counts` goes up?
 
-**Answer:**
+**Answer:** `3` goes up beause it is the 4th guess because python starts its index from `0` rather than from `1`
 
 **9.** The `record_game` docstring warns that `dict(stats)` still shares the `guess_counts` list.
 In your own words, why would that be a problem?
 
-**Answer:**
+**Answer:** If the new stats dictionary shares the old dict’s list, updating the new game’s count list also changes the original stats. Making a separate list keeps the original list unchanged which is what we want.
 
 **10.** Where is the statistics file stored? What should `load_stats` return the very first time
 someone plays, and why?
 
-**Answer:**
+**Answer:** The statistics are stored in `stats.json`. On the first play, load_stats should return new_stats() so the game can start even though no file exists yet.
