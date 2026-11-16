@@ -104,8 +104,28 @@ def score_guess(guess, answer):
         score_guess("speed", "abide") returns ["gray", "gray", "yellow", "gray", "yellow"]
             (one "e" in the answer, so only the first "e" in the guess is yellow)
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("score_guess")
+    result = [GRAY] * WORD_LENGTH # makes 5 gray squares as the base line 
+    leftover = {} 
+
+    for i in range(WORD_LENGTH): # using range because looping over positions 
+        if guess[i] == answer[i]: # if the position of the letter in guess is the same as in answer 
+            result[i] = GREEN
+        else:
+            #It keeps a count of how many times each letter from the answer appears in positions that are not green.
+            #leftover.get(answer[i], 0) gets the current count for that letter, or 0 if it hasn’t been seen yet.
+            #Then it adds 1, so the dictionary stores how many unmatched copies of that letter are still available to be marked yellow later.
+            # this was very hard
+            leftover[answer[i]] = leftover.get(answer[i], 0) + 1 
+
+    for i in range(WORD_LENGTH):
+        if result[i] == GREEN:
+            continue
+        letter = guess[i]
+        if leftover.get(letter, 0) > 0: # if the letter never appears in the answer, you get 0 rather than a KeyError, and 0 > 0 is False → stays gray.
+            result[i] = YELLOW # makes it yellow and not gray 
+            leftover[letter] -= 1
+
+    return result
 
 
 def update_keyboard(keyboard, guess, score):
