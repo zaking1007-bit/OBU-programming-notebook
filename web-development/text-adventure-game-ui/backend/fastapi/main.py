@@ -22,10 +22,42 @@ from copy import deepcopy
 from collections import Counter
 import random
 
+from fastapi import Body, Depends, FastAPI, Header, HTTPException
+from dotenv import load_dotenv
+from jose import JWTError, jwt
+import os
+
 app = FastAPI(
     title="OBU Campus Adventure API",
     description="Backend API for OBU Campus Adventure Game",
 )
+
+# The secret that signs tokens. It must match JWT_SECRET in the Node.js
+# service's .env, or every token Node hands out will fail here.
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "JWT_SECRET is not set. Copy .env.example to .env and paste in the same "
+        "JWT_SECRET as backend/node/.env."
+    )
+
+def require_player(username: str, authorization: str = Header(default="")):
+    """FR-AUTH-05: allow the request only if it carries a valid JWT for {username}."""
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Valid authentication token required")
+
+    token = authorization[len("Bearer "):]
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Valid authentication token required")
+
+    if payload.get("username") != username:
+        raise HTTPException(status_code=401, detail="Valid authentication token required")
+
+# Add to a route as dependencies=PLAYER_ONLY to protect it
+PLAYER_ONLY = [Depends(require_player)]
 
 app.add_middleware(
     CORSMiddleware,
@@ -155,7 +187,7 @@ async def get_landmark_by_id(landmark_id: str):
 
 
 # FR-RTE-FAST-04
-@app.get("/api/game/session/{username}")
+@app.get("/api/game/session/{username}", dependencies=PLAYER_ONLY)
 async def read_user_session(username: str):
     player = session(username)
     item_catalog = {item["itemId"]: item for item in items_data}
@@ -174,7 +206,7 @@ async def read_user_session(username: str):
 
 
 # FR-RTE-FAST-05
-@app.post("/api/map/move/{username}")
+@app.post("/api/map/move/{username}", dependencies=PLAYER_ONLY)
 async def move_player(username: str, payload: dict):
     destination_node = payload.get("destinationNode")
     if username in combats:
@@ -211,7 +243,7 @@ async def move_player(username: str, payload: dict):
 
 
 # FR-RTE-FAST-06
-@app.post("/api/combat/start/{username}")
+@app.post("/api/combat/start/{username}", dependencies=PLAYER_ONLY)
 async def start_combat(username: str):
     if username in combats:
         raise HTTPException(status_code=400, detail="Combat is already active")
@@ -247,7 +279,7 @@ async def start_combat(username: str):
 
 
 # FR-RTE-FAST-07 and FR-CMB-06
-@app.post("/api/combat/turn/{username}")
+@app.post("/api/combat/turn/{username}", dependencies=PLAYER_ONLY)
 async def combat_action(username: str, payload: dict):
     action = payload.get("action")
     if action not in ("attack", "use_item", "flee"):
@@ -393,7 +425,7 @@ async def combat_action(username: str, payload: dict):
 
 
 # FR-RTE-FAST-08
-@app.post("/api/combat/end/{username}")
+@app.post("/api/combat/end/{username}", dependencies=PLAYER_ONLY)
 async def end_combat(username: str):
     if username not in combats:
         raise HTTPException(status_code=400, detail="Player not in Combat")
@@ -402,7 +434,7 @@ async def end_combat(username: str):
 
 
 # FR-RTE-FAST-09
-@app.post("/api/game/start/{username}")
+@app.post("/api/game/start/{username}", dependencies=PLAYER_ONLY)
 async def start_game(username: str):
     combats.pop(username, None)
     player = reset_session(username)
@@ -419,7 +451,7 @@ async def start_game(username: str):
 
 
 # FR-RTE-FAST-10
-@app.post("/api/items/collect/{username}")
+@app.post("/api/items/collect/{username}", dependencies=PLAYER_ONLY)
 async def collect_items(username: str, payload: dict):
     item_ids = payload.get("itemIds")
     if (
@@ -474,7 +506,7 @@ async def get_enemies():
 
 
 # FR-RTE-FAST-13
-@app.post("/api/items/drop/{username}")
+@app.post("/api/items/drop/{username}", dependencies=PLAYER_ONLY)
 async def drop_item(username: str, payload: dict):
     item_id = payload.get("itemId")
     if not item_id:
@@ -502,7 +534,7 @@ async def drop_item(username: str, payload: dict):
 
 
 # FR-RTE-FAST-14 - works outside and during combat (no counterattack)
-@app.post("/api/items/use/{username}")
+@app.post("/api/items/use/{username}", dependencies=PLAYER_ONLY)
 async def use_item(username: str, payload: dict):
     item_id = payload.get("itemId")
     if not item_id:
@@ -532,7 +564,7 @@ async def use_item(username: str, payload: dict):
 
 
 # FR-RTE-FAST-15 and FR-PROG-02
-@app.post("/api/game/graduate/{username}")
+@app.post("/api/game/graduate/{username}", dependencies=PLAYER_ONLY)
 async def graduate(username: str):
     player = session(username)
     if player["current_location"] != "thurmond_hall":

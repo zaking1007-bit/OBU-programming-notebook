@@ -2,17 +2,35 @@
 Pytest configuration and fixtures for OBU Campus Adventure tests.
 """
 
-import pytest
-
-# Import the app module directly from the backend directory
 import sys
 import os
+import pytest
 
 # Add parent directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# A known secret for the tests, set before main.py reads it (FR-AUTH-05)
+os.environ["JWT_SECRET"] = "test-secret"
+
 from fastapi.testclient import TestClient
-from main import app
+from main import app, require_player
+
+
+@pytest.fixture(autouse=True)
+def skip_token_check(request):
+    """
+    Let the game-logic tests call player routes without a token.
+
+    FastAPI's dependency_overrides swaps require_player for a function that
+    allows everything. Tests marked @pytest.mark.auth (tests/test_auth.py)
+    keep the real token check.
+    """
+    if request.node.get_closest_marker("auth"):
+        yield
+        return
+    app.dependency_overrides[require_player] = lambda: None
+    yield
+    app.dependency_overrides.pop(require_player, None)
 
 
 @pytest.fixture(scope="module")
