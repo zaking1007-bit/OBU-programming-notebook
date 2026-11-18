@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cafeteria Meal Ratings</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header>
+      <h1>Cafeteria Meal Ratings</h1>
+    </header>
+
+    <nav aria-label="Main navigation">
+      <button type="button" class="nav-button active" data-screen="today" aria-current="page">Today's meals</button>
+      <button type="button" class="nav-button" data-screen="rate">Rate a meal</button>
+      <button type="button" class="nav-button" data-screen="details">Meal details</button>
+      <button type="button" class="nav-button" data-screen="add">Add meal</button>
+    </nav>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section id="screen-today" class="screen" aria-labelledby="today-heading">
+      <h2 id="today-heading">Today's meals</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Meal</th><th scope="col">Station</th><th scope="col">Rating</th></tr>
+          </thead>
+          <tbody id="meals-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="screen-rate" class="screen" aria-labelledby="rate-heading" hidden>
+      <h2 id="rate-heading">Rate a meal</h2>
+      <form id="rating-form" hidden>
+        <label for="rating-meal">Meal</label>
+        <select id="rating-meal" name="meal" required></select>
+
+        <label for="rating-stars">Stars</label>
+        <select id="rating-stars" name="stars">
+          <option value="5" selected>5</option>
+          <option value="4">4</option>
+          <option value="3">3</option>
+          <option value="2">2</option>
+          <option value="1">1</option>
+        </select>
+
+        <label for="rating-comment">Comment <span class="optional">(optional)</span></label>
+        <textarea id="rating-comment" name="comment" rows="4"></textarea>
+        <button type="submit" class="primary-button">Submit rating</button>
+      </form>
+    </section>
+
+    <section id="screen-details" class="screen" aria-labelledby="details-heading" hidden>
+      <h2 id="details-heading">Meal details</h2>
+      <label for="details-meal">Meal</label>
+      <select id="details-meal" name="meal"></select>
+      <div id="meal-details" class="details-content"></div>
+    </section>
+
+    <section id="screen-add" class="screen" aria-labelledby="add-heading" hidden>
+      <h2 id="add-heading">Add meal</h2>
+      <form id="meal-form">
+        <label for="meal-name">Meal name</label>
+        <input id="meal-name" name="name" type="text" maxlength="50" autocomplete="off">
+
+        <label for="meal-station">Station</label>
+        <select id="meal-station" name="station">
+          <option>Grill</option>
+          <option>Pasta</option>
+          <option>Pizza</option>
+          <option>Salad Bar</option>
+          <option>Home Style</option>
+          <option>Vegetarian</option>
+          <option>Dessert</option>
+        </select>
+
+        <button type="submit" class="primary-button">Add meal</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
