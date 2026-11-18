@@ -44,15 +44,14 @@ if not JWT_SECRET:
 
 def require_player(username: str, authorization: str = Header(default="")):
     """FR-AUTH-05: allow the request only if it carries a valid JWT for {username}."""
+    
     if not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Valid authentication token required")
-
     token = authorization[len("Bearer "):]
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
     except JWTError:
         raise HTTPException(status_code=401, detail="Valid authentication token required")
-
     if payload.get("username") != username:
         raise HTTPException(status_code=401, detail="Valid authentication token required")
 
