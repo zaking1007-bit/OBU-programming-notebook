@@ -597,6 +597,9 @@ form#odyssey { display: block; background: var(--bg-primary); color: var(--text-
 .brand-mark:hover { outline: 2px solid var(--gold-light); }
 .header-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px; }
 .header-note { margin: 0; color: #fff8dc; }
+.site-header .logout-button { border-color: var(--gold-light); background: var(--gold-light); color: var(--forest); }
+.site-header .logout-button:hover { background: var(--text-on-dark); }
+.site-header .logout-button[hidden] { display: none; }
 .theme-switches { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
 .theme-switches legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .theme-choice, .cabinet-label { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 8px; border: 2px solid var(--gold-light); background: var(--forest); box-shadow: 3px 3px 0 var(--shadow-ink); color: #fff8dc; cursor: pointer; }

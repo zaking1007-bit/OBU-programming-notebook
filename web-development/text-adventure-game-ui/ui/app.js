@@ -17,7 +17,9 @@
   "use strict";
 
   const api = GameApi;
-  const AUTH_TOKEN_KEY = "obu-campus-token";
+  const AUTH_TOKEN_KEY = "token";
+  const AUTH_USERNAME_KEY = "username";
+  const LEGACY_AUTH_TOKEN_KEY = "obu-campus-token";
   const authApi = AuthApi;
   const SATCHEL_SLOTS = 6;
 
@@ -65,7 +67,9 @@
     try {
       await action();
     } catch (error) {
-      if (error && error.detail) {
+      if (error && error.status === 401) {
+        returnToLogin();
+      } else if (error && error.detail) {
         say(error.detail, true);
       } else {
         say("Something went wrong. Check the browser console.", true);
@@ -82,9 +86,67 @@
     state.session = await api.getSession(state.username);
   }
 
+  async function saveProgress() {
+    if (!USE_SERVER) return true;
+
+    try {
+      const session = await api.getSession(state.username);
+      const gameState = {
+        currentRoom: session.currentLocation,
+        hp: session.hp,
+        chapelCredits: session.chapelCredits,
+        inventory: session.inventory.map((item) => item.itemId)
+      };
+      await api.saveSession(state.username, gameState);
+      return true;
+    } catch (error) {
+      if (error && error.status === 401) throw error;
+      console.error("Couldn't save your game.", error);
+      return false;
+    }
+  }
+
   function setAuthStatus(message, isError = false) {
     $("auth-status").textContent = message;
     $("auth-status").classList.toggle("is-error", isError);
+  }
+
+  function getAuthToken() {
+    const token = sessionStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) return token;
+
+    const legacyToken = sessionStorage.getItem(LEGACY_AUTH_TOKEN_KEY);
+    if (legacyToken) sessionStorage.setItem(AUTH_TOKEN_KEY, legacyToken);
+    return legacyToken;
+  }
+
+  function clearAuthentication() {
+    sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    sessionStorage.removeItem(AUTH_USERNAME_KEY);
+    sessionStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
+  }
+
+  function returnToLogin(message = "Please log in again.") {
+    showLoginScreen(message, true);
+  }
+
+  function showLoginScreen(message, isError = false) {
+    clearAuthentication();
+    state.username = null;
+    state.session = null;
+    state.room = null;
+    state.previousRoom = null;
+    state.combat = null;
+    state.screen = "overworld";
+    $("login-password").value = "";
+    $("auth-screen").hidden = false;
+    $("game-app").hidden = true;
+    showAuthPanel("login");
+    if (message) setAuthStatus(message, isError);
+  }
+
+  function logout() {
+    if (USE_SERVER) showLoginScreen("You have logged out.");
   }
 
   function showGame() {
@@ -107,6 +169,10 @@
     const username = $("register-username");
     const email = $("register-email");
     const password = $("register-password");
+    if (![username.value.trim(), email.value.trim(), password.value].every(Boolean)) {
+      setAuthStatus("Fill in every field.", true);
+      return;
+    }
     if (![username, email, password].every((field) => field.reportValidity())) return;
 
     $("register-submit").disabled = true;
@@ -123,7 +189,12 @@
       showAuthPanel("login");
       setAuthStatus("Account created. Log in to start your campus journey.");
     } catch (error) {
-      setAuthStatus(error.detail || "Registration failed. Check the Node.js service and try again.", true);
+      const message = {
+        400: "Fill in every field.",
+        409: "That username is taken.",
+        0: `Can't reach the login server at ${NODE_BASE}. Is npm start running?`
+      }[error.status];
+      setAuthStatus(message || error.detail || "Registration failed. Check the Node.js service and try again.", true);
     } finally {
       $("register-submit").disabled = false;
     }
@@ -132,6 +203,10 @@
   async function loginAccount() {
     const username = $("login-username");
     const password = $("login-password");
+    if (!username.value.trim() || !password.value) {
+      setAuthStatus("Enter a username and a password.", true);
+      return;
+    }
     if (![username, password].every((field) => field.reportValidity())) return;
     if (!state.worldReady) {
       setAuthStatus("Both Node authentication and FastAPI game services must be running to log in.", true);
@@ -141,19 +216,38 @@
     $("login-submit").disabled = true;
     setAuthStatus("Verifying your credentials…");
     try {
-      const result = await authApi.login({
-        username: username.value.trim(),
-        password: password.value
-      });
+      let result;
+      try {
+        result = await authApi.login({
+          username: username.value.trim(),
+          password: password.value
+        });
+      } catch (error) {
+        password.value = "";
+        setAuthStatus(
+          error && error.status === 401
+            ? "Invalid username or password."
+            : error.detail || `Can't reach the login server at ${NODE_BASE}. Is npm start running?`,
+          true
+        );
+        return;
+      }
+
       state.username = result.user.username;
       sessionStorage.setItem(AUTH_TOKEN_KEY, result.token);
-      await startGameForUser(state.username);
-      password.value = "";
-      showGame();
-    } catch (error) {
-      state.username = null;
-      password.value = "";
-      setAuthStatus(error.detail || "Login failed. Check both campus services and try again.", true);
+      sessionStorage.setItem(AUTH_USERNAME_KEY, state.username);
+      try {
+        await resumeGameForUser(state.username);
+        password.value = "";
+      } catch (error) {
+        password.value = "";
+        if (error && error.status === 401) {
+          returnToLogin();
+        } else {
+          state.username = null;
+          setAuthStatus(error.detail || "Could not start your game. Check both campus services.", true);
+        }
+      }
     } finally {
       $("login-submit").disabled = false;
     }
@@ -196,10 +290,20 @@
 
   function travel(destination) {
     run(async () => {
+      const changedRoom = destination !== state.room.landmarkId;
       const room = await api.move(state.username, destination);
       state.previousRoom = state.room;
       state.room = { landmarkId: destination, ...room };
-      say(room.activeEnemy ? `${upper(room.roomName)}! ${room.activeEnemy.name} blocks the path.` : `You arrive at ${room.roomName}. What will you do?`);
+      let message = room.activeEnemy
+        ? `${upper(room.roomName)}! ${room.activeEnemy.name} blocks the path.`
+        : `You arrive at ${room.roomName}. What will you do?`;
+      if (USE_SERVER && changedRoom) {
+        const saved = await saveProgress();
+        message += saved ? " Game saved." : " Couldn't save your game.";
+        say(message, !saved);
+      } else {
+        say(message);
+      }
       render();
     });
   }
@@ -249,9 +353,9 @@
   function combatTurn(action, itemId) {
     run(async () => {
       const result = await api.combatTurn(state.username, action, itemId);
-      say(result.log, result.outcome === "defeat");
 
       if (result.outcome === "ongoing") {
+        say(result.log);
         state.combat.enemyHp = result.enemyHp;
         state.combat.lastLog = result.log;
         await refreshSession();
@@ -274,6 +378,15 @@
         state.screen = "gameover";
       }
       await refreshSession();
+      if (USE_SERVER) {
+        const saved = await saveProgress();
+        say(
+          `${result.log} ${saved ? "Game saved." : "Couldn't save your game."}`,
+          result.outcome === "defeat" || !saved
+        );
+      } else {
+        say(result.log, result.outcome === "defeat");
+      }
       render();
       if (state.screen === "gameover") $("defeat-close").focus();
     });
@@ -510,6 +623,8 @@
   // ---------- Start-up ----------
 
   function bindEvents() {
+    $("logout").hidden = !USE_SERVER;
+    $("logout").addEventListener("click", logout);
     // The location and screen inputs only show state. The server decides where
     // the player is, so they can't be changed by clicking or with the keyboard.
     document.querySelectorAll('input[name="current_location"], input[name="screen"]').forEach((input) => { input.disabled = true; });
@@ -551,6 +666,10 @@
   async function init() {
     bindEvents();
     $("data-mode").textContent = USE_SERVER ? `Live: requests go to ${API_BASE}.` : "Mock data: responses come from mock-api.js, not the FastAPI server.";
+    if (!USE_SERVER) {
+      $("auth-screen").hidden = true;
+      $("game-app").hidden = false;
+    }
     try {
       const landmarks = await api.getLandmarks();
       const [items, enemies] = await Promise.all([api.getItems(), api.getEnemies()]);
@@ -568,8 +687,15 @@
       return;
     }
 
-    const token = sessionStorage.getItem(AUTH_TOKEN_KEY);
+    if (!USE_SERVER) {
+      await startGameForUser("freshman");
+      showGame();
+      return;
+    }
+
+    const token = getAuthToken();
     if (!token) {
+      clearAuthentication();
       setAuthStatus("Campus game data is ready. Node authentication must also be running to log in.");
       return;
     }
@@ -578,9 +704,8 @@
     try {
       verification = await authApi.verifyToken(token);
     } catch (error) {
-      if (error.status === 401) {
-        sessionStorage.removeItem(AUTH_TOKEN_KEY);
-        setAuthStatus("Your saved sign-in has expired. Please log in again.", true);
+      if (error && error.status === 401) {
+        returnToLogin();
       } else {
         setAuthStatus(error.detail || "Could not verify your saved sign-in. Check both campus services.", true);
       }
@@ -588,16 +713,21 @@
     }
 
     if (!verification.valid || !verification.username) {
-      sessionStorage.removeItem(AUTH_TOKEN_KEY);
-      setAuthStatus("Your saved sign-in is invalid. Please log in again.", true);
+      returnToLogin();
       return;
     }
 
+    const username = sessionStorage.getItem(AUTH_USERNAME_KEY) || verification.username;
+    sessionStorage.setItem(AUTH_USERNAME_KEY, username);
     try {
-      await resumeGameForUser(verification.username);
+      await resumeGameForUser(username);
     } catch (error) {
-      setAuthStatus(error.detail || "Could not resume your campus session. Check the FastAPI service.", true);
-      if (!error.detail) console.error(error);
+      if (error && error.status === 401) {
+        returnToLogin();
+      } else {
+        setAuthStatus(error.detail || "Could not resume your campus session. Check the FastAPI service.", true);
+        if (!error.detail) console.error(error);
+      }
     }
   }
 

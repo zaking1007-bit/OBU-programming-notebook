@@ -5,8 +5,19 @@ const vm = require('vm');
 const apiSourcePath = path.join(__dirname, '../../../ui/api.js');
 const apiSource = fs.readFileSync(apiSourcePath, 'utf8');
 
-function loadGameApi(fetch, search = '') {
-  const context = { fetch, window: { location: { search } }, URLSearchParams };
+function loadGameApi(fetch, search = '', token = null, legacyToken = null) {
+  const context = {
+    fetch,
+    window: { location: { search } },
+    URLSearchParams,
+    sessionStorage: {
+      getItem: (key) => {
+        if (key === 'token') return token;
+        if (key === 'obu-campus-token') return legacyToken;
+        return null;
+      }
+    }
+  };
   vm.runInNewContext(
     `${apiSource}\n;globalThis.__GameApiForTest = GameApi;`,
     context,
@@ -60,7 +71,75 @@ describe('UI server API adapter', () => {
 
     await expect(api.getSession('alice /student')).resolves.toEqual({ hp: 100 });
     expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:8000/api/game/session/alice%20%2Fstudent'
+      'http://localhost:8000/api/game/session/alice%20%2Fstudent',
+      { headers: {} }
+    );
+  });
+
+  it('sends the stored bearer token with shared and hand-written FastAPI requests', async () => {
+    const fetch = jest.fn()
+      .mockResolvedValueOnce(response({ body: { roomName: 'Raley Chapel' } }))
+      .mockResolvedValueOnce(response({ body: { hp: 100 } }));
+    const api = loadGameApi(fetch, '', 'signed.token');
+
+    await api.move('alice', 'raley_chapel');
+    await api.getSession('alice');
+
+    expect(fetch.mock.calls).toEqual([
+      [
+        'http://localhost:8000/api/map/move/alice',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer signed.token',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ destinationNode: 'raley_chapel' })
+        }
+      ],
+      [
+        'http://localhost:8000/api/game/session/alice',
+        { headers: { Authorization: 'Bearer signed.token' } }
+      ]
+    ]);
+  });
+
+  it('uses the legacy saved token when no current token is stored', async () => {
+    const fetch = jest.fn().mockResolvedValue(response({ body: [] }));
+    const api = loadGameApi(fetch, '', null, 'legacy.token');
+
+    await api.getLandmarks();
+
+    expect(fetch).toHaveBeenCalledWith(
+      'http://localhost:8000/api/map/landmarks',
+      { method: 'GET', headers: { Authorization: 'Bearer legacy.token' } }
+    );
+  });
+
+  it('saves a game state to Node with the bearer token', async () => {
+    const fetch = jest.fn().mockResolvedValue(response({
+      body: { message: 'Session saved successfully' }
+    }));
+    const api = loadGameApi(fetch, '', 'signed.token');
+    const gameState = {
+      currentRoom: 'raley_chapel',
+      hp: 90,
+      chapelCredits: 1,
+      inventory: ['mug_of_coffee']
+    };
+
+    await expect(api.saveSession('alice/student', gameState))
+      .resolves.toEqual({ message: 'Session saved successfully' });
+    expect(fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/sessions/alice%2Fstudent',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer signed.token',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ gameState })
+      }
     );
   });
 

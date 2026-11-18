@@ -512,8 +512,9 @@ In this course's game:
    The secret belongs in each service's untracked `.env`, never in source
    control, an image, or a public message. Commit a placeholder `.env.example`
    instead.
-5. The client stores the token for the project and sends it with protected
-   requests. The client should discard its copy on logout; a stateless JWT
+5. In the game UI, the browser stores the token and username in
+   `sessionStorage` for the current tab session and sends the token with
+   protected requests. Logging out clears the browser's copy; a stateless JWT
    otherwise remains valid until expiry.
 
 Status codes can vary by design: `401` commonly means missing/invalid
@@ -547,11 +548,25 @@ unreachable Kitchen. See
 
 ### Text-adventure game: browser calls both servers
 
-The browser calls Node for accounts and saved games, and FastAPI for live game
-actions. The browser—not Node—is the client to both services. They do not call
-each other in this design. Node issues a JWT; FastAPI checks it using the
-shared secret. Node's saved game files persist across restarts, while the
-FastAPI game state in memory resets when that process restarts.
+The browser calls Node on port **3000** for registration, login, and saved-game
+snapshots; it calls FastAPI on port **8000** for the live game. The browser—not
+Node—is the client to both services. They do not call each other in this
+design. Node issues a JWT; FastAPI checks it using the shared `JWT_SECRET`.
+Both services must have the same secret in their untracked `.env` files.
+
+In server mode, the UI stores the logged-in username and token in
+`sessionStorage` and sends `Authorization: Bearer <token>` with FastAPI
+player-specific requests and Node saved-game requests. An authorization `401`
+returns the player to the login screen; a login `401` instead means the
+credentials were rejected. Mock mode skips login and Node requests.
+
+The UI saves a snapshot to Node after a successful move to another room and
+after a fight ends. It reads the live state from FastAPI, converts it to the
+Node save format, and sends it to Node. **Those Node snapshots are not restored
+into the live game:** login resumes the FastAPI session. FastAPI keeps game
+state in memory, so restarting it can reset gameplay even though Node's saved
+game file persists. See the [M8 UI and Node.js changes checklist](./requirements/text-adventure-game-ui/M8_UI_AND_NODE_CHANGES.md)
+for the exact behavior and test steps.
 
 This distinction matters: do not assume that one service calls another just
 because a project contains two backends. Follow the actual request arrows in
@@ -708,10 +723,21 @@ TOKEN="paste-your-own-local-test-token"
 # Example protected request
 curl http://localhost:3000/api/sessions/YOUR_USERNAME \
   -H "Authorization: Bearer $TOKEN"
+
+# FastAPI player request: use the same token from the Node login
+curl -i http://localhost:8000/api/game/session/YOUR_USERNAME \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 Never save the token in a committed file or share it. A shell variable lasts
 only in that terminal session.
+
+For the text-adventure game, a `401` from either protected service usually
+means the token is missing, expired, or belongs to a different username than
+the one in the URL. If `curl` reports that it could not connect (often shown
+as status `000` by tools that display HTTP status codes), that service did not
+return an HTTP response; check that it is running on the expected port before
+debugging the token.
 
 ### Docker
 
@@ -822,6 +848,7 @@ Use these for detailed explanations, examples, and exercises:
 - [Simple Two-Server Communication](./simple-two-server-communication/README.md)
 - [Authentication Tutorial](./authentication/AUTHENTICATION.md)
 - [FastAPI Authorization Tutorial](./authentication/FASTAPI_AUTHORIZATION.md)
+- [M8 UI and Node.js Changes Checklist](./requirements/text-adventure-game-ui/M8_UI_AND_NODE_CHANGES.md)
 - [Docker Containers Tutorial](./cloud/CONTAINERS.md)
 - [Oral Exam Concept Questions](./oral-exams/ORAL_EXAM_001_CONCEPT_QUESTIONS.md)
 - [Status Codes Study Guide](./oral-exams/ORAL_EXAM_001_STUDY_STATUS_CODES.md)

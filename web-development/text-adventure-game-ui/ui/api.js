@@ -1,30 +1,6 @@
 /*
- * api.js — connects the game UI to the FastAPI backend (Milestone 5, FR-INT-01/02).
- *
- * THIS IS THE ONLY FILE YOU EDIT. app.js calls the functions in `server`
- * below; you don't need to read app.js or mock-api.js.
- *
- * How it works
- * ------------
- * - USE_SERVER = false: the whole game runs on mock-api.js, a fake backend
- *   that lives in the browser. Use this to see how the game should behave.
- * - USE_SERVER = true: every call goes to your FastAPI server at API_BASE.
- *   The game uses one or the other, never a mix, so the two never disagree
- *   about where the player is.
- *
- * Your tasks (details in README.md, section 4)
- * ----------
- * 1. Start your FastAPI server, set USE_SERVER to true, and reload the page.
- *    It fails with "TODO 1" in the Adventure log. That's expected.
- * 2. Read the worked example, getItems(). It calls fetch() directly.
- * 3. TODO 1: write getSession() the same way, with fetch() directly.
- * 4. Read request(). It packages the same steps so every route can share them.
- * 5. TODO 2 and TODO 3: write move() and combatTurn() using request().
- * 6. Optional stretch: rewrite collect() with fetch() directly.
- *
- * After each step, reload the page, try the feature, and look at the request
- * in your browser's DevTools Network tab: method, URL, request body, status
- * and response.
+ * Browser API adapters for the FastAPI game service and Node auth/session
+ * service. USE_SERVER selects live services or the in-browser mock.
  */
 
 const USE_SERVER = true;
@@ -34,7 +10,9 @@ const API_PROTOCOL =
         ? "https"
         : "http";
 const API_BASE = `${API_PROTOCOL}://localhost:8000`;
-const AUTH_BASE = "http://localhost:3000";
+const NODE_BASE = "http://localhost:3000";
+const AUTH_TOKEN_KEY = "token";
+const LEGACY_AUTH_TOKEN_KEY = "obu-campus-token";
 
 // The error every route function throws on failure. `status` is the HTTP
 // status (0 if the server couldn't be reached); `detail` is the message.
@@ -46,26 +24,15 @@ class ApiError extends Error {
     }
 }
 
-/*
- * request() — read this AFTER you finish TODO 1.
- *
- * It does what you wrote by hand in getSession(), for any route:
- *   - adds a JSON body and the Content-Type header when there is one
- *   - turns "the server couldn't be reached" into a clear message
- *   - turns error responses (400, 404, ...) into an ApiError
- *
- * request() sends one HTTP request and returns the JSON response body.
- *
- *   method: "GET" or "POST"
- *   path:   the route, for example "/api/items"
- *   body:   (optional) a JavaScript object to send as JSON
- *
- * If the server answers with an error status (400, 404, ...), request()
- * throws an ApiError carrying FastAPI's {"detail": "..."} message, and the
- * UI shows that message in the Adventure log.
- */
+// Build the Authorization header used by FastAPI and Node session requests.
+function authHeaders() {
+    const token = sessionStorage.getItem(AUTH_TOKEN_KEY)
+        || sessionStorage.getItem(LEGACY_AUTH_TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request(method, path, body) {
-    const options = { method, headers: {} };
+    const options = { method, headers: { ...authHeaders() } };
     if (body !== undefined) {
         options.headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(body);
@@ -87,13 +54,8 @@ async function request(method, path, body) {
     return data;
 }
 
-// Throws the "not connected yet" error for an unfinished TODO.
-function notConnected(todo, route) {
-    throw new ApiError(0, `${todo}: connect this to ${route} in api.js.`);
-}
-
-async function authRequest(method, path, body) {
-    const options = { method, headers: {} };
+async function nodeRequest(method, path, body, authenticated = false) {
+    const options = { method, headers: authenticated ? { ...authHeaders() } : {} };
     if (body !== undefined) {
         options.headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(body);
@@ -101,14 +63,14 @@ async function authRequest(method, path, body) {
 
     let response;
     try {
-        response = await fetch(`${AUTH_BASE}${path}`, options);
+        response = await fetch(`${NODE_BASE}${path}`, options);
     } catch {
-        throw new ApiError(0, `Can't reach Node authentication at ${AUTH_BASE}. Is the HTTP service running?`);
+        throw new ApiError(0, `Can't reach the login server at ${NODE_BASE}. Is npm start running?`);
     }
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-        const detail = data.error || data.detail || `${response.status} ${response.statusText}`;
+        const detail = data.message || data.error || data.detail || `${response.status} ${response.statusText}`;
         throw new ApiError(response.status, detail);
     }
     return data;
@@ -121,15 +83,24 @@ const server = {
     ApiError,
 
     register(credentials) {
-        return authRequest("POST", "/api/auth/register", credentials);
+        return nodeRequest("POST", "/api/auth/register", credentials);
     },
 
     login(credentials) {
-        return authRequest("POST", "/api/auth/login", credentials);
+        return nodeRequest("POST", "/api/auth/login", credentials);
     },
 
     verifyToken(token) {
-        return authRequest("GET", `/api/auth/verify/${encodeURIComponent(token)}`);
+        return nodeRequest("GET", `/api/auth/verify/${encodeURIComponent(token)}`);
+    },
+
+    saveSession(username, gameState) {
+        return nodeRequest(
+            "POST",
+            `/api/sessions/${user(username)}`,
+            { gameState },
+            true
+        );
     },
 
     // ---------- WORKED EXAMPLE: fetch() by hand ----------
@@ -153,15 +124,18 @@ const server = {
 
 
     //
-    // ---------- TODO 1: fetch() by hand, with a path parameter ----------
+    // ---------- fetch() by hand, with a path parameter ----------
     // GET /api/game/session/{username} (FR-RTE-FAST-04)
     // Returns the player state from PRD §7.5: inventory, hp, maxHp,
     // chapelCredits and currentLocation.
     // Follow the four steps in getItems(). Do NOT use request() here.
     // The username goes in the path: build the URL with a template literal
     // and user(username).
+
     async getSession(username) {
-        const response = await fetch(`${API_BASE}/api/game/session/${user(username)}`);
+        const response = await fetch(`${API_BASE}/api/game/session/${user(username)}`, {
+            headers: authHeaders()
+        });
         const data = await response.json();
         if (!response.ok) {
             throw new ApiError(response.status, data.detail);
@@ -169,7 +143,7 @@ const server = {
         return data;
     },
 
-    // ---------- TODO 2: a POST with a JSON body, using request() ----------
+    // ---------- POST with a JSON body, using request() ----------
     // POST /api/map/move/{username} (FR-RTE-FAST-05)
     // Body: {"destinationNode": "<landmark id>"}. Returns the room (PRD §7.3).
     // Then try a move that isn't allowed and find the 400 in the Network tab.
@@ -177,7 +151,7 @@ const server = {
         return request("POST", `/api/map/move/${user(username)}`, { destinationNode });
     },
 
-    // ---------- TODO 3: on your own, using request() ----------
+    // ---------- Combat turn with a JSON body, using request() ----------
     // POST /api/combat/turn/{username} (FR-RTE-FAST-07)
     // `action` is "attack", "use_item" or "flee". `itemId` is only set for
     // "use_item". Check PRD §7.4 for the request body and the response.
