@@ -1,0 +1,4 @@
+# Paste your partner's data line below these comments, then save this file.
+# Example:   name = [...]   or   name = {...}
+# Your .py file reads it with read_partner(). It is read as DATA: nothing here runs.
+

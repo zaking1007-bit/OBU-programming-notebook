@@ -1,0 +1,4 @@
+# Paste each scroll piece below these comments, ONE PER LINE, then save.
+# Example:   piece_F04 = {3: 'word', 8: 'word'}
+# Your .py file reads them with read_pieces(). They are read as DATA: nothing here runs.
+
