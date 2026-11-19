@@ -142,8 +142,24 @@ shifts = read_partner()
 
 
 # Your code goes here:
+total_hours = {}
 
+for name, hours in shifts:
+    if name in total_hours:
+        total_hours[name] = total_hours[name] + hours
+    else:
+        total_hours[name] = hours
 
+biggest_name = ""
+biggest_reward = 0
+
+for name in total_hours:
+    reward = total_hours[name] * rates[name]
+    if reward > biggest_reward:
+        biggest_reward = reward
+        biggest_name = name 
+
+unlock(biggest_name)
 
 # ======================================================================
 # THE SCROLL - paste every pair's piece into pieces.txt, one per line.
@@ -152,5 +168,5 @@ shifts = read_partner()
 # Check it with:  check_scroll(text)
 # ======================================================================
 
-# pieces = read_pieces()
+pieces = read_pieces()
 
