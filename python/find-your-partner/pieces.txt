@@ -2,3 +2,12 @@
 # Example:   piece_F04 = {3: 'word', 8: 'word'}
 # Your .py file reads them with read_pieces(). They are read as DATA: nothing here runs.
 
+
+piece_F02 = {8: 'have', 14: 'toil.'}
+piece_F03 = {7: 'they', 9: 'a'}
+Piece_F04 = {5: 'one,', 13: 'their'}
+piece_F05 = {2: 'are', 12: 'for'}
+
+piece_F07 = {3: 'better'}
+piece_F08 = {1: 'Two'}
+piece_F09 = {11: 'reward'}
