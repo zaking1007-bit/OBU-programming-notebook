@@ -74,11 +74,12 @@ def is_valid_guess(guess, words):
         is_valid_guess("cr4ne", words)   returns False (not all letters)
         is_valid_guess("zzzzz", words)   returns False (not a word)
     """
-    if len(guess) == WORD_LENGTH and guess.isalpha() and guess in words:
+    # if the length of the guess is the same length as the WORD_LENGTH, and the guess is alphabetic
+    # and the guess is in the possible words:
+    if len(guess) == WORD_LENGTH and guess.isalpha() and guess in words: 
         return True 
     else: 
         return False
-
 
 
 def score_guess(guess, answer):
@@ -104,25 +105,25 @@ def score_guess(guess, answer):
         score_guess("speed", "abide") returns ["gray", "gray", "yellow", "gray", "yellow"]
             (one "e" in the answer, so only the first "e" in the guess is yellow)
     """
-    result = [GRAY] * WORD_LENGTH # makes 5 gray squares as the base line 
-    leftover = {} 
+    result = [GRAY] * WORD_LENGTH # makes 5 (WORD_LENGTH) gray squares as the base line. [GRAY] is a list so it is ["gray", "gray" etc.]
+    leftover = {} # looking for letters, not positions, like in the loops
 
-    for i in range(WORD_LENGTH): # using range because looping over positions 
-        if guess[i] == answer[i]: # if the position of the letter in guess is the same as in answer 
-            result[i] = GREEN
+    for index in range(WORD_LENGTH): # using range because looping over positions 
+        if guess[index] == answer[index]: # if the position of the letter in guess is the same as in answer 
+            result[index] = GREEN
         else:
             #It keeps a count of how many times each letter from the answer appears in positions that are not green.
             #leftover.get(answer[i], 0) gets the current count for that letter, or 0 if it hasn’t been seen yet.
             #Then it adds 1, so the dictionary stores how many unmatched copies of that letter are still available to be marked yellow later.
             # this was very hard
-            leftover[answer[i]] = leftover.get(answer[i], 0) + 1 
+            leftover[answer[index]] = leftover.get(answer[i], 0) + 1 
 
-    for i in range(WORD_LENGTH):
-        if result[i] == GREEN:
+    for index in range(WORD_LENGTH):
+        if result[index] == GREEN:
             continue
-        letter = guess[i]
+        letter = guess[index]
         if leftover.get(letter, 0) > 0: # if the letter never appears in the answer, you get 0 rather than a KeyError, and 0 > 0 is False → stays gray.
-            result[i] = YELLOW # makes it yellow and not gray 
+            result[index] = YELLOW # makes it yellow and not gray 
             leftover[letter] -= 1
 
     return result
