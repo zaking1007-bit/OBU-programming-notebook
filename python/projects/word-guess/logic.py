@@ -116,7 +116,7 @@ def score_guess(guess, answer):
             #leftover.get(answer[i], 0) gets the current count for that letter, or 0 if it hasn’t been seen yet.
             #Then it adds 1, so the dictionary stores how many unmatched copies of that letter are still available to be marked yellow later.
             # this was very hard
-            leftover[answer[index]] = leftover.get(answer[i], 0) + 1 
+            leftover[answer[index]] = leftover.get(answer[index], 0) + 1 
 
     for index in range(WORD_LENGTH):
         if result[index] == GREEN:
@@ -146,8 +146,28 @@ def update_keyboard(keyboard, guess, score):
         update_keyboard({"e": "green"}, "speed", ["gray", "gray", "yellow", "gray", "yellow"])
         returns {"e": "green", "s": "gray", "p": "gray", "d": "yellow"}
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("update_keyboard")
+    new_keyboard = {}
+
+    # Looks at the value of the letter, and then stores that value into the new keyboard
+    for letter in keyboard: 
+        new_keyboard[letter] = keyboard[letter]
+
+    # getting the item at the position
+    for index in range(len(guess)):
+        letter = guess[index] 
+        color = score[index] 
+
+        #f this letter has never been guessed before, there's nothing to compare against, so we just record whatever color it got.
+        # If gray is what we had and the new color is yellow or green, that's an improvement. Overwrite it
+        if letter not in new_keyboard:
+            new_keyboard[letter] = color
+        elif new_keyboard[letter] == "gray" and color != "gray":
+            new_keyboard[letter] = color
+        elif new_keyboard[letter] == "yellow" and color == "green":
+            new_keyboard[letter] = color
+    
+    return new_keyboard
+
 
 
 def record_game(stats, won, guesses):
