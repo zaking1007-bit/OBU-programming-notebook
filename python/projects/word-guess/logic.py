@@ -113,7 +113,7 @@ def score_guess(guess, answer):
             result[index] = GREEN
         else:
             #It keeps a count of how many times each letter from the answer appears in positions that are not green.
-            #leftover.get(answer[i], 0) gets the current count for that letter, or 0 if it hasn’t been seen yet.
+            #leftover.get(answer[index], 0) gets the current count for that letter, or 0 if it hasn’t been seen yet.
             #Then it adds 1, so the dictionary stores how many unmatched copies of that letter are still available to be marked yellow later.
             # this was very hard
             leftover[answer[index]] = leftover.get(answer[index], 0) + 1 
@@ -169,7 +169,6 @@ def update_keyboard(keyboard, guess, score):
     return new_keyboard
 
 
-
 def record_game(stats, won, guesses):
     """Return NEW statistics with one more game added. Don't change the dict passed in.
 
@@ -189,10 +188,28 @@ def record_game(stats, won, guesses):
         {"played": 1, "wins": 1, "current_streak": 1, "max_streak": 1,
          "guess_counts": [0, 0, 1, 0, 0, 0]}
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("record_game")
+    # getting the information from lines 33-36 
+
+    updated_stats = dict(stats)
+    updated_stats["guess_counts"] = list(stats["guess_counts"])
+
+    updated_stats["played"] += 1 # increases the number of games played 
+
+    if won is True:
+        updated_stats["wins"] += 1
+        updated_stats["current_streak"] += 1
+        # [guesses -1] removes one number from the guesses count because the player guessed right on this quess 
+        # gets guesses inside of guess_counts
+        updated_stats["guess_counts"][guesses - 1] += 1 
+        if updated_stats["current_streak"] > updated_stats["max_streak"]:
+            updated_stats["max_streak"] = updated_stats["current_streak"]
+    else:
+        updated_stats["current_streak"] = 0
+
+    return updated_stats
 
 
+# this was probably the easiest
 def win_percentage(stats):
     """Return the percentage of games won, rounded to a whole number (an int).
 
@@ -203,17 +220,22 @@ def win_percentage(stats):
         win_percentage({"played": 3, "wins": 2, ...})  returns 67
         win_percentage(new_stats())                    returns 0
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("win_percentage")
+    if stats["played"] == 0: # if there are no games played previously, then the win percentage is 0 
+        return 0
+    else:
+        return round(stats["wins"] / stats["played"] * 100) # rounding wins/played
 
-
+# this was also very easy
 def save_stats(filename, stats):
     """Save the statistics dict to a file as JSON. Return nothing.
 
     Use json.dump. Overwrite the file if it already exists.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("save_stats")
+    # opening in "w" mode opens the files and writes things on the emptied file. 
+    # No other code is needed to empty the file 
+    with open(filename, "w", encoding="utf-8") as f: 
+        json.dump(stats, f)  # It converts the stats dictionary into JSON text and writes it to the file.
+
 
 
 def load_stats(filename):
@@ -224,5 +246,9 @@ def load_stats(filename):
     Example: after save_stats("stats.json", stats), load_stats("stats.json") returns a dict
     equal to stats.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("load_stats")
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            stats = json.load(f) # we load f, not save stats because we are reading the saved stats from the json
+            return dict(stats)
+    except FileNotFoundError:
+        return new_stats()
