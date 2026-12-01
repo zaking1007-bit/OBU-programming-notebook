@@ -22,7 +22,9 @@ guess_counts[0] is how many games were won on the 1st guess, guess_counts[1] on 
 and so on up to guess_counts[5] for the 6th guess.
 """
 import json
+import datetime
 
+START_DATE = datetime.date(2021, 6, 19) # This is the date that Wordle used 
 WORD_LENGTH = 5
 MAX_GUESSES = 6
 GREEN = "green"
@@ -52,9 +54,15 @@ def load_words(filename):
     Example: a file containing the three lines "Crane", "" and "  slate " gives
         ["crane", "slate"]
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("load_words")
-
+    words = []
+    with open(filename, "r", encoding="utf-8") as f: #open the file
+        for line in f: 
+            cleaned = line.strip() # strip the line
+            if not cleaned: # shorthand, basically saying that if cleaned is empty, skip
+                continue
+            words.append(cleaned.lower()) # append cleaned.lower() to words to build the list
+    return words
+                
 
 def is_valid_guess(guess, words):
     """Return True if guess is allowed, otherwise False.
@@ -68,8 +76,12 @@ def is_valid_guess(guess, words):
         is_valid_guess("cr4ne", words)   returns False (not all letters)
         is_valid_guess("zzzzz", words)   returns False (not a word)
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("is_valid_guess")
+    # if the length of the guess is the same length as the WORD_LENGTH, and the guess is alphabetic
+    # and the guess is in the possible words:
+    if len(guess) == WORD_LENGTH and guess.isalpha() and guess in words: 
+        return True 
+    else: 
+        return False
 
 
 def score_guess(guess, answer):
@@ -95,8 +107,28 @@ def score_guess(guess, answer):
         score_guess("speed", "abide") returns ["gray", "gray", "yellow", "gray", "yellow"]
             (one "e" in the answer, so only the first "e" in the guess is yellow)
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("score_guess")
+    result = [GRAY] * WORD_LENGTH # makes 5 (WORD_LENGTH) gray squares as the base line. [GRAY] is a list so it is ["gray", "gray" etc.]
+    leftover = {} # looking for letters, not positions, like in the loops
+
+    for index in range(WORD_LENGTH): # using range because looping over positions 
+        if guess[index] == answer[index]: # if the position of the letter in guess is the same as in answer 
+            result[index] = GREEN
+        else:
+            #It keeps a count of how many times each letter from the answer appears in positions that are not green.
+            #leftover.get(answer[index], 0) gets the current count for that letter, or 0 if it hasn’t been seen yet.
+            #Then it adds 1, so the dictionary stores how many unmatched copies of that letter are still available to be marked yellow later.
+            # this was very hard
+            leftover[answer[index]] = leftover.get(answer[index], 0) + 1 
+
+    for index in range(WORD_LENGTH):
+        if result[index] == GREEN:
+            continue
+        letter = guess[index]
+        if leftover.get(letter, 0) > 0: # if the letter never appears in the answer, you get 0 rather than a KeyError, and 0 > 0 is False → stays gray.
+            result[index] = YELLOW # makes it yellow and not gray 
+            leftover[letter] -= 1
+
+    return result
 
 
 def update_keyboard(keyboard, guess, score):
@@ -116,8 +148,27 @@ def update_keyboard(keyboard, guess, score):
         update_keyboard({"e": "green"}, "speed", ["gray", "gray", "yellow", "gray", "yellow"])
         returns {"e": "green", "s": "gray", "p": "gray", "d": "yellow"}
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("update_keyboard")
+    new_keyboard = {}
+
+    # Looks at the value of the letter, and then stores that value into the new keyboard
+    for letter in keyboard: 
+        new_keyboard[letter] = keyboard[letter]
+
+    # getting the item at the position
+    for index in range(len(guess)):
+        letter = guess[index] 
+        color = score[index] 
+
+        #f this letter has never been guessed before, there's nothing to compare against, so we just record whatever color it got.
+        # If gray is what we had and the new color is yellow or green, that's an improvement. Overwrite it
+        if letter not in new_keyboard:
+            new_keyboard[letter] = color
+        elif new_keyboard[letter] == "gray" and color != "gray":
+            new_keyboard[letter] = color
+        elif new_keyboard[letter] == "yellow" and color == "green":
+            new_keyboard[letter] = color
+    
+    return new_keyboard
 
 
 def record_game(stats, won, guesses):
@@ -139,10 +190,28 @@ def record_game(stats, won, guesses):
         {"played": 1, "wins": 1, "current_streak": 1, "max_streak": 1,
          "guess_counts": [0, 0, 1, 0, 0, 0]}
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("record_game")
+    # getting the information from lines 33-36 
+
+    updated_stats = dict(stats)
+    updated_stats["guess_counts"] = list(stats["guess_counts"])
+
+    updated_stats["played"] += 1 # increases the number of games played 
+
+    if won is True:
+        updated_stats["wins"] += 1
+        updated_stats["current_streak"] += 1
+        # [guesses -1] removes one number from the guesses count because the player guessed right on this quess 
+        # gets guesses inside of guess_counts
+        updated_stats["guess_counts"][guesses - 1] += 1 
+        if updated_stats["current_streak"] > updated_stats["max_streak"]:
+            updated_stats["max_streak"] = updated_stats["current_streak"]
+    else:
+        updated_stats["current_streak"] = 0
+
+    return updated_stats
 
 
+# this was probably the easiest
 def win_percentage(stats):
     """Return the percentage of games won, rounded to a whole number (an int).
 
@@ -153,17 +222,22 @@ def win_percentage(stats):
         win_percentage({"played": 3, "wins": 2, ...})  returns 67
         win_percentage(new_stats())                    returns 0
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("win_percentage")
+    if stats["played"] == 0: # if there are no games played previously, then the win percentage is 0 
+        return 0
+    else:
+        return round(stats["wins"] / stats["played"] * 100) # rounding wins/played
 
-
+# this was also very easy
 def save_stats(filename, stats):
     """Save the statistics dict to a file as JSON. Return nothing.
 
     Use json.dump. Overwrite the file if it already exists.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("save_stats")
+    # opening in "w" mode opens the files and writes things on the emptied file. 
+    # No other code is needed to empty the file 
+    with open(filename, "w", encoding="utf-8") as f: 
+        json.dump(stats, f)  # It converts the stats dictionary into JSON text and writes it to the file.
+
 
 
 def load_stats(filename):
@@ -174,5 +248,14 @@ def load_stats(filename):
     Example: after save_stats("stats.json", stats), load_stats("stats.json") returns a dict
     equal to stats.
     """
-    # TODO: write this function, then delete the line below.
-    raise NotImplementedError("load_stats")
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            stats = json.load(f) # we load f, not save stats because we are reading the saved stats from the json
+            return dict(stats)
+    except FileNotFoundError:
+        return new_stats()
+
+def word_of_the_day(answers, date):
+    """Return the answer word for a given date."""
+    offset = (date - START_DATE).days
+    return answers[offset % len(answers)]
