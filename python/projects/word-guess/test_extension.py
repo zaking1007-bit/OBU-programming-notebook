@@ -12,3 +12,22 @@ example, for the possible-words helper:
               "words with 'a' in the middle and no c, r, n or e")
 """
 import logic
+import datetime
+
+def test_starting_date():
+    answers = ["about", "above", "actor"]
+    date = datetime.date(2021, 6, 19)
+    result = logic.word_of_the_day(answers, date)
+    assert result == "about" # the first word because this is the first date 
+
+def test_later_date():
+    answers = ["about", "above", "actor"]
+    date = datetime.date(2021, 6, 20)
+    result = logic.word_of_the_day(answers, date)
+    assert result == "above" # one day later 
+
+def test_list_wraparound():
+    answers = ["about", "above", "actor"]
+    date = datetime.date(2021, 6, 22)
+    result = logic.word_of_the_day(answers, date)
+    assert result == "about" # this wraps around the list of answers and goes back to the start 

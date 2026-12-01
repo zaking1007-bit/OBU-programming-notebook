@@ -24,7 +24,7 @@ and so on up to guess_counts[5] for the 6th guess.
 import json
 import datetime
 
-EPOCH = datetime.date(2021, 6, 19) # This is the date that Wordle used 
+START_DATE = datetime.date(2021, 6, 19) # This is the date that Wordle used 
 WORD_LENGTH = 5
 MAX_GUESSES = 6
 GREEN = "green"
@@ -257,5 +257,5 @@ def load_stats(filename):
 
 def word_of_the_day(answers, date):
     """Return the answer word for a given date."""
-    offset = (date - EPOCH).days
+    offset = (date - START_DATE).days
     return answers[offset % len(answers)]

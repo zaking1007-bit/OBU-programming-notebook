@@ -20,3 +20,10 @@ In `record_games`, I was using `list(stats)` instead of `dict(stats)`. This bug 
 
 **Your extension** (required for a second project, optional for a first): which one did you choose,
 and how did you test it?
+
+I chose to do the Word of the Day extension. I tested this by testing three things:
+1. The current date
+2. A later date
+3. If the code wraps around 
+
+I used the start date the Wordle started with, and then the later date, I used the same code, but just adjusted the date to the next day. I used three words in the "answers" so that I would not have to loop through all of the words in the word list. 
