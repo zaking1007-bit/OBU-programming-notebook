@@ -16,9 +16,11 @@
    - [4.1 What a good explanation includes](#41-what-a-good-explanation-includes)
    - [4.2 Worked example](#42-worked-example)
    - [4.3 Getting ready with your own code](#43-getting-ready-with-your-own-code)
+   - [4.4 Answering a "what if" question](#44-answering-a-what-if-question)
 5. [Practice for Part 1](#5-practice-for-part-1)
 6. [Practice for Part 2](#6-practice-for-part-2)
 7. [Answers](#7-answers)
+8. [Revision history](#8-revision-history)
 
 ---
 
@@ -28,12 +30,38 @@
 - **Notes:** you may bring **one sheet of notes, front and back**.
 - **No code writing.** You read code, trace it, and explain it in words. You may have to write down what code returns, prints, or puts in a file, but you won't write Python.
 
-| Part | What you do | What it covers |
-|---|---|---|
-| **1. Concepts** | Answer conceptual questions, show that you can use an idea (work out a result, trace a loop, show what a file contains), and explain short pieces of code | `arithmetic/`, `strings/`, `collections/`, `file-io/`, `join/`, `list-comprehension/` |
-| **2. Reading and explaining code** | Explain code from **your own projects** | **Either** of your two projects |
+| Part | Points | What you do | What it covers |
+|---|---|---|---|
+| **1. Concepts** | **60** | Answer conceptual questions, show that you can use an idea (work out a result, trace a loop, show what a file contains), and explain short pieces of code | `arithmetic/`, `strings/`, `collections/`, `file-io/`, `join/`, `list-comprehension/` |
+| **2. Reading and explaining code** | **40** | Two problems on code from **your own projects**, one easier and one harder. For each, explain the code and answer a "what if" question | **Either** of your two projects |
 
-Don't let Part 1 use up the clock. Read through the whole exam first, then decide how to split your time.
+Don't let Part 1 use up the clock. Part 2 is worth 40 points, so leave yourself **at least 50 minutes** for it. Read through the whole exam first, then decide how to split your time.
+
+### How Part 1 is divided
+
+| Topic | Questions | Points |
+|---|---|---|
+| [3.1 Arithmetic](#31-arithmetic) | 3 | 13 |
+| [3.2 Strings](#32-strings) | 3 | 10 |
+| [3.3 Collections](#33-collections) | 2 | 7 |
+| [3.4 File input and output](#34-file-input-and-output) | 3 | 9 |
+| [3.5 The `join()` method](#35-the-join-method) | 2 | 6 |
+| [3.6 List comprehensions](#36-list-comprehensions) | 1, with several parts | 6 |
+| Putting ideas together: explain a function, find a bug | 2 | 9 |
+| **Total** | **16** | **60** |
+
+The last two questions mix topics, so collections, files and `join()` also show up there.
+
+### How Part 2 works
+
+Part 2 has **two problems**. Each one shows you a function from one of your own projects. Your own **list of eight functions** to study is in [`PART2_FUNCTIONS.md`](PART2_FUNCTIONS.md), next to this guide: four easier ones for Problem 1 and four harder ones for Problem 2.
+
+| Problem | Points | The code | What you do |
+|---|---|---|---|
+| **1. Easier** | **15** | A shorter function | Explain it, and answer a "what if" question |
+| **2. Harder** | **25** | A longer function, or one that uses several ideas at once | Explain it, and answer a "what if" question |
+
+A **"what if" question** asks how the code would have to change to do something slightly different, such as use a different limit, handle a tie another way, or count instead of add. You answer in words: say which line changes, how it changes, and what the code would then give. You don't write Python. See [section 4](#4-part-2-explaining-your-project-code) for how to get ready.
 
 ### The kinds of questions in Part 1
 
@@ -62,7 +90,7 @@ If you're stuck, write what you know. A correct partial explanation is better th
 2. **Reread your own lab code** for the Arithmetic, Strings, Collections and File I/O labs. For each function, say out loud what goes in, what comes out, and why each line is there.
 3. **Redo the "Experiment" and "Check yourself" questions** in the File I/O, `join()` and list comprehensions tutorials, and the numbered questions at the end of each one.
 4. **Go back over the oral exam question pool.** Its arithmetic and strings questions (explain it, trace it, find the bug) are the same kinds of questions as Part 1.
-5. **Explain both of your projects out loud** to a classmate, one function at a time, using [section 4](#4-part-2-explaining-your-project-code). Ask each other "Why?" and "What if that line weren't there?"
+5. **Explain the functions on your Part 2 list out loud** to a classmate, one at a time, using [section 4](#4-part-2-explaining-your-project-code). Ask each other "Why?" and "What if that line weren't there?"
 6. **Do sections 5 and 6 on paper**, then check yourself with section 7.
 
 ### Your sheet of notes
@@ -75,7 +103,7 @@ Making the sheet is good studying, because deciding what fits makes you decide w
 - the file modes, and what `csv.reader`, `csv.DictReader` and `json.load` give you
 - filter (`if` at the end) versus choose (`if`/`else` at the front) in a comprehension
 - which error goes with which mistake
-- for **each** of your projects: every function's name, what goes in, what comes out, and who calls it
+- for every function on your **Part 2 list**: its name, what goes in, what comes out, and who calls it
 - your own list of mistakes you made while practicing
 
 ---
@@ -240,7 +268,9 @@ Use these as checklists. You should be able to explain every line in your own wo
 
 ## 4. Part 2: explaining your project code
 
-In Part 2 you read code from your own projects and explain it. **Questions can come from either of your two projects, so prepare both.** For each one, be ready for any function **you wrote** in `logic.py`, including your extension, and for how `main.py` uses your functions.
+In Part 2 you read code from your own projects and explain it. There are **two problems**: an easier one and a harder one. Each asks you to **explain the code** and to answer a **"what if" question** about a small change to it.
+
+**Your own list of eight functions** from your two projects is in [`PART2_FUNCTIONS.md`](PART2_FUNCTIONS.md): four easier ones for Problem 1 and four harder ones for Problem 2. Each problem uses one function from your list, as you wrote it in your own `logic.py`, so study those eight first. Be ready, too, to say how `main.py` or your other functions use them.
 
 You have already practiced this: the code-reading worksheet, the reflection and the oral exam all asked for explanations. Start with the project you remember least.
 
@@ -306,7 +336,7 @@ def load_hikes(filename):
 
 ### 4.3 Getting ready with your own code
 
-**For every function you wrote, in both projects,** answer these on paper, without looking at anything but the code:
+**For every function on your list,** answer these on paper, without looking at anything but the code:
 
 1. What is it for, in one sentence?
 2. What goes in and what comes out? Give the type of each and a small example.
@@ -317,13 +347,13 @@ def load_hikes(filename):
 7. What does it return if it finds nothing?
 8. Why did you use this kind of collection (list, tuple, dictionary, set)?
 9. How did the tests check it? Did one of them catch a mistake you made, and what was it?
+10. Make up a small change (a different limit, ties handled the other way, counting instead of adding, one more condition). Which line would change, how, and what would the function give then?
 
 **For each project as a whole:**
 
 - Draw how the functions fit together: which one runs first, and what each one hands to the next.
 - Describe your main data: for example, "a list of dictionaries with these keys," with one made-up entry.
 - Explain the idea behind the project in a few sentences, as if to someone who has never seen it. This includes the rules, formula or method it uses, and why that method works.
-- Explain your extension: what it adds, how it works and how you tested it.
 - Reread your `WORKSHEET.md` and `REFLECTION.md` answers.
 
 **If either project uses any of these,** be ready to say what it does and why you need it:
@@ -346,6 +376,31 @@ def load_hikes(filename):
 | A constant in CAPITALS | what it controls, and why it has a name |
 
 **If you can't explain a line in either project, that's the line to study first.**
+
+### 4.4 Answering a "what if" question
+
+A "what if" question checks that you understand the code well enough to change it. You answer in words, not in Python. A strong answer does three things:
+
+1. **Where:** names the line (or lines) that would change. Quoting a few words of the line is fine.
+2. **How:** says exactly what changes on that line, for example "`>` becomes `>=`" or "add 1 instead of the hike's miles."
+3. **What then:** says what the code would give now, for a small example, and whether anything else would have to change too.
+
+**Example.** *What if `miles_by_hiker` from [section 6](#6-practice-for-part-2) should count each hiker's hikes instead of adding up their miles?*
+
+> *Where:* the line `totals[name] = totals.get(name, 0) + hike["miles"]`. *How:* add `1` instead of `hike["miles"]`; nothing else changes, because `.get(name, 0)` still starts each new hiker at 0. *What then:* for the four hikes in section 6 it would give `{'Ana': 2, 'Ben': 2}` instead of the miles.
+
+Weak answers say only "change the loop" or "make it count," without the line, the change or the result.
+
+**Kinds of "what if" to practice on your own code:**
+
+| What if... | Usually changes |
+|---|---|
+| the limit or rule were different (more than instead of at least, 10 instead of 5) | a comparison or a constant |
+| ties were handled the other way | `>` versus `>=`, or the sort key |
+| it counted instead of adding, or kept the largest instead of the smallest | what is added, or which way a comparison goes |
+| bad or missing data were skipped instead of stopping the program (or the other way round) | a `try` / `except`, a `continue` or an early `return` |
+| the result should be sorted, or shown differently | a `sorted()` call, an f-string or a `join()` separator |
+| it needed one more condition | an `if`, or the filter in a comprehension |
 
 ---
 
@@ -707,6 +762,11 @@ ranking = sorted(totals.items(), key=rank_key)
 
 > "It makes total 0 and then loops and adds distance to total and if total is greater than or equal to goal it returns day. Otherwise it returns None."
 
+**P8.** *"What if" questions.* For each one, say which line changes, how, and what the code gives then.
+(a) `club_summary` should list only hikers with **more than** the goal, not at least the goal. What does `club_summary({"Ben": 7.5, "Ana": 8.5}, 8.5)` give before and after the change?
+(b) `goal_day` should return the **total distance** on the day the goal is reached, instead of the day number. What would `goal_day([2, 3, 1.5, 4], 6)` give?
+(c) `load_hikes` should keep a row with no distance as a hike of **0 miles**, instead of skipping it. What would Cara's hike look like, and how many hikes would there be?
+
 ---
 
 ## 7. Answers
@@ -860,3 +920,20 @@ four
 **P6.** `totals.items()` gives pairs like `('Ben', 7.5)`. The key for each is `(-7.5, 'Ben')`, `(-8.5, 'Ana')` and `(-8.5, 'Cy')`. Sorting goes from small to large, so the minus sign puts the *largest* total first. Ana and Cy tie on the first part, so Python compares the second part, the name, in alphabetical order. The result is `[('Ana', 8.5), ('Cy', 8.5), ('Ben', 7.5)]`.
 
 **P7.** It reads the symbols aloud without saying what the function is *for*. It doesn't say what `miles`, `day` or `goal` mean, why the day numbers start at 1, or that the `return` ends the loop early. "Otherwise it returns None" is misleading, because that happens only after *every* day has been checked. A better version is in P2.
+
+**P8.** (a) *Where:* the `if totals[name] >= goal` at the end of the comprehension. *How:* `>=` becomes `>`. *What then:* before the change it gives `'Ana: 8.5 miles'`, because 8.5 >= 8.5. After it, nobody has more than 8.5, so `lines` is empty and it returns `'Nobody has reached the goal yet.'`
+(b) *Where:* the line `return day`. *How:* return `total` instead of `day`. *What then:* the totals go 2, 5, 6.5, so it returns `6.5`. `enumerate` and `day` aren't needed any more, but leaving them in does no harm.
+(c) *Where:* the `if` that checks for a missing distance, and its `continue`. *How:* instead of skipping the row, use `0` as the distance. (Setting `miles` to `"0"` there, instead of `continue`, works, because `float("0")` is `0.0`.) *What then:* Cara's hike is `{'hiker': 'Cara', 'trail': 'Lake Loop', 'miles': 0.0}`, and there are five hikes instead of four.
+
+---
+
+## 8. Revision history
+
+| Date | Changes |
+|---|---|
+| 2026-11-30 | First version. |
+| 2026-12-01 | **Exam format:** Part 1 is worth 60 points and Part 2 is worth 40. Added "How Part 1 is divided" (questions and points for each topic) and "How Part 2 works" to section 1. |
+| | **Part 2:** two problems, an easier one (15 points) and a harder one (25 points). Each asks you to explain a function and answer a "what if" question. Each comes from your own list of eight functions in `PART2_FUNCTIONS.md`, instead of from any function in your projects, and extensions are no longer included. |
+| | **New material:** section 4.4 on answering "what if" questions, question 10 in the section 4.3 checklist, and practice question P8 with answers. |
+| | Section 2 (how to study and the sheet of notes) and section 4 now refer to your list of eight functions. |
+
