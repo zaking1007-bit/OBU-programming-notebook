@@ -75,6 +75,34 @@ Replace `<file>` with the path of the file you changed. For the full walkthrough
 branching, and help with first-time setup, see the
 [Git tutorials](GIT_TUTORIALS.md).
 
+## Merging Branches with Git
+
+Merging brings the changes from one branch into another. First, make sure your
+work is committed, then switch to the branch that should receive the changes
+(often `main`) and update it. Merge in the branch containing your work:
+
+```bash
+git status
+git switch main
+git pull
+git merge feature-branch
+git push
+```
+
+Replace `feature-branch` with the name of the branch you want to merge. The
+merge command combines that branch's changes into the branch you are currently
+on. If Git reports a merge conflict, open the listed files, resolve the marked
+sections, then stage and commit the resolution:
+
+```bash
+git add <resolved-file>
+git commit
+```
+
+After the merge succeeds, `git push` uploads the updated current branch. On
+GitHub, you can also merge branches by opening a pull request and selecting
+**Merge pull request** after review.
+
 ## Setup
 
 - [Streamlit setup](streamlit-setup.md)
