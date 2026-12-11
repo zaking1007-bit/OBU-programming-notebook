@@ -147,7 +147,7 @@ Leave this terminal open. This is your **server terminal**. Watch it during the 
 
 ```bash
 cd backend/node
-curl http://localhost:3000/
+curl -k https://localhost:3000/
 ```
 
 **Check:** you get back some text that starts with `{"message":"OBU Campus Adventure Node.js Backend","status":"running"`. The server answered.
@@ -167,7 +167,7 @@ Before looking at logins, you need a few words for how a browser (or curl) talks
 - **`localhost`** means "this same computer." Both your client and your server are running on your laptop.
 - A **port** is a numbered door on a computer. One computer can run many servers, each listening on its own port. Your Node server listens on port **3000** (that's the `PORT=3000` in `.env`); your FastAPI server listens on port **8000**.
 
-So `http://localhost:3000/` means: "use HTTP, talk to this computer, knock on door 3000, and ask for the path `/`."
+So `https://localhost:3000/` means: "use HTTPS, talk to this computer, knock on door 3000, and ask for the path `/`."
 
 ### HTTP: requests and responses
 
@@ -215,7 +215,7 @@ The header `Content-Type: application/json` tells the other side "the body is JS
 **Do:** in the client terminal:
 
 ```bash
-curl -sv http://localhost:3000/
+curl -k -sv https://localhost:3000/
 ```
 
 **Check:** among the output, find these lines (some details, like the date, will differ):
@@ -243,7 +243,7 @@ Lines starting with `>` are the **request** curl sent: the method and path (`GET
 Most commands in this tutorial look like this:
 
 ```bash
-curl -X POST http://localhost:3000/api/auth/login \
+curl -k -X POST https://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"bison42","password":"password123"}'
 ```
@@ -251,7 +251,7 @@ curl -X POST http://localhost:3000/api/auth/login \
 | Piece | Meaning |
 |-------|---------|
 | `-X POST` | Use the **POST** method. Without `-X`, curl uses GET |
-| `http://localhost:3000/api/auth/login` | Where to send it: server, port, and path |
+| `https://localhost:3000/api/auth/login` | Where to send it: server, port, and path |
 | `-H "Content-Type: application/json"` | Add a **header** to the request |
 | `-d '{...}'` | The request **body** ("d" for data) |
 | `\` at the end of a line | "This command continues on the next line." It must be the very last character on the line |
@@ -502,11 +502,11 @@ Now see the server use bcrypt. Open [src/routes/auth.js](../text-adventure-game-
 **Do:** register two users. You'll use both later.
 
 ```bash
-curl -X POST http://localhost:3000/api/auth/register \
+curl -k -X POST https://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"bison42","password":"password123","email":"bison42@okbu.edu"}'
 
-curl -X POST http://localhost:3000/api/auth/register \
+curl -k -X POST https://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"eagle7","password":"password123","email":"eagle7@okbu.edu"}'
 ```
@@ -538,7 +538,7 @@ The login route is at [src/routes/auth.js:121](../text-adventure-game-ui/backend
 **Do:**
 
 ```bash
-curl -X POST http://localhost:3000/api/auth/login \
+curl -k -X POST https://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"bison42","password":"password123"}'
 ```
@@ -567,7 +567,7 @@ echo $TOKEN
 Or let this command log in and pull the token out of the response for you. `$( ... )` runs the command inside and uses its output; the `|` ("pipe") sends curl's output into a small `node` program that reads the JSON and prints the `token` property:
 
 ```bash
-TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
+TOKEN=$(curl -k -s -X POST https://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"bison42","password":"password123"}' \
   | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
@@ -586,12 +586,12 @@ A shell variable lasts only as long as that terminal window. If you close it, lo
 
 ```bash
 # Real user, wrong password
-curl -X POST http://localhost:3000/api/auth/login \
+curl -k -X POST https://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"bison42","password":"nope"}'
 
 # User who doesn't exist
-curl -X POST http://localhost:3000/api/auth/login \
+curl -k -X POST https://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"ghost","password":"nope"}'
 ```
@@ -802,7 +802,7 @@ These are the protected routes. "`gameState`" is the player's saved game: curren
 **Do:** load your saved game:
 
 ```bash
-curl http://localhost:3000/api/sessions/bison42 \
+curl -k https://localhost:3000/api/sessions/bison42 \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -811,12 +811,12 @@ curl http://localhost:3000/api/sessions/bison42 \
 **Do:** save a game, then change just your HP:
 
 ```bash
-curl -X POST http://localhost:3000/api/sessions/bison42 \
+curl -k -X POST https://localhost:3000/api/sessions/bison42 \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"gameState":{"currentRoom":"raley_chapel","hp":90,"chapelCredits":1,"inventory":["mug_of_coffee"]}}'
 
-curl -X PUT http://localhost:3000/api/sessions/bison42 \
+curl -k -X PUT https://localhost:3000/api/sessions/bison42 \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"gameState":{"hp":70}}'
@@ -917,16 +917,16 @@ flowchart TD
 
 ```bash
 # 1. No token at all
-curl http://localhost:3000/api/sessions/bison42
+curl -k https://localhost:3000/api/sessions/bison42
 
 # 2. Forgot the word "Bearer "
-curl http://localhost:3000/api/sessions/bison42 -H "Authorization: $TOKEN"
+curl -k https://localhost:3000/api/sessions/bison42 -H "Authorization: $TOKEN"
 
 # 3. Tamper with the signature by adding one character to the end
-curl http://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer ${TOKEN}x"
+curl -k https://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer ${TOKEN}x"
 
 # 4. Your token, someone else's username
-curl http://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $TOKEN"
+curl -k https://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $TOKEN"
 ```
 
 (In #3, `${TOKEN}x` is your token with an `x` stuck on the end. The braces mark where the variable name ends.)
@@ -955,7 +955,7 @@ You can read the payload, so you can also write a new one. Make a token whose pa
 FORGED=$(node -e "const [h, , s] = process.argv[1].split('.'); const p = Buffer.from(JSON.stringify({ username: 'eagle7', iat: 1, exp: 9999999999 })).toString('base64url'); console.log([h, p, s].join('.'))" $TOKEN)
 node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toString())" $FORGED
 
-curl http://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $FORGED"
+curl -k https://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $FORGED"
 ```
 
 The first command splits your token into header, payload, and signature, builds a new payload, encodes it with Base64URL, and glues the three pieces back together. The second decodes the new payload so you can see it.
@@ -981,7 +981,7 @@ Many tutorials don't do that. They write a **fallback**: `process.env.JWT_SECRET
 
 ```bash
 FAKE=$(node -e "console.log(require('jsonwebtoken').sign({ username: 'eagle7' }, 'obu-campus-adventure-secret-key-2024'))")
-curl http://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $FAKE"
+curl -k https://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $FAKE"
 ```
 
 **Check:** `401`. Your server uses the random secret from your `.env`, so the fake token's signature doesn't match.
@@ -1046,7 +1046,7 @@ if (!decoded) {
 Save the file and restart the server. Then use **your** token to read **eagle7's** save:
 
 ```bash
-curl http://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $TOKEN"
+curl -k https://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $TOKEN"
 ```
 
 **Check:** `200`, with `eagle7`'s data. Your genuine token got you in, and nothing checked *whose* token it was.
@@ -1054,7 +1054,7 @@ curl http://localhost:3000/api/sessions/eagle7 -H "Authorization: Bearer $TOKEN"
 **Predict, then do:** try to *overwrite* `eagle7`'s save with your token:
 
 ```bash
-curl -X POST http://localhost:3000/api/sessions/eagle7 \
+curl -k -X POST https://localhost:3000/api/sessions/eagle7 \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"gameState":{"currentRoom":"bison_hill","hp":1,"chapelCredits":0,"inventory":[]}}'
@@ -1082,7 +1082,7 @@ Waiting 24 hours is too slow, so shorten the expiry.
 **Do:** in `.env`, change `JWT_EXPIRY=24h` to `JWT_EXPIRY=30s` (30 seconds). Save and restart the server. Log in again to get a fresh token (use the one-liner from Task 4.1), then check it with the **verify route**, `GET /api/auth/verify/:token`, which just reports whether a token is valid:
 
 ```bash
-curl http://localhost:3000/api/auth/verify/$TOKEN
+curl -k https://localhost:3000/api/auth/verify/$TOKEN
 ```
 
 **Check:** `{"valid":true,"username":"bison42"}`.
@@ -1090,8 +1090,8 @@ curl http://localhost:3000/api/auth/verify/$TOKEN
 **Do:** wait at least 30 seconds, then run the same command again, and then try to load your save:
 
 ```bash
-curl http://localhost:3000/api/auth/verify/$TOKEN
-curl http://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
+curl -k https://localhost:3000/api/auth/verify/$TOKEN
+curl -k https://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
 ```
 
 **Check:** the verify route says `{"valid":false,"error":"Token expired"}`. The session route gives the usual `401 Unauthorized`, and the server terminal prints `jwt expired`.
@@ -1109,9 +1109,9 @@ The verify route ([auth.js:178](../text-adventure-game-ui/backend/node/src/route
 **Do:**
 
 ```bash
-curl -X DELETE http://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
-curl http://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
-curl -X DELETE http://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
+curl -k -X DELETE https://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
+curl -k https://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
+curl -k -X DELETE https://localhost:3000/api/sessions/bison42 -H "Authorization: Bearer $TOKEN"
 ```
 
 **Check:** the first `DELETE` answers `Session cleared successfully`. The `GET` still answers `200`, with a fresh starting state. The second `DELETE` answers `404 No session found`.
@@ -1135,13 +1135,13 @@ The browser also needs somewhere to keep the token between requests. It has two 
 
 The browser's **DevTools** (developer tools) let you look inside a web page. The **Console** tab runs JavaScript you type; the **Network** tab lists every request the page sends.
 
-**Do:** open `http://localhost:3000/` in your browser and open DevTools (F12). Go to the **Network** tab first so it records the requests you're about to make, then switch to the **Console** tab and paste:
+**Do:** open `https://localhost:3000/` in your browser and open DevTools (F12). Go to the **Network** tab first so it records the requests you're about to make, then switch to the **Console** tab and paste:
 
 ```js
 const username = "bison42";
 
 // Log in
-const res = await fetch("http://localhost:3000/api/auth/login", {
+const res = await fetch("https://localhost:3000/api/auth/login", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ username, password: "password123" }),
@@ -1158,7 +1158,7 @@ Then call a protected route with the stored token:
 
 ```js
 const token = sessionStorage.getItem("token");
-const loadRes = await fetch(`http://localhost:3000/api/sessions/${encodeURIComponent(username)}`, {
+const loadRes = await fetch(`https://localhost:3000/api/sessions/${encodeURIComponent(username)}`, {
   headers: { "Authorization": `Bearer ${token}` },
 });
 console.log(loadRes.status, await loadRes.json());
@@ -1170,7 +1170,7 @@ console.log(loadRes.status, await loadRes.json());
 
 **Do:** switch to the **Network** tab and click the `bison42` request. Under **Request Headers**, find `Authorization: Bearer ...`. Then open the **Application** tab (**Storage** in Firefox), then **Session Storage**, and find your token.
 
-**Predict, then do:** close the tab, open `http://localhost:3000/` in a new tab, and run `sessionStorage.getItem("token")` in the Console. Is the token still there?
+**Predict, then do:** close the tab, open `https://localhost:3000/` in a new tab, and run `sessionStorage.getItem("token")` in the Console. Is the token still there?
 
 **Which storage is safer?** Any JavaScript running on your page can read either one. If an attacker manages to run their own script on your page (an attack called **cross-site scripting**, or **XSS**), they could steal the token. Production apps often keep tokens in **`HttpOnly` cookies**, which the browser sends automatically but JavaScript can't read. Browser storage is fine for this project.
 
@@ -1178,7 +1178,7 @@ console.log(loadRes.status, await loadRes.json());
 
 ### CORS: why your page is allowed to call both servers
 
-An **origin** is the scheme, host, and port a page came from, such as `http://localhost:5500`. In Task 9.1 the page and the server had the same origin (`http://localhost:3000`). Your real game page is served from a different origin, and it calls both `localhost:3000` and `localhost:8000`.
+An **origin** is the scheme, host, and port a page came from, such as `http://localhost:5500`. In Task 9.1 the page and the server had the same origin (`https://localhost:3000`). Your real game page is served from a different origin, and it calls both `localhost:3000` and `localhost:8000`.
 
 For safety, browsers block JavaScript from reading responses from a **different** origin unless that server says it's allowed. This rule is called **CORS** (Cross-Origin Resource Sharing). Both servers allow it:
 
@@ -1360,7 +1360,7 @@ async function saveGame(username) {
     const live = await GameApi.getSession(username);          // FastAPI
     const token = sessionStorage.getItem("token");
 
-    const res = await fetch(`http://localhost:3000/api/sessions/${encodeURIComponent(username)}`, {
+    const res = await fetch(`https://localhost:3000/api/sessions/${encodeURIComponent(username)}`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -1615,7 +1615,7 @@ Step 1 of the register route (Task 3.5) has a problem.
 **Do:** send a registration with no email, and look closely at the response:
 
 ```bash
-curl -X POST http://localhost:3000/api/auth/register \
+curl -k -X POST https://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"leaky","password":"MySecretPassword!"}'
 ```
@@ -1677,7 +1677,7 @@ echo "," >> data/users.json
 Then register a new user:
 
 ```bash
-curl -X POST http://localhost:3000/api/auth/register \
+curl -k -X POST https://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"carol","password":"password123","email":"carol@okbu.edu"}'
 ```
@@ -1738,7 +1738,7 @@ This backend is meant for learning. It works, but a production system (one real 
 2. **Tokens in URLs leak.** `/api/auth/verify/:token` puts the token in the URL path. URLs get written to server logs, browser history, and logs on the network, so a token there can be copied by anyone who reads those. Headers such as `Authorization` aren't normally logged. Use headers for tokens.
 3. **No password rules.** Registration accepts any password, even `a`. Real systems require a minimum length and often check against lists of passwords that have leaked in past break-ins.
 4. **No rate limiting.** Nothing stops a script from trying thousands of passwords a minute. bcrypt's slowness helps (Task 3.4), but real systems also lock out or slow down repeated failed logins.
-5. **HTTP, not HTTPS.** Over plain HTTP, passwords and tokens cross the network as readable text. **HTTPS** is HTTP with encryption, so nobody in between can read them. Production must use HTTPS.
+5. **Development certificate trust.** Local Node requests use HTTPS with a self-signed certificate. The browser must trust that certificate; curl examples use `-k` for local testing. Production must use a trusted certificate.
 6. **JSON files, not a database.** Two requests saving at the same moment could overwrite each other's changes. A database handles this safely.
 7. **Every server that checks tokens holds the secret.** After Task 10.4, FastAPI has `JWT_SECRET` too, and whoever has it can sign tokens, not just check them. So there are now two copies of the master key to protect. Larger systems sign with a **private key** and give checking servers only a matching **public key** (RS256), which can check tokens but can't make them.
 8. **Any script on the page can read the token.** `sessionStorage` and `localStorage` (Part 9) are readable by every script running on your page. If an attacker gets their own script onto the page (an **XSS** attack), they can copy the token and use it. Production apps often keep tokens in `HttpOnly` cookies instead. This project uses browser storage as a teaching simplification.

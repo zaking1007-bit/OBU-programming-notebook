@@ -7,26 +7,18 @@
 
 const request = require('supertest');
 const app = require('../src/server');
-const fs = require('fs');
-const path = require('path');
 const jwt = require('jsonwebtoken');
 
 describe('Complete Game Flow Integration', () => {
   const JWT_SECRET = process.env.JWT_SECRET;
 
-  beforeAll(() => {
-    // Users that the persistence tests log in as without registering. They go in
-    // the temporary users.json from jest.setup.js, never in data/users.json.
-    const bcrypt = require('bcryptjs');
-    const usersData = { users: {} };
+  beforeAll(async () => {
+    // Seed accounts through the route so the startup memory catalog and JSON file stay in sync.
     for (const username of ['stateuser', 'user1', 'user2', 'user3']) {
-      usersData.users[username] = {
-        username,
-        email: `${username}@test.com`,
-        password: bcrypt.hashSync('testpass', 10)
-      };
+      await request(app)
+        .post('/api/auth/register')
+        .send({ username, password: 'testpass', email: `${username}@test.com` });
     }
-    fs.writeFileSync(path.join(process.env.DATA_DIR, 'users.json'), JSON.stringify(usersData, null, 2));
   });
 
   describe('Full User Journey', () => {

@@ -5,18 +5,12 @@
 
 const express = require('express');
 const cors = require('cors');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
 // Load environment variables
 require('dotenv').config();
-
-// Fail closed: without a real JWT_SECRET, refuse to start. A fallback secret
-// written in the code would let anyone who has read the code forge tokens.
-if (!process.env.JWT_SECRET) {
-  console.error('ERROR: JWT_SECRET is not set. Copy .env.example to .env and set JWT_SECRET to a long random string.');
-  process.exit(1);
-}
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -25,10 +19,6 @@ const sessionRoutes = require('./routes/sessions');
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3000;
-// Listen only on this computer by default, so nobody else on the network can
-// reach the server. Set HOST=0.0.0.0 only when other machines must connect
-// (for example, inside a Docker container when the project is deployed).
-const HOST = process.env.HOST || '127.0.0.1';
 
 // Middleware
 app.use(cors());
@@ -82,15 +72,35 @@ app.use((err, req, res, next) => {
 
 // Start server
 if (require.main === module) {
-  app.listen(PORT, HOST, () => {
+  const dataDirectory = path.resolve(process.env.DATA_DIR || path.join(__dirname, '../data'));
+  const usersPath = path.join(dataDirectory, 'users.json');
+  const keyPath = process.env.TLS_KEY_PATH
+    ? path.resolve(process.env.TLS_KEY_PATH)
+    : path.join(__dirname, '../../fastapi/certs/localhost-key.pem');
+  const certificatePath = process.env.TLS_CERT_PATH
+    ? path.resolve(process.env.TLS_CERT_PATH)
+    : path.join(__dirname, '../../fastapi/certs/localhost.pem');
+
+  fs.mkdirSync(dataDirectory, { recursive: true });
+  if (!fs.existsSync(usersPath)) {
+    fs.writeFileSync(usersPath, JSON.stringify({ users: {} }, null, 2));
+    console.log('Created initial users.json file');
+  }
+
+  // Local HTTPS is required so credentials and JWTs are not sent over HTTP.
+  const tlsOptions = {
+    key: fs.readFileSync(keyPath),
+    cert: fs.readFileSync(certificatePath)
+  };
+  https.createServer(tlsOptions, app).listen(PORT, () => {
     console.log(`Node.js Backend running on port ${PORT}`);
+    console.log(`HTTPS certificate: ${certificatePath}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-    
-    // Initialize users file if it doesn't exist
-    const usersPath = path.join(process.env.DATA_DIR || path.join(__dirname, '../data'), 'users.json');
-    if (!fs.existsSync(usersPath)) {
-      fs.writeFileSync(usersPath, JSON.stringify({ users: {} }, null, 2));
-      console.log('Created initial users.json file');
+
+    // Warn loudly when tokens are signed with the publicly known fallback secret
+    if (!process.env.JWT_SECRET) {
+      console.warn('WARNING: JWT_SECRET is not set. Tokens are signed with the fallback secret in the source code,');
+      console.warn('         so anyone who has read the code can forge a token for any user. Set JWT_SECRET in .env.');
     }
   });
 }

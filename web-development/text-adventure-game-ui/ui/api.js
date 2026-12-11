@@ -10,7 +10,7 @@ const API_PROTOCOL =
         ? "https"
         : "http";
 const API_BASE = `${API_PROTOCOL}://localhost:8000`;
-const NODE_BASE = "http://localhost:3000";
+const NODE_BASE = "https://localhost:3000";
 const AUTH_TOKEN_KEY = "token";
 const LEGACY_AUTH_TOKEN_KEY = "obu-campus-token";
 

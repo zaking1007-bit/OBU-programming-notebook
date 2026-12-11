@@ -131,7 +131,7 @@ describe('UI server API adapter', () => {
     await expect(api.saveSession('alice/student', gameState))
       .resolves.toEqual({ message: 'Session saved successfully' });
     expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:3000/api/sessions/alice%2Fstudent',
+      'https://localhost:3000/api/sessions/alice%2Fstudent',
       {
         method: 'POST',
         headers: {
@@ -274,7 +274,7 @@ describe('UI server API adapter', () => {
 
     expect(fetch.mock.calls).toEqual([
       [
-        'http://localhost:3000/api/auth/register',
+        'https://localhost:3000/api/auth/register',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -282,7 +282,7 @@ describe('UI server API adapter', () => {
         }
       ],
       [
-        'http://localhost:3000/api/auth/login',
+        'https://localhost:3000/api/auth/login',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -290,7 +290,7 @@ describe('UI server API adapter', () => {
         }
       ],
       [
-        'http://localhost:3000/api/auth/verify/signed.token',
+        'https://localhost:3000/api/auth/verify/signed.token',
         { method: 'GET', headers: {} }
       ]
     ]);

@@ -2,7 +2,7 @@
 
 A Node.js (Express) server for the OBU Campus Adventure game. It handles user accounts, logins (JSON Web Tokens), and saved games.
 
-**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md). This README is the quick reference. Its [Revision History](#revision-history) is at the end.
+**New to authentication?** Start with the hands-on tutorial, [AUTHENTICATION.md](AUTHENTICATION.md). This README is the quick reference.
 
 ## Overview
 
@@ -16,7 +16,7 @@ This Node.js service is one half of a two-backend system for the OBU Campus Adve
 ```mermaid
 flowchart TB
     B["<b>Browser</b>"]
-    B -->|"HTTP: login, save, load<br/>(with Bearer token)"| N["<b>Node.js :3000</b><br/>accounts + saved games"]
+    B -->|"HTTPS: register, login, save, load<br/>(with Bearer token)"| N["<b>Node.js :3000</b><br/>accounts + saved games"]
     B -->|"HTTP: move, collect, combat...<br/>(with Bearer token)"| F["<b>FastAPI :8000</b><br/>the live game"]
     N -.-|"same JWT_SECRET"| F
     N --> UJ[("users.json")]
@@ -24,14 +24,14 @@ flowchart TB
     F --> M[("user_sessions<br/>(in memory)")]
 ```
 
-The two backends don't talk to each other; the browser calls both. From Milestone 8, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) Part 10 for how they fit together; [FASTAPI_AUTHORIZATION.md](../../../authentication/FASTAPI_AUTHORIZATION.md) walks through the FastAPI change.
+The two backends don't talk to each other; the browser calls both. From Milestone 7, FastAPI checks the same tokens Node signs, using the same `JWT_SECRET` in its own `.env` (PRD FR-AUTH-05). See [AUTHENTICATION.md](AUTHENTICATION.md) Part 10 for how they fit together; Task 10.4 walks through the FastAPI change.
 
 ## Prerequisites
 
 - Node.js 18 or newer (comes with npm)
 - A Bash terminal: Terminal on macOS or Linux, **Git Bash** on Windows
 
-See the Prerequisites section of [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) for install steps.
+See the Prerequisites section of [AUTHENTICATION.md](AUTHENTICATION.md) for install steps.
 
 ## Installation
 
@@ -59,12 +59,36 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `PORT` | `3000` | Port the server listens on |
-| `HOST` | `127.0.0.1` | Network address the server listens on. The default accepts connections only from this computer, so nobody else on your network can reach it. Set `0.0.0.0` only when other machines must connect, such as inside a Docker container |
-| `JWT_SECRET` | none (**required**) | The secret key that signs tokens. If it's missing or empty, the server refuses to start (`ERROR: JWT_SECRET is not set`). There is no fallback secret in the code, because anyone who had read the code could forge tokens with it. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
+| `TLS_KEY_PATH` | `../fastapi/certs/localhost-key.pem` | Local HTTPS private-key path, relative to `backend/node` when configured |
+| `TLS_CERT_PATH` | `../fastapi/certs/localhost.pem` | Local HTTPS certificate path, relative to `backend/node` when configured |
+| `JWT_SECRET` | a fallback string in the source code | The secret key that signs tokens. **Always set it.** If it's missing, the server prints a warning at startup, because anyone who has read the code can forge tokens. It must match `JWT_SECRET` in `backend/fastapi/.env`, or FastAPI rejects every token |
 | `JWT_EXPIRY` | `24h` | How long a token lasts, such as `24h` or `30s` |
 | `DATA_DIR` | `data/` | Folder for `users.json` and `sessions.json`. The tests use this to work in a temporary folder |
 
 `.env` is listed in `.gitignore`. Never commit it.
+
+### Local HTTPS certificate
+
+The Node service reuses FastAPI's local certificate under `backend/fastapi/certs/`. These files are intentionally ignored by Git, so generate them once on each machine if they are missing. From `backend/node`, the recommended option is `mkcert`:
+
+```bash
+mkdir -p ../fastapi/certs
+mkcert -install
+mkcert -cert-file ../fastapi/certs/localhost.pem -key-file ../fastapi/certs/localhost-key.pem localhost 127.0.0.1 ::1
+```
+
+Alternatively, create a self-signed certificate with OpenSSL:
+
+```bash
+mkdir -p ../fastapi/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
+  -keyout ../fastapi/certs/localhost-key.pem \
+  -out ../fastapi/certs/localhost.pem \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1"
+```
+
+The certificate must cover `localhost`; the browser must trust it before the UI can call the Node service. The same files can be configured for FastAPI.
 
 ## Running the Server
 
@@ -73,8 +97,11 @@ npm start
 ```
 
 Stop it with Ctrl+C. Restart it after you change code or `.env`.
+The service now listens over HTTPS on port 3000. Stop any older Node process already using that port before starting this version.
 
-`npm run dev` also works: it uses `nodemon` to restart automatically when files change. But this server writes `data/users.json` and `data/sessions.json` on almost every request, so `nodemon` restarts it after almost every request too. Use `npm start` while working through the tutorial.
+`npm run dev` also works: it uses `nodemon` to restart automatically when files change. The service loads users into memory at startup and writes changes to `users.json`; session routes also persist to `sessions.json`. Use `npm start` while working through the tutorial.
+
+The Node service uses local HTTPS by default, sharing the development certificate with FastAPI. If you use a browser to call the service, open `https://localhost:3000/` first and trust the local certificate when prompted. For curl examples with this self-signed certificate, use `curl -k` (or configure curl to trust the certificate).
 
 ## Testing
 
@@ -86,7 +113,8 @@ This runs every test and prints a coverage report. The tests use a temporary dat
 
 | File | What it tests |
 |------|---------------|
-| `__tests__/auth.test.js` | Register, login, and verify routes |
+| `__tests__/auth.test.js` | Register, login, verify routes, and startup user loading |
+| `__tests__/server.test.js` | Service status and route catalog |
 | `__tests__/sessions.test.js` | Saved-game routes, including missing, invalid, expired, and wrong-user tokens |
 | `__tests__/integration.test.js` | A full register → login → save → load → update → clear flow, and several users at once |
 | `__tests__/data.test.js` | The JSON files the routes write |
@@ -96,7 +124,7 @@ This runs every test and prints a coverage report. The tests use a temporary dat
 
 ### `GET /`
 
-Service status and a list of every auth and session route, each with its method (FR-RTE-NODE-01).
+Service status and a list of routes.
 
 ### Authentication
 
@@ -152,7 +180,7 @@ Log in and receive a JWT.
 }
 ```
 
-**Errors:** 401 `Missing required fields` if a field is missing, 401 `Invalid credentials` for a wrong username **or** wrong password (FR-RTE-NODE-03). 500 if the new `lastLogin` time can't be written to `users.json`; no token is issued then.
+**Errors:** 400 if a field is missing, 401 `Invalid credentials` for a wrong username **or** wrong password.
 
 #### `GET /api/auth/verify/:token`
 
@@ -177,7 +205,7 @@ Otherwise the route answers **401 Unauthorized**.
 
 #### `GET /api/sessions/:username`
 
-Get the saved game, or a fresh starting state if there's no save yet. Any valid token for `:username` gets one or the other, never a 404 (FR-RTE-NODE-05).
+Get the saved game, or a fresh starting state if there's no save yet.
 
 **Response (200):**
 ```json
@@ -308,6 +336,7 @@ backend/node/
 │       └── sessions.js        # Saved-game routes (need a token)
 ├── data/                      # users.json and sessions.json (not committed)
 ├── __tests__/                 # Jest tests
+├── AUTHENTICATION.md          # Hands-on tutorial
 ├── .env.example               # Settings to copy into .env
 ├── jest.config.js             # Jest settings
 ├── jest.setup.js              # Gives each test file a temporary data folder
@@ -319,34 +348,21 @@ backend/node/
 
 | Code | When |
 |------|------|
-| 400 Bad Request | A required field is missing when registering, or `gameState` is missing when saving |
-| 401 Unauthorized | Wrong username/password; a missing field when logging in; missing, forged, or expired token; token for a different user |
-| 404 Not Found | `DELETE` found no saved game to clear |
+| 400 Bad Request | A required field is missing |
+| 401 Unauthorized | Wrong username/password; missing, forged, or expired token; token for a different user |
+| 404 Not Found | The user or saved game doesn't exist |
 | 409 Conflict | Username already taken |
 | 500 Internal Server Error | The server couldn't read or write its data |
 
 ## Security Notes
 
-This backend is built for learning. [AUTHENTICATION.md](../../../authentication/AUTHENTICATION.md) Part 12 lists what a production system would change. In short:
+This backend is built for learning. [AUTHENTICATION.md](AUTHENTICATION.md) Part 12 lists what a production system would change. In short:
 
-1. **Set `JWT_SECRET` to a long random string.** The server won't start without one. Whoever knows the secret can forge a token for any user, so never use a value that's written down somewhere else, such as the placeholder in `.env.example`.
+1. **Set `JWT_SECRET`.** Without it, anyone who has read the code can forge a token for any user.
 2. **Passwords** are stored as bcrypt hashes (cost factor 10), never as plain text.
 3. **Tokens expire** after 24 hours by default, and can't be cancelled before that.
-4. **Use HTTPS** in production. Local development uses plain HTTP.
-5. **Two servers hold the secret.** From Milestone 8, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
-
-## Revision History
-
-Newest version first.
-
-| Version | Date | What Changed | What You Need to Do |
-|---|---|---|---|
-| 1.5 | 2026-11-15 | The server listens only on `127.0.0.1` by default, so no other computer can reach it. New `HOST` setting for when other machines must connect. Added this revision history. | Nothing, unless you need other computers to connect: then set `HOST=0.0.0.0`. |
-| 1.4 | 2026-11-11 | The tutorial links point to `web-development/authentication/AUTHENTICATION.md` and `FASTAPI_AUTHORIZATION.md`; the tutorial is no longer in this folder. | Open the tutorials from `web-development/authentication/`. |
-| 1.3 | 2026-11-11 | `JWT_SECRET` is required: there's no fallback secret, and the server refuses to start without one. | Make sure `.env` has a long random `JWT_SECRET`. |
-| 1.2 | 2026-11-11 | Updated for Milestone 8 (PRD 2.10.0): login answers `401` for a missing field, `GET /` lists every route with its method, and reading a save with a valid token never answers `404`. | Pull the Node.js update. |
-| 1.1 | 2026-10-30 | From Milestone 7, FastAPI checks the same tokens with the same `JWT_SECRET` in its own `.env`. | Use the same `JWT_SECRET` in both `.env` files. |
-| 1.0 | 2026-10-30 | First version. | — |
+4. **Use HTTPS.** Node runs over local HTTPS with the development certificate. Production must use a trusted certificate.
+5. **Two servers hold the secret.** From Milestone 7, FastAPI checks tokens with the same `JWT_SECRET`, so both `.env` files must match and both must stay out of Git.
 
 ## License
 
